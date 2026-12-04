@@ -272,9 +272,14 @@ async function giveScroll(mv) {
 
 const ITEMS = {
   lantern: { name: 'Lantern', price: 200, catch: 1, desc: 'Offer to a wild Kith to bond.' },
-  bright: { name: 'Bright Lantern', price: 600, catch: 1.6, desc: 'A stronger glow. Better odds.' },
+  bright: { name: 'Bright Lantern', price: 500, catch: 1.6, glass: ['#fff2a8', '255,240,160', '#e0e6f0'], desc: 'A stronger glow. Better odds than a Lantern.' },
+  super: { name: 'Super Lantern', price: 900, catch: 2.3, glass: ['#8fd8ff', '120,210,255', '#4a78c9'], desc: 'A double wick. Much better odds.' },
+  grand: { name: 'Grand Lantern', price: 1600, catch: 3.4, glass: ['#ffb0e0', '255,150,220', '#e8c050'], desc: 'Beacon glass. Even stubborn Kith step in.' },
   salve: { name: 'Salve', price: 300, heal: 20, desc: 'Restores 20 HP.' },
-  tonic: { name: 'Tonic', price: 700, heal: 60, desc: 'Restores 60 HP.' },
+  supersalve: { name: 'Super Salve', price: 550, heal: 50, desc: 'Restores 50 HP.' },
+  tonic: { name: 'Tonic', price: 800, heal: 90, desc: 'Restores 90 HP.' },
+  hypersalve: { name: 'Hyper Salve', price: 1200, heal: 160, desc: 'Restores 160 HP.' },
+  fulltonic: { name: 'Full Tonic', price: 2000, heal: 9999, desc: 'Restores all HP.' },
   draught: { name: 'Ember Draught', price: 1500, revive: true, desc: 'Once said to revive the fallen. It never did.' },
 };
 
@@ -285,9 +290,9 @@ const ITEMS = {
 const ECON_NEWS = [
   { text: 'A quiet week on the coast. Prices are steady.' },
   { text: 'A cold snap is coming down off the Spine. Everyone wants hides.', hide: .6 },
-  { text: 'Lantern Festival week! Taverns are buying meat, and everyone wants lanterns.', meat: .45, items: { lantern: .35, bright: .3 } },
-  { text: 'Marsh fever in the lowlands. Salves and tonics are flying off the shelves.', items: { salve: .6, tonic: .5, draught: .3 } },
-  { text: 'A supply caravan just rolled in. The shelves are full and prices are down.', items: { lantern: -.3, bright: -.3, salve: -.3, tonic: -.3, draught: -.2 } },
+  { text: 'Lantern Festival week! Taverns are buying meat, and everyone wants lanterns.', meat: .45, items: { lantern: .35, bright: .3, super: .25, grand: .2 } },
+  { text: 'Marsh fever in the lowlands. Salves and tonics are flying off the shelves.', items: { salve: .6, supersalve: .55, tonic: .5, hypersalve: .45, fulltonic: .4, draught: .3 } },
+  { text: 'A supply caravan just rolled in. The shelves are full and prices are down.', items: { lantern: -.3, bright: -.3, super: -.3, grand: -.25, salve: -.3, supersalve: -.3, tonic: -.3, hypersalve: -.3, fulltonic: -.25, draught: -.2 } },
   { text: 'Hunters flooded the docks with carcasses. Meat is worth almost nothing.', meat: -.45 },
   { text: 'The northern tannery burned down. Hollis pays a fortune for good hides.', hide: .9 },
   { text: 'The town is mourning the Hushed. Nobody wants to eat Kith this week.', meat: -.35, hide: -.15 },
@@ -330,7 +335,7 @@ const dishMul = id => clampMul(1 + ((econ().p['meat:' + id] || 0) + (econNews().
 function trend(m) { return m >= 1.12 ? '▲' : m <= .88 ? '▼' : ''; }
 function marketReport() { // short text for the board: biggest movers
   const e = econ(), movers = [];
-  for (const id of ['lantern', 'bright', 'salve', 'tonic', 'draught']) { const m = itemMul(id); if (Math.abs(m - 1) >= .12) movers.push(`${ITEMS[id].name} ${trend(m)}${Math.round((m - 1) * 100)}%`); }
+  for (const id of Object.keys(ITEMS)) { const m = itemMul(id); if (Math.abs(m - 1) >= .12) movers.push(`${ITEMS[id].name} ${trend(m)}${Math.round((m - 1) * 100)}%`); }
   return movers.slice(0, 3).join(', ');
 }
 // ================= kith instances =================
@@ -1668,7 +1673,7 @@ const bgFor = hushed => (hushed || player.y < 17) ? 'hush' : player.y < 42 ? 'fo
 // ================= game state =================
 let P, mode = 'title', busy = false, NPCS = [], player, partnerEnt, banner = null, B = null, EVO = null, lastRegion = '';
 function newState(name) {
-  return { name, money: 300, bag: { lantern: 0, bright: 0, salve: 0, tonic: 0, draught: 0 }, party: [], archive: [], flags: {},
+  return { name, money: 300, bag: Object.fromEntries(Object.keys(ITEMS).map(id => [id, 0])), party: [], archive: [], flags: {},
     seen: [], caught: [], scrolls: [], remains: {}, food: {}, supplied: [], friend: 70, steps: 0, pos: { x: 7, y: 90, dir: 'down' }, lastHeal: { x: 7, y: 90 } };
 }
 const partnerMon = () => P.party.find(m => m.partner);
@@ -1820,7 +1825,7 @@ const FURNITURE_TEXT = {
   p: () => 'A potted plant. Someone waters it every morning.',
   t: () => 'A sturdy wooden table, scarred from years of use.',
   G: () => P.flags.ending ? 'Through the telescope, the lighthouse blazes with warm light.' : 'Through the telescope you can see the lighthouse at Hushpoint. It is dark.',
-  y: () => 'Shelves of Lanterns, Salves and Tonics. Ask at the counter.',
+  y: () => 'Shelves of Lanterns in every size, Salves and Tonics. Ask at the counter.',
   r: () => 'Crates stamped with the names of far-off towns.',
   Q: () => 'Cuts of meat hang from iron hooks. You try not to wonder which Kith they were.',
   j: () => P.flags.ending ? 'The Lantern is open and empty. Whoever slept here chose to leave.' : 'A Kith sleeps inside the Lantern. It doesn\'t stir, even when you tap the glass.',
@@ -2159,8 +2164,9 @@ async function butcher() {
 }
 async function shop() {
   await msg('MARKET: Lanterns, salves, tonics! Prices change with the week, friend.');
+  if (P.flags.fog) await msg('MARKET: Fresh from the capital: Grand Lanterns and Full Tonics. Only the best for the one who cleared the fog!');
   await msg('MARKET BOARD: ' + econNews().text + (marketReport() ? ' (' + marketReport() + ')' : ''));
-  const stock = ['lantern', 'salve', 'tonic']; if (P.flags.chord) stock.splice(1, 0, 'bright');
+  const stock = ['lantern', ...(P.flags.chord ? ['bright', 'super'] : []), ...(P.flags.fog ? ['grand'] : []), 'salve', 'supersalve', 'tonic', ...(P.flags.chord ? ['hypersalve'] : []), ...(P.flags.fog ? ['fulltonic'] : [])];
   while (true) {
     const scrolls = [...SCROLL_SHOP, ...(P.flags.chord ? SCROLL_SHOP2 : [])];
     const n = stock.length + scrolls.length;
@@ -2263,7 +2269,7 @@ async function warden() {
   P.flags.chord = true;
   await giveScroll('petalgale');
   await msg('{K} learned the VERDANT CHORD! Hum it at the Hush, and the fog will part.');
-  await msg('You received $1200. The Market will now sell Bright Lanterns.');
+  await msg('You received $1200. The Market will now sell Bright Lanterns, Super Lanterns and Hyper Salves.');
   await msg('WARDEN MOSS: The Hush is thickest in Murkwood, north of town. Whatever is at the bottom of it, I think it\'s waiting for you.');
   await afterBattle();
 }
@@ -2556,7 +2562,9 @@ async function handleFaints() {
   }
   return null;
 }
+const XP_MUL = 2; // XP from battles is doubled
 async function gainXp(m, amt) {
+  amt = Math.max(1, Math.round(amt * XP_MUL));
   m.xp += amt; await msg(`${m.name} gained ${amt} XP!`);
   while (m.level < 50 && m.xp >= lvXP(m.level + 1)) {
     const oldMax = m.maxHp; m.level++; calc(m); m.hp += m.maxHp - oldMax; m.dispHp = m.hp;
@@ -2577,7 +2585,7 @@ async function offerLantern(id) {
   P.bag[id]--;
   const f = B.foe, sp = SP[f.id];
   await msg(`{P} offered a ${ITEMS[id].name}!`);
-  B.lan = { t0: NOW() }; await sleep(540);
+  B.lan = { t0: NOW(), glass: ITEMS[id].glass }; await sleep(540);
   burst(500, 150, ['#fff6c0', '#ffd65a'], 26, 300, { glow: true, shape: 'star', size: 5 }); flash('#fff6c0', 200, .5);
   B.absorb = NOW(); await sleep(470); B.foeShow = false; B.absorb = null;
   const a = Math.min(1, ((3 * f.maxHp - 2 * f.hp) / (3 * f.maxHp)) * (sp.rate / 255) * ITEMS[id].catch * (f.hushed ? 1.25 : 1));
@@ -2742,7 +2750,7 @@ async function title() {
   const existing = loadSave();
   const opts = existing ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
   const i = await choose(opts, { layout: 'title', cancel: false });
-  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
+  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; for (const id in ITEMS) P.bag[id] = P.bag[id] || 0; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
   P = newState('');
   mode = 'intro';
   await msg('Welcome to the Lumen Coast.');
@@ -3422,12 +3430,13 @@ function drawMon(m, side, now) {
   g.restore(); g.filter = 'none';
   if (foe && m.hushed && rnd() < .15) spawnP({ x: cx + rnd() * 120 - 60, y: baseY - rnd() * 60, vy: -30 - rnd() * 30, wob: 12, shape: 'soft', size: 14 + rnd() * 10, col: 'rgba(170,155,220,.6)', life: 1400, fadeIn: 300 });
 }
-function drawLantern(x, y, rot, glow, now) {
+function drawLantern(x, y, rot, glow, now, glass) {
+  const [gc, gl, trim] = glass || ['#ffd65a', '255,214,90', '#c99a3a'];
   g.save(); g.translate(x, y); g.rotate(rot);
-  g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, 8, 0, 0, 8, 70 * glow); gr.addColorStop(0, 'rgba(255,214,90,.55)'); gr.addColorStop(1, 'rgba(255,214,90,0)'); g.fillStyle = gr; g.fillRect(-90, -80, 180, 180); g.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, 8, 0, 0, 8, 70 * glow); gr.addColorStop(0, `rgba(${gl},.55)`); gr.addColorStop(1, `rgba(${gl},0)`); g.fillStyle = gr; g.fillRect(-90, -80, 180, 180); g.globalCompositeOperation = 'source-over';
   g.fillStyle = INK; g.fillRect(-6, -34, 12, 6); g.fillRect(-14, -28, 28, 8); g.fillRect(-18, -20, 36, 48); g.fillRect(-14, 28, 28, 8);
-  g.fillStyle = '#c99a3a'; g.fillRect(-12, -26, 24, 4); g.fillRect(-12, 30, 24, 4);
-  const fl = .8 + .2 * Math.sin(now / 70); g.fillStyle = '#ffd65a'; g.fillRect(-14, -16, 28, 40); g.fillStyle = `rgba(255,248,210,${fl})`; g.fillRect(-6, -6, 12, 22);
+  g.fillStyle = trim; g.fillRect(-12, -26, 24, 4); g.fillRect(-12, 30, 24, 4);
+  const fl = .8 + .2 * Math.sin(now / 70); g.fillStyle = gc; g.fillRect(-14, -16, 28, 40); g.fillStyle = `rgba(255,248,210,${fl})`; g.fillRect(-6, -6, 12, 22);
   g.fillStyle = INK; g.fillRect(-1, -16, 2, 40);
   g.restore();
 }
@@ -3441,7 +3450,7 @@ function drawBattle(now) {
     let x = 180 + (512 - 180) * k, y = 330 + (150 - 330) * k - Math.sin(Math.PI * k) * 140, rot = k < 1 ? k * 12 : 0;
     if (L.shake) { const s = (now - L.shake) / 500; if (s < 1) rot = Math.sin(s * 18) * .35 * (1 - s); }
     if (k >= 1 && !L.shake) y += Math.sin(now / 300) * 3;
-    drawLantern(x, y, rot, L.done ? 1.8 : 1, now);
+    drawLantern(x, y, rot, L.done ? 1.8 : 1, now, L.glass);
   }
   if (B.meShow && B.me) drawMon(B.me, 'me', now);
   drawParts('screen');
