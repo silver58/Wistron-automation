@@ -6,7 +6,7 @@
 <style>
 /* VOICE everyday: a field journal for a game
    IDEA the in-game Kith Journal, a lantern-lit ledger of every family
-   PICTURE the evolution lines themselves: big pixel sprites, stage to stage, with the level on each arrow
+   PICTURE the evolution lines themselves: big HD sprites, stage to stage, with the level on each arrow
    COLOUR parchment ground, plum ink, lantern amber accent; the 8 type colours as badges; night: deep plum
    TYPE Press Start 2P (the game's own lettering) + Work Sans
    LAYOUT title and filters on top, then one full-width row per family; phones stack the three stages */
@@ -37,7 +37,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .st{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start}
 .line .st{grid-template-columns:minmax(0,1fr)}
 .line .st img{width:112px;height:112px}
-.st img{width:96px;height:96px;image-rendering:pixelated;background:var(--glow);border-radius:8px}
+.st img{width:96px;height:96px;background:var(--glow);border-radius:8px}
 .nm{font-weight:700;font-size:17px;line-height:1.2;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .ty{font:600 12px "Work Sans",sans-serif;color:#fff;border-radius:4px;padding:1px 6px}
 .dx{font-size:14px;color:var(--mut);margin:4px 0 2px;line-height:1.4}
@@ -57,8 +57,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </style>
 <div class="band"><div class="wrap">
   <h1>Kith Index</h1>
-  <p class="lede">Every Kith in Lanternbound: 53 families that evolve twice, and 10 legendaries. The number on each arrow is the level it evolves at. "Base" is the total of its HP, Attack, Defense and Speed.</p>
-  <div class="tally"><div><b id="tFam">53</b><span>families</span></div><div><b id="tAll">169</b><span>Kith in all</span></div><div><b>10</b><span>legendaries</span></div><div><b>8</b><span>types</span></div></div>
+  <p class="lede">Every Kith in Lanternbound: 32 families that evolve twice, and 8 legendaries. The number on each arrow is the level it evolves at. "Base" is the total of its HP, Attack, Defense and Speed.</p>
+  <div class="tally"><div><b id="tFam">32</b><span>families</span></div><div><b id="tAll">104</b><span>Kith in all</span></div><div><b id="tLeg">8</b><span>legendaries</span></div><div><b>8</b><span>types</span></div></div>
   <div class="bar"><input id="q" type="search" placeholder="Search a name or animal" aria-label="Search Kith"><div id="chips" style="display:contents"></div><span id="count"></span></div>
   <div id="list"><p class="empty">Loading the journal…</p></div>
   <h2 id="legH">Legendaries</h2>
@@ -97,7 +97,7 @@ $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase()
 fetch('kith.json').then(r => r.json()).then(d => {
   D = d;
   document.querySelectorAll('.chip i').forEach(i => { i.style.background = D.tc[i.dataset.c]; });
-  $('#tFam').textContent = D.fam.length; $('#tAll').textContent = D.fam.length * 3 + D.leg.length;
+  $('#tFam').textContent = D.fam.length; $('#tAll').textContent = D.fam.length * 3 + D.leg.length; $('#tLeg').textContent = D.leg.length;
   render();
 }).catch(() => { $('#list').innerHTML = '<p class="empty">The journal data could not be loaded. Try reloading the page.</p>'; });
 }
