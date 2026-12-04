@@ -612,6 +612,66 @@ const ITEMS = {
   draught: { name: 'Ember Draught', price: 1500, revive: true, desc: 'Once said to revive the fallen. It never did.' },
 };
 
+
+// ================= economy: supply and demand =================
+// Every good carries a "pressure": buying pushes it up (demand), selling pushes it down (a glut).
+// Pressure fades back toward normal as you travel, and market news shifts whole categories for a while.
+const ECON_NEWS = [
+  { text: 'A quiet week on the coast. Prices are steady.' },
+  { text: 'A cold snap is coming down off the Spine. Everyone wants hides.', hide: .6 },
+  { text: 'Lantern Festival week! Taverns are buying meat, and everyone wants lanterns.', meat: .45, items: { lantern: .35, bright: .3 } },
+  { text: 'Marsh fever in the lowlands. Salves and tonics are flying off the shelves.', items: { salve: .6, tonic: .5, draught: .3 } },
+  { text: 'A supply caravan just rolled in. The shelves are full and prices are down.', items: { lantern: -.3, bright: -.3, salve: -.3, tonic: -.3, draught: -.2 } },
+  { text: 'Hunters flooded the docks with carcasses. Meat is worth almost nothing.', meat: -.45 },
+  { text: 'The northern tannery burned down. Hollis pays a fortune for good hides.', hide: .9 },
+  { text: 'The town is mourning the Hushed. Nobody wants to eat Kith this week.', meat: -.35, hide: -.15 },
+  { text: 'Fishing boats came home empty. Seafood is scarce and dear.', cat: { sea: .7 } },
+  { text: 'Bug swarms in the orchards. Pickers are selling insect fritters cheap.', cat: { bug: -.5 } },
+  { text: 'A noble from the capital wants exotic leathers. Reptile hides are prized.', hcat: { reptile: .8 } },
+  { text: 'Wild game is plentiful after a mild winter. Fur and venison are cheap.', cat: { game: -.3 }, hcat: { game: -.3 } },
+];
+const ECON_PERIOD = 300; // steps between market news
+const ECON_CAT = { quad: 'game', sloth: 'game', bat: 'game', bird: 'fowl', fish: 'sea', eel: 'sea', ray: 'sea', whale: 'sea', jelly: 'sea', octo: 'sea', crab: 'sea', turtle: 'sea', snail: 'sea',
+  lizard: 'reptile', frog: 'reptile', tadpole: 'reptile', wings: 'bug', caterpillar: 'bug', chrysalis: 'bug', grub: 'bug', beetle: 'bug', spider: 'bug' };
+function econ() {
+  if (!P.econ) P.econ = { p: {}, news: 0, at: P.steps || 0, noise: {} };
+  return P.econ;
+}
+const econNews = () => ECON_NEWS[econ().news] || ECON_NEWS[0];
+function kithCat(id) { // the meat/hide category comes from the family's first form (finals all change body shape)
+  const sp = SP[id], base = sp && sp.fam !== undefined && FAMILIES[sp.fam] ? FAMILIES[sp.fam].n[0].toLowerCase() : id, L = SP[base] && SP[base].look;
+  const tpl = L && L.v ? L.v.tpl : L && L.plan === 'pipfox' ? 'quad' : 'quad';
+  return ECON_CAT[tpl] || 'game';
+}
+function econPush(key, amt) { const e = econ(); e.p[key] = Math.max(-.65, Math.min(1.6, (e.p[key] || 0) + amt)); }
+function econTick() { // called each step: pressure relaxes, news rotates
+  const e = econ();
+  for (const k in e.p) { e.p[k] *= .996; if (Math.abs(e.p[k]) < .005) delete e.p[k]; }
+  if ((P.steps || 0) - e.at >= ECON_PERIOD) {
+    e.at = P.steps; let n; do n = Math.floor(rnd() * ECON_NEWS.length); while (n === e.news && ECON_NEWS.length > 1); e.news = n;
+    e.noise = {}; for (const c of ['game', 'fowl', 'sea', 'reptile', 'bug']) e.noise[c] = Math.round((rnd() - .5) * 24) / 100;
+  }
+}
+const clampMul = (v, lo = .3, hi = 3) => Math.max(lo, Math.min(hi, v));
+function itemMul(id) { const e = econ(), n = econNews(); return clampMul(1 + (e.p['item:' + id] || 0) + ((n.items || {})[id] || 0), .5, 2.6); }
+const itemPrice = id => Math.round(ITEMS[id].price * itemMul(id) / 10) * 10;
+const itemSellPrice = id => Math.max(10, Math.round(itemPrice(id) * .45 / 5) * 5);
+function remainsMul(id, kind) { // kind: 'meat' or 'hide'
+  const e = econ(), n = econNews(), c = kithCat(id);
+  const rare = SP[id].legend ? 1.8 : 1 + (SP[id].stage ?? 2) * .05;
+  return clampMul((1 + (e.p[kind + ':' + id] || 0) + (e.p[kind + 'cat:' + c] || 0) + (n[kind] || 0) + (((kind === 'meat' ? n.cat : n.hcat) || {})[c] || 0) + (e.noise[c] || 0)) * rare, .25, 3.5);
+}
+function remainsBase(id) { const st = SP[id].stage ?? 2, c = kithCat(id), small = c === 'bug' ? .5 : 1; return { meat: (20 + st * 45) * small, hide: (15 + st * 35) * small }; }
+function remainsValue(id) { const b = remainsBase(id); return { meat: Math.max(2, Math.round(b.meat * remainsMul(id, 'meat'))), hide: Math.max(2, Math.round(b.hide * remainsMul(id, 'hide'))) }; }
+function econSoldRemains(id) { const c = kithCat(id); econPush('meat:' + id, -.1); econPush('hide:' + id, -.08); econPush('meatcat:' + c, -.05); econPush('hidecat:' + c, -.04); }
+// a dish is cheap when its meat is plentiful (you've been selling it) and dear when meat is scarce
+const dishMul = id => clampMul(1 + ((econ().p['meat:' + id] || 0) + (econNews().meat || 0) + ((econNews().cat || {})[kithCat(id)] || 0)) * .7, .4, 2.5);
+function trend(m) { return m >= 1.12 ? '▲' : m <= .88 ? '▼' : ''; }
+function marketReport() { // short text for the board: biggest movers
+  const e = econ(), movers = [];
+  for (const id of ['lantern', 'bright', 'salve', 'tonic', 'draught']) { const m = itemMul(id); if (Math.abs(m - 1) >= .12) movers.push(`${ITEMS[id].name} ${trend(m)}${Math.round((m - 1) * 100)}%`); }
+  return movers.slice(0, 3).join(', ');
+}
 // ================= kith instances =================
 const lvXP = L => L <= 1 ? 0 : L * L * L;
 const stageMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
@@ -2989,7 +3049,7 @@ function buildNPCs() {
   add({ id: 'tip', x: 22, y: 78, look: LOOKS.towns, lines: ['Tip: a tired Kith is more willing to step into a Lantern. Knock its HP down first!', 'But careful. Knock it out, and it wanders off.'] });
   add({ id: 'aster', x: 14, y: 45, dir: 'left', look: LOOKS.elder, lines: ['ASTER: I sat by this pond with my Plumowl every morning for nine years.', 'ASTER: A hunter came through in the spring. Hollis had Plumowl pie in the window the next day.', 'ASTER: I can\'t walk past that shop. I can\'t stop walking past it either.'] });
   add({ id: 'gossip', x: 12, y: 49, look: LOOKS.elder, lines: ['Warden Moss tends the Verdant Chord, one of the old songs.', 'Moss buries every Kith that dies in Brindlewick under the old oak. Won\'t let Hollis have a single one.'] });
-  add({ id: 'merchant', x: 20, y: 47, look: LOOKS.towns, lines: () => ['Keeper Vell used to come to market for lamp oil. Kind soul. Never ate meat, not once.', 'Hide prices have tripled since the Hush. Hushed Kith don\'t run, so the hunters bring them in by the cartload.', ...(P.sold ? [`You\'ve been selling to Hollis. ${P.sold} so far, people say. Word gets around in a small town.`] : [])] });
+  add({ id: 'merchant', x: 20, y: 47, look: LOOKS.towns, lines: () => ['Keeper Vell used to come to market for lamp oil. Kind soul. Never ate meat, not once.', 'Hide prices have tripled since the Hush. Hushed Kith don\'t run, so the hunters bring them in by the cartload.', 'Prices? Buy a thing and it gets dearer. Flood me with it and it gets cheap. That\'s all a market is.', 'Latest news: ' + econNews().text, ...(P.sold ? [`You\'ve been selling to Hollis. ${P.sold} so far, people say. Word gets around in a small town.`] : [])] });
   add({ id: 'nurse', x: 8, y: 52, look: LOOKS.picnic, lines: ['Hurt Kith can rest at the Hearth, just up the path. We mend wounds there.', 'We can mend wounds. We can\'t mend death. Nobody can.'] });
   add({ id: 'ilse', x: 5, y: 27, look: LOOKS.ranger, trainer: { name: 'RANGER ILSE', team: [['geodillo', 11], ['joltoad', 11], ['puddlepup', 12]], sight: 3,
     pre: 'Ranger\'s orders: no one goes deeper without being tested!', post: 'You\'ll do. Mind the grey grass. And if you hunt: take only what you need. The Kith remember who hunts them.' } });
@@ -3114,7 +3174,7 @@ function tryMove(dir) {
   stepDone = true;
 }
 function onStep() {
-  P.steps++;
+  P.steps++; try { econTick(); } catch (e) { reportErr('econ', e); }
   if (P.flags.partner && P.steps % 20 === 0) P.friend = Math.min(255, P.friend + 1);
   const reg = regionOf(player.y);
   if (reg !== lastRegion) { lastRegion = reg; banner = { text: reg, until: performance.now() + 2200 }; }
@@ -3275,15 +3335,18 @@ async function butcher() {
   } else await msg(remainsCount() ? 'HOLLIS: Ah. You\'ve brought something. Let\'s see it.' : 'HOLLIS: Back again. Hungry, or selling?');
   while (true) {
     const c = await choose(['SELL REMAINS', 'BUY FOOD', 'TALK', 'LEAVE'], { layout: 'box' });
+    if (c === 2 && rnd() < .5) { await msg('HOLLIS: Word at the docks: ' + econNews().text); continue; }
     if (c < 0 || c === 3) break;
     if (c === 0) {
       const ids = Object.keys(P.remains).filter(id => P.remains[id] > 0);
       if (!ids.length) { await msg('HOLLIS: You\'ve got nothing for me. Hunt something first. Or don\'t. Your call.'); continue; }
-      const i = await choose(ids.map(id => { const v = remainsValue(id); return { label: SP[id].name, icon: id, faint: true, right: `x${P.remains[id]} $${v.meat + v.hide}` }; }),
-        { layout: 'big', title: `SELL REMAINS   $${P.money}`, sub: j => { const v = remainsValue(ids[j]); return `Meat $${v.meat}, hide $${v.hide}. ${(P.fallen || []).some(f => f.id === ids[j] && f.kept) ? 'One of these was yours.' : ''}`; } });
+      const i = await choose(ids.map(id => { const v = remainsValue(id), m = (remainsMul(id, 'meat') + remainsMul(id, 'hide')) / 2 / (SP[id].legend ? 1.8 : 1 + (SP[id].stage ?? 2) * .05); return { label: SP[id].name, icon: id, faint: true, right: `x${P.remains[id]} $${v.meat + v.hide}${trend(m)}` }; }),
+        { layout: 'big', title: `SELL REMAINS   $${P.money}`, sub: j => { const v = remainsValue(ids[j]); return `Meat $${v.meat}, hide $${v.hide}. Each one you sell floods the market a little. ${(P.fallen || []).some(f => f.id === ids[j] && f.kept) ? 'One of these was yours.' : ''}`; } });
       if (i < 0) continue;
       const id = ids[i], v = remainsValue(id); P.remains[id]--; P.money += v.meat + v.hide; P.sold = (P.sold || 0) + 1; if (!P.supplied.includes(id)) P.supplied.push(id);
+      econSoldRemains(id);
       await msg(`Hollis lays the ${SP[id].name} on the block. You got $${v.meat} for the meat and $${v.hide} for the hide.`);
+      if (remainsValue(id).meat < v.meat * .8 && rnd() < .5) await msg(`HOLLIS: I'm drowning in ${SP[id].name}. Bring me something else for a while, or I'll be paying you in scraps.`);
       const own = (P.fallen || []).find(f => f.id === id && f.kept && !f.sold);
       if (own) { own.sold = true; await msg(`HOLLIS: ...This one wore a collar mark. It was yours, wasn't it. I won't ask.`); P.friend = Math.max(0, P.friend - 10); }
       else if (rnd() < .35) await msg(pick(['HOLLIS: Clean kill. It didn\'t suffer, if that helps.', 'HOLLIS: Good hide on this one. Someone\'ll be warm this winter.', 'HOLLIS: The kitchen will have this on the board by supper.']));
@@ -3291,10 +3354,10 @@ async function butcher() {
     }
     if (c === 1) {
       const menu = [...new Set([...KITCHEN_STAPLES, ...P.supplied])].filter(id => SP[id] && !SP[id].legend);
-      const i = await choose(menu.map(id => ({ label: dishName(id).slice(0, 22), icon: id, right: '$' + dishPrice(id) })), { layout: 'big', title: `HOLLIS'S KITCHEN   $${P.money}`, sub: j => `Cooked from ${SP[menu[j]].name}. Restores ${dishHeal(menu[j])} HP. A Kith will not eat its own kind.` });
+      const i = await choose(menu.map(id => ({ label: dishName(id).slice(0, 22), icon: id, right: '$' + dishPrice(id) + trend(dishMul(id)) })), { layout: 'big', title: `HOLLIS'S KITCHEN   $${P.money}`, sub: j => `Cooked from ${SP[menu[j]].name}. Restores ${dishHeal(menu[j])} HP. A Kith will not eat its own kind.${dishMul(menu[j]) <= .88 ? ' Cheap: plenty of this meat about.' : dishMul(menu[j]) >= 1.12 ? ' Dear: this meat is scarce.' : ''}` });
       if (i < 0) continue;
       const id = menu[i]; if (P.money < dishPrice(id)) { await msg('HOLLIS: That\'s more than you\'ve got.'); continue; }
-      P.money -= dishPrice(id); P.food[id] = (P.food[id] || 0) + 1; await msg(`You bought ${dishName(id)}. It\'s still warm.`);
+      P.money -= dishPrice(id); P.food[id] = (P.food[id] || 0) + 1; econPush('meat:' + id, .06); await msg(`You bought ${dishName(id)}. It\'s still warm.`);
       continue;
     }
     const sold = P.sold || 0;
@@ -3305,26 +3368,39 @@ async function butcher() {
   await msg('HOLLIS: Mind the hooks on your way out.');
 }
 async function shop() {
-  await msg('MARKET: Lanterns, salves, tonics! What\'ll it be?');
+  await msg('MARKET: Lanterns, salves, tonics! Prices change with the week, friend.');
+  await msg('MARKET BOARD: ' + econNews().text + (marketReport() ? ' (' + marketReport() + ')' : ''));
   const stock = ['lantern', 'salve', 'tonic']; if (P.flags.chord) stock.splice(1, 0, 'bright');
   while (true) {
     const scrolls = [...SCROLL_SHOP, ...(P.flags.chord ? SCROLL_SHOP2 : [])];
     const n = stock.length + scrolls.length;
-    const i = await choose([...stock.map(id => ({ label: ITEMS[id].name, right: '$' + ITEMS[id].price })),
-      ...scrolls.map(([mv, pr]) => ({ label: 'Scroll: ' + MV[mv].name, right: P.scrolls.includes(mv) ? 'OWNED' : '$' + pr, disabled: P.scrolls.includes(mv) })), { label: 'DONE' }],
-      { layout: 'big', title: `MARKET   $${P.money}`, sub: j => j < stock.length ? ITEMS[stock[j]].desc : j < n ? scrollInfo(scrolls[j - stock.length][0]) : 'Leave the shop.' });
-    if (i < 0 || i === n) break;
+    const i = await choose([...stock.map(id => ({ label: ITEMS[id].name, right: '$' + itemPrice(id) + trend(itemMul(id)) })),
+      ...scrolls.map(([mv, pr]) => ({ label: 'Scroll: ' + MV[mv].name, right: P.scrolls.includes(mv) ? 'OWNED' : '$' + pr, disabled: P.scrolls.includes(mv) })), { label: 'SELL ITEMS' }, { label: 'DONE' }],
+      { layout: 'big', title: `MARKET   $${P.money}`, sub: j => j < stock.length ? ITEMS[stock[j]].desc + (itemMul(stock[j]) >= 1.12 ? ' In demand: price is up.' : itemMul(stock[j]) <= .88 ? ' Overstocked: price is down.' : '') : j < n ? scrollInfo(scrolls[j - stock.length][0]) : j === n ? 'Sell items back to the market.' : 'Leave the shop.' });
+    if (i < 0 || i === n + 1) break;
+    if (i === n) { await sellItems(); continue; }
     if (i >= stock.length) {
       const [mv, pr] = scrolls[i - stock.length];
       if (P.money < pr) { await msg('You don\'t have enough money for that.'); continue; }
       P.money -= pr; await giveScroll(mv); continue;
     }
-    const it = ITEMS[stock[i]];
-    if (P.money < it.price) { await msg('You don\'t have enough money for that.'); continue; }
-    P.money -= it.price; P.bag[stock[i]]++;
-    await msg(`You bought a ${it.name}! You have ${P.bag[stock[i]]} now.`);
+    const id = stock[i], it = ITEMS[id], pr = itemPrice(id);
+    if (P.money < pr) { await msg('You don\'t have enough money for that.'); continue; }
+    P.money -= pr; P.bag[id]++; econPush('item:' + id, .08);
+    await msg(`You bought a ${it.name} for $${pr}! You have ${P.bag[id]} now.`);
   }
   await msg('MARKET: Come again!');
+}
+async function sellItems() {
+  while (true) {
+    const ids = Object.keys(ITEMS).filter(id => P.bag[id] > 0);
+    if (!ids.length) { await msg('MARKET: You\'ve nothing I can buy.'); return; }
+    const i = await choose([...ids.map(id => ({ label: ITEMS[id].name, right: `x${P.bag[id]} $${itemSellPrice(id)}` })), { label: 'DONE' }],
+      { layout: 'big', title: `SELL ITEMS   $${P.money}`, sub: j => j < ids.length ? 'The market pays less than half what it charges. Selling lowers the price.' : 'Back.' });
+    if (i < 0 || i === ids.length) return;
+    const id = ids[i], pr = itemSellPrice(id); P.bag[id]--; P.money += pr; econPush('item:' + id, -.06);
+    await msg(`You sold a ${ITEMS[id].name} for $${pr}.`);
+  }
 }
 async function introPartner() {
   const ox = player.x === 15 ? 16 : 15;
@@ -3757,13 +3833,12 @@ async function useItem(it, m) {
 // ================= menus =================
 // ---- hunting: remains you carry, what they sell for, and the dishes cooked from them ----
 const remainsCount = () => Object.values(P.remains || {}).reduce((a, b) => a + b, 0);
-function remainsValue(id) { const st = SP[id].stage ?? 2, tpl = SP[id].look.v ? SP[id].look.v.tpl : 'quad', small = ['wings', 'caterpillar', 'chrysalis', 'grub', 'beetle', 'spider', 'tadpole'].includes(tpl) ? .5 : 1; return { meat: Math.round((20 + st * 45) * small), hide: Math.round((15 + st * 35) * small) }; }
 const DISH_WORDS = { quad: ['Stew', 'Roast', 'Haunch'], bird: ['Broth', 'Skewers', 'Roast'], fish: ['Chowder', 'Fillet', 'Steak'], eel: ['Chowder', 'Smoked Eel', 'Steak'], ray: ['Chowder', 'Fillet', 'Steak'],
   whale: ['Steak', 'Steak', 'Steak'], jelly: ['Salad', 'Salad', 'Salad'], octo: ['Salad', 'Grill', 'Platter'], crab: ['Soup', 'Grill', 'Platter'], turtle: ['Soup', 'Soup', 'Soup'], snail: ['Soup', 'Grill', 'Platter'],
   lizard: ['Skewers', 'Stew', 'Roast'], frog: ['Legs', 'Legs', 'Legs'], tadpole: ['Broth', 'Broth', 'Broth'], wings: ['Fritters', 'Crisps', 'Pie'], caterpillar: ['Fritters', 'Fritters', 'Fritters'],
   chrysalis: ['Crisps', 'Crisps', 'Crisps'], grub: ['Fritters', 'Fritters', 'Fritters'], beetle: ['Crisps', 'Crisps', 'Pie'], spider: ['Crisps', 'Crisps', 'Pie'], bat: ['Stew', 'Roast', 'Roast'], sloth: ['Stew', 'Roast', 'Haunch'] };
 function dishName(id) { const tpl = SP[id].look.v ? SP[id].look.v.tpl : 'quad', st = SP[id].stage ?? 2; return SP[id].name + ' ' + (DISH_WORDS[tpl] || DISH_WORDS.quad)[st]; }
-const dishHeal = id => 20 + (SP[id].stage ?? 2) * 25, dishPrice = id => 60 + (SP[id].stage ?? 2) * 60;
+const dishHeal = id => 20 + (SP[id].stage ?? 2) * 25, dishPrice = id => Math.round((60 + (SP[id].stage ?? 2) * 60) * dishMul(id) / 5) * 5;
 const KITCHEN_STAPLES = ['burrowbun', 'nibblet', 'snufflet']; // always on the menu: the coast has always eaten these
 async function bagMenu(inBattle) {
   const ids = [...Object.keys(ITEMS).filter(id => P.bag[id] > 0), ...Object.keys(P.food || {}).filter(id => P.food[id] > 0).map(id => 'food:' + id), ...Object.keys(P.remains || {}).filter(id => P.remains[id] > 0).map(id => 'rem:' + id)];

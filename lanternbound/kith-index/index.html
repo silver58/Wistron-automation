@@ -1,0 +1,104 @@
+<meta charset="utf-8">
+<title>Lanternbound Kith Index</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a field journal for a game
+   IDEA the in-game Kith Journal, a lantern-lit ledger of every family
+   PICTURE the evolution lines themselves: big pixel sprites, stage to stage, with the level on each arrow
+   COLOUR parchment ground, plum ink, lantern amber accent; the 8 type colours as badges; night: deep plum
+   TYPE Press Start 2P (the game's own lettering) + Work Sans
+   LAYOUT title and filters on top, then one full-width row per family; phones stack the three stages */
+:root{color-scheme:light dark;--bg:light-dark(#f4ecd8,#17121f);--card:light-dark(#fffaf0,#221a2e);--ink:light-dark(#2b2230,#f1e6cf);--mut:light-dark(#6d6170,#b9aac0);--line:light-dark(#e2d5b8,#3a2f48);--amber:light-dark(#b8661a,#f0b04a);--glow:light-dark(#fde7b8,#3a2a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(20px,3.4vw,34px)/1.35 "Press Start 2P",monospace;margin:0 0 12px;letter-spacing:-.02em}
+h2{font:400 18px/1.4 "Press Start 2P",monospace;margin:40px 0 6px}
+.lede{color:var(--mut);max-width:62ch;margin:0 0 20px}
+.tally{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 22px}
+.tally b{font:400 22px "Press Start 2P",monospace;color:var(--amber);display:block;margin-bottom:4px}
+.tally span{color:var(--mut);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:10px;border-bottom:2px solid var(--line)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+#q{font:16px "Work Sans",sans-serif;padding:9px 12px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:min(260px,100%)}
+#q:focus{outline:2px solid var(--amber);outline-offset:1px}
+.chip{font:600 14px "Work Sans",sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--glow)}
+.chip:hover{border-color:var(--amber)}
+#count{color:var(--mut);font-size:14px;margin-left:auto}
+.fam{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;padding:18px 0;border-bottom:2px solid var(--line)}
+.no{font:400 13px "Press Start 2P",monospace;color:var(--mut);padding-top:6px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr);align-items:start}
+.st{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start}
+.line .st{grid-template-columns:minmax(0,1fr)}
+.line .st img{width:112px;height:112px}
+.st img{width:96px;height:96px;image-rendering:pixelated;background:var(--glow);border-radius:8px}
+.nm{font-weight:700;font-size:17px;line-height:1.2;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.ty{font:600 12px "Work Sans",sans-serif;color:#fff;border-radius:4px;padding:1px 6px}
+.dx{font-size:14px;color:var(--mut);margin:4px 0 2px;line-height:1.4}
+.bst{font-size:13px;color:var(--mut)}
+.bst b{color:var(--ink);font-weight:600;margin-right:6px}
+.bst span{white-space:nowrap}
+.arr{text-align:center;padding-top:44px;color:var(--amber);font:400 10px/1.6 "Press Start 2P",monospace}
+.arr b{display:block;font-size:20px;line-height:1}
+.where{grid-column:2;font-size:14px;color:var(--mut);margin-top:10px}
+.where strong{color:var(--ink);font-weight:600}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:14px}
+.leg .st{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px}
+.empty{padding:40px 0;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px}
+@media(max-width:860px){.line{grid-template-columns:minmax(0,1fr)}.line .st{grid-template-columns:96px minmax(0,1fr)}.line .st img{width:96px;height:96px}.arr{padding:4px 0 6px 34px;text-align:left}.arr b{display:inline;transform:none;margin-right:8px}.arr b::before{content:"↓";}.arr b span{display:none}.fam{grid-template-columns:minmax(0,1fr)}.no{padding:0 0 8px}.where{grid-column:1}}
+@media(max-width:400px){.line .st,.st{grid-template-columns:72px minmax(0,1fr)}.line .st img,.st img{width:72px;height:72px}}
+</style>
+<div class="band"><div class="wrap">
+  <h1>Kith Index</h1>
+  <p class="lede">Every Kith in Lanternbound: 53 families that evolve twice, and 10 legendaries. The number on each arrow is the level it evolves at. "Base" is the total of its HP, Attack, Defense and Speed.</p>
+  <div class="tally"><div><b id="tFam">53</b><span>families</span></div><div><b id="tAll">169</b><span>Kith in all</span></div><div><b>10</b><span>legendaries</span></div><div><b>8</b><span>types</span></div></div>
+  <div class="bar"><input id="q" type="search" placeholder="Search a name or animal" aria-label="Search Kith"><div id="chips" style="display:contents"></div><span id="count"></span></div>
+  <div id="list"><p class="empty">Loading the journal…</p></div>
+  <h2 id="legH">Legendaries</h2>
+  <p class="lede">One of each exists. They don't evolve.</p>
+  <div class="leg" id="legs"></div>
+  <p class="note">Sprites are taken straight from the game, so they match what you'll see in battle.</p>
+</div></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null, type = 'All', q = '';
+const TYPES = ['All', 'Ember', 'Tide', 'Bloom', 'Spark', 'Stone', 'Gale', 'Hush', 'Plain'];
+const badge = t => `<span class="ty" style="background:${esc(D.tc[t] || '#888')}">${esc(t)}</span>`;
+const stage = k => `<div class="st"><img src="${esc(k.i)}" alt="${esc(k.n)}" width="96" height="96"><div><div class="nm">${esc(k.n)} ${badge(k.t)}</div><p class="dx">${esc(k.d || '')}</p><div class="bst"><b>Base ${k.b.reduce((a, b) => a + b, 0)}</b> <span>HP ${k.b[0]}</span> · <span>Atk ${k.b[1]}</span> · <span>Def ${k.b[2]}</span> · <span>Spd ${k.b[3]}</span></div></div></div>`;
+const arrow = lv => `<div class="arr" aria-label="evolves at level ${lv}"><b><span>→</span></b>Lv ${lv}</div>`;
+function match(f) {
+  if (type !== 'All' && !f.s.some(k => k.t === type)) return false;
+  if (!q) return true;
+  return f.s.some(k => (k.n + ' ' + (k.d || '')).toLowerCase().includes(q));
+}
+function render() {
+  const fams = D.fam.map((f, i) => ({ f, i })).filter(x => match(x.f));
+  $('#count').textContent = `${fams.length} of ${D.fam.length} families`;
+  $('#list').innerHTML = fams.length ? fams.map(({ f, i }) => `<div class="fam"><div class="no">#${String(i + 1).padStart(2, '0')}</div><div>
+    <div class="line">${stage(f.s[0])}${arrow(f.e[0])}${stage(f.s[1])}${arrow(f.e[1])}${stage(f.s[2])}</div>
+    <div class="where">${f.p ? '<strong>Your starter.</strong> Given to you at the start of the story.' : '<strong>Found in:</strong> ' + esc(f.w.join(' · ') || 'not in the wild')}</div></div></div>`).join('')
+    : '<p class="empty">No Kith match that search.</p>';
+  const legs = D.leg.filter(k => (type === 'All' || k.t === type) && (!q || (k.n + ' ' + k.d).toLowerCase().includes(q)));
+  $('#legs').innerHTML = legs.map(k => stage(k).replace('</div></div></div>', `</div><div class="bst" style="margin-top:4px">${esc(k.w)}</div></div></div>`)).join('');
+  $('#legH').hidden = !legs.length;
+}
+$('#chips').innerHTML = TYPES.map(t => `<button class="chip" data-t="${t}" aria-pressed="${t === 'All'}">${t === 'All' ? '' : `<i data-c="${t}"></i>`}${t}</button>`).join('');
+$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; type = b.dataset.t; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); if (D) render(); });
+$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); if (D) render(); });
+fetch('kith.json').then(r => r.json()).then(d => {
+  D = d;
+  document.querySelectorAll('.chip i').forEach(i => { i.style.background = D.tc[i.dataset.c]; });
+  $('#tFam').textContent = D.fam.length; $('#tAll').textContent = D.fam.length * 3 + D.leg.length;
+  render();
+}).catch(() => { $('#list').innerHTML = '<p class="empty">The journal data could not be loaded. Try reloading the page.</p>'; });
+}
+</script>
