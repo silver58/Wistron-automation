@@ -2,53 +2,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
-/* Layout: a brass handheld console centered on a dusk-blue page; single dark theme by design */
+/* Layout: the game screen centred on a dark page; touch controls appear only on touch devices. Single dark theme by design. */
 :root{
   color-scheme:dark;
-  --page:#1b1d2b; --shell:#e9b949; --shell-dark:#b9862a; --shell-light:#f7d77e;
-  --ink:#2a2230; --muted:#c9c3d9; --btn:#7a2f3a; --btn-dark:#4e1b24;
+  --page:#121019; --ink:#2a2230; --muted:#b9b2c9; --pad:#2a2533; --pad-ink:#a59cbc; --btn:#7a2f3a; --btn-dark:#4e1b24;
   --pixel:"Press Start 2P", ui-monospace, Menlo, Consolas, monospace;
 }
 *{box-sizing:border-box}
 html,body{background:var(--page);color:var(--muted)}
 body{margin:0;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font:14px/1.5 system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-.console{max-width:700px;margin:0 auto;background:linear-gradient(160deg,var(--shell-light),var(--shell) 30%,var(--shell-dark));border-radius:18px 18px 56px 18px;padding:22px 22px 26px;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 -6px 0 rgba(0,0,0,.15)}
-.bezel{background:#3a3346;border-radius:10px 10px 30px 10px;padding:16px 16px 12px}
-.bezel .lamp{display:flex;align-items:center;gap:8px;font:8px var(--pixel);color:#b9b1cc;margin:0 0 8px 4px;letter-spacing:1px}
-.bezel .lamp i{width:8px;height:8px;border-radius:50%;background:#ffcf4a;box-shadow:0 0 8px #ffcf4a}
-canvas{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;image-rendering:pixelated;border-radius:2px;background:#000;touch-action:none}
-.brand{font:12px var(--pixel);color:var(--btn-dark);margin:12px 4px 0;letter-spacing:1px}
-.controls{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+.game{max-width:640px;margin:0 auto}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000;touch-action:none}
+.controls{display:none;justify-content:space-between;align-items:center;margin-top:16px;gap:12px}
 .dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}
-.dpad button{background:#2d2836;border:0;color:#8f86a6;font-size:16px;touch-action:none}
+.dpad button{background:var(--pad);border:0;color:var(--pad-ink);font-size:16px;touch-action:none}
 .dpad .up{grid-area:1/2;border-radius:6px 6px 0 0}.dpad .left{grid-area:2/1;border-radius:6px 0 0 6px}
-.dpad .mid{grid-area:2/2;background:#2d2836;pointer-events:none}.dpad .right{grid-area:2/3;border-radius:0 6px 6px 0}
+.dpad .mid{grid-area:2/2;background:var(--pad);pointer-events:none}.dpad .right{grid-area:2/3;border-radius:0 6px 6px 0}
 .dpad .down{grid-area:3/2;border-radius:0 0 6px 6px}
-.ab{display:flex;gap:16px;transform:rotate(-20deg)}
-.ab button{width:62px;height:62px;border-radius:50%;background:var(--btn);border:0;color:#f3d0d5;font:14px var(--pixel);box-shadow:0 4px 0 var(--btn-dark);touch-action:none}
+.ab{display:flex;gap:14px}
+.ab button{width:58px;height:58px;border-radius:50%;background:var(--btn);border:0;color:#f3d0d5;font:14px var(--pixel);box-shadow:0 4px 0 var(--btn-dark);touch-action:none}
+.start button{padding:8px 12px;border-radius:8px;background:var(--pad);border:0;color:var(--pad-ink);font:9px var(--pixel);touch-action:none}
 .ab button:active,.dpad button:active,.start button:active{transform:translateY(2px)}
-.start{display:flex;flex-direction:column;align-items:center;gap:6px}
-.start button{width:64px;height:16px;border-radius:8px;background:#5f5868;border:0;transform:rotate(-20deg);touch-action:none}
-.start span{font:8px var(--pixel);color:var(--btn-dark)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.keys{max-width:700px;margin:16px auto 0;font-size:13px;text-align:center;color:var(--muted)}
-.keys kbd{font:10px var(--pixel);background:#2d2836;border-radius:4px;padding:3px 6px;color:#f0e6c8}
-@media (max-width:520px){
-  .console{padding:12px 12px 18px;border-radius:14px 14px 36px 14px}
-  .bezel{padding:10px 10px 8px}
-  .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
-  .ab button{width:54px;height:54px}
-  .keys{display:none}
-}
+.keys{max-width:640px;margin:14px auto 0;font-size:13px;text-align:center;color:var(--muted)}
+.keys kbd{font:10px var(--pixel);background:var(--pad);border-radius:4px;padding:3px 6px;color:#f0e6c8}
+@media (pointer:coarse){ .controls{display:flex} .keys{display:none} }
+@media (max-width:520px){ .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)} .ab button{width:52px;height:52px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<div class="console">
-  <div class="bezel">
-    <div class="lamp"><i></i>POWER</div>
-    <canvas id="screen" width="640" height="576" tabindex="0" aria-label="Lanternbound game screen"></canvas>
-  </div>
-  <div class="brand">LANTERNBOUND</div>
+<main class="game">
+  <canvas id="screen" width="640" height="576" tabindex="0" aria-label="Lanternbound game screen"></canvas>
   <div class="controls">
     <div class="dpad">
       <button class="up" data-b="up" aria-label="Up">▲</button>
@@ -57,10 +41,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button class="right" data-b="right" aria-label="Right">▶</button>
       <button class="down" data-b="down" aria-label="Down">▼</button>
     </div>
-    <div class="start"><button data-b="start" aria-label="Menu"></button><span>MENU</span></div>
+    <div class="start"><button data-b="start" aria-label="Menu">MENU</button></div>
     <div class="ab"><button data-b="b" aria-label="B">B</button><button data-b="a" aria-label="A">A</button></div>
   </div>
-</div>
+</main>
 <p class="keys"><kbd>Arrows</kbd>/<kbd>WASD</kbd> move · <kbd>Z</kbd>/<kbd>Space</kbd> A (talk, confirm) · <kbd>X</kbd>/<kbd>Esc</kbd> B (back) · <kbd>Enter</kbd> menu</p>
 
 <script>
@@ -547,7 +531,7 @@ const ITEMS = {
   bright: { name: 'Bright Lantern', price: 600, catch: 1.6, desc: 'A stronger glow. Better odds.' },
   salve: { name: 'Salve', price: 300, heal: 20, desc: 'Restores 20 HP.' },
   tonic: { name: 'Tonic', price: 700, heal: 60, desc: 'Restores 60 HP.' },
-  draught: { name: 'Ember Draught', price: 1500, revive: true, desc: 'Revives a fainted Kith.' },
+  draught: { name: 'Ember Draught', price: 1500, revive: true, desc: 'Once said to revive the fallen. It never did.' },
 };
 
 // ================= kith instances =================
@@ -602,19 +586,12 @@ function outline(c, col = INK) {
   x.fillStyle = col; for (const [i, y] of mark) x.fillRect(i, y, 1, 1);
 }
 function flipped(c) { const f = mk(c.width, c.height), x = f.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); return f; }
+// Classic-style overworld people (16x16): big head, cap or hair, dot eyes, short body, two-frame walk.
+const PEOPLE = {"down0": ["................", "....kkkkkkkk....", "...kHHHHHHHHk...", "..kHHHHHHHHHHk..", "..kHHHHwwHHHHk..", ".kkkkkkkkkkkkkk.", "..khhsssssshhk..", "..khsesssseshk..", "..khsesssseshk..", "...kssssssssk...", "....kSSSSSSk....", "...kaSSSSSSak...", "..ksaSSSSSSask..", "...kppkkkkppk...", "...kppk..kppk...", "...kffk..kffk..."], "down1": ["................", "....kkkkkkkk....", "...kHHHHHHHHk...", "..kHHHHHHHHHHk..", "..kHHHHwwHHHHk..", ".kkkkkkkkkkkkkk.", "..khhsssssshhk..", "..khsesssseshk..", "..khsesssseshk..", "...kssssssssk...", "....kSSSSSSk....", "...kaSSSSSSak...", "..ksaSSSSSSask..", "...kppk..kppk...", "...kppk...kk....", "...kffk........."], "up0": ["................", "....kkkkkkkk....", "...kHHHHHHHHk...", "..kHHHHHHHHHHk..", "..kHHHHHHHHHHk..", ".kkkkkkkkkkkkkk.", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "...khhhhhhhhk...", "....kSSSSSSk....", "...kaSSSSSSak...", "..ksaSSSSSSask..", "...kppkkkkppk...", "...kppk..kppk...", "...kffk..kffk..."], "up1": ["................", "....kkkkkkkk....", "...kHHHHHHHHk...", "..kHHHHHHHHHHk..", "..kHHHHHHHHHHk..", ".kkkkkkkkkkkkkk.", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "..khhhhhhhhhhk..", "...khhhhhhhhk...", "....kSSSSSSk....", "...kaSSSSSSak...", "..ksaSSSSSSask..", "...kppk..kppk...", "...kppk...kk....", "...kffk........."], "left0": ["................", ".....kkkkkk.....", "...kkHHHHHHk....", "..kHHHHHHHHHk...", "..kHHHHHHHHHk...", "kkkkkkkkkhhhk...", "..ksssshhhhhk...", "..ksesshhhhk....", "..ksesssshhk....", "...kssssshk.....", "....kSSSSk......", "....kSSaSk......", "....kSsaSk......", "....kppppk......", "....kppkpk......", "....kffkfk......"], "left1": ["................", ".....kkkkkk.....", "...kkHHHHHHk....", "..kHHHHHHHHHk...", "..kHHHHHHHHHk...", "kkkkkkkkkhhhk...", "..ksssshhhhhk...", "..ksesshhhhk....", "..ksesssshhk....", "...kssssshk.....", "....kSSSSk......", "....kSSaSk......", "....kSsaSk......", "....kpppk.......", "...kppkppk......", "..kffk.kff......"]};
 function personSprite(L, dir, fr) {
-  const c = mk(16, 16), x = c.getContext('2d'), d = dir === 'right' ? 'left' : dir;
-  if (d === 'left') { R(x, L.pants, 6, 12, 4, 3); if (fr) { R(x, L.pants, 5, 12, 2, 3); R(x, L.pants, 9, 12, 2, 2); } }
-  else { R(x, L.pants, 5, 12, 2, fr ? 2 : 3); R(x, L.pants, 9, 12, 2, fr ? 3 : 2); }
-  R(x, L.shirt, 4, 8, 8, 5);
-  if (d === 'left') { R(x, L.shirt, 6, 9, 3, 3); R(x, L.skin, 6, 12, 2, 1); }
-  else { R(x, L.shirt, 3, 9, 1, 3); R(x, L.shirt, 12, 9, 1, 3); R(x, L.skin, 3, 12); R(x, L.skin, 12, 12); }
-  R(x, L.skin, 4, 2, 8, 6);
-  if (d === 'down') { R(x, L.hair, 4, 1, 8, 2); R(x, L.hair, 4, 3, 1, 3); R(x, L.hair, 11, 3, 1, 3); R(x, INK, 6, 5, 1, 2); R(x, INK, 9, 5, 1, 2); }
-  if (d === 'up') R(x, L.hair, 4, 1, 8, 7);
-  if (d === 'left') { R(x, L.hair, 4, 1, 8, 2); R(x, L.hair, 8, 3, 4, 3); R(x, INK, 5, 5, 1, 2); }
-  if (L.hat) { R(x, L.hat, 4, 0, 8, 2); if (d === 'down') R(x, L.hat, 3, 2, 10, 1); if (d === 'left') R(x, L.hat, 2, 2, 6, 1); }
-  outline(c);
+  const d = dir === 'right' ? 'left' : dir, rows = PEOPLE[d + (fr ? 1 : 0)], c = mk(16, 16), x = c.getContext('2d');
+  const hat = L.hat || L.hair, pal = { k: '#282028', H: hat, w: L.hat ? '#ffffff' : L.hair, h: L.hair, s: L.skin, e: '#1e1820', S: L.shirt, a: shade(L.shirt, -.25), p: L.pants, f: '#5a3a2a' };
+  rows.forEach((r, y) => { for (let i = 0; i < 16; i++) if (r[i] !== '.') { x.fillStyle = pal[r[i]]; x.fillRect(i, y, 1, 1); } });
   return dir === 'right' ? flipped(c) : c;
 }
 const personCache = new Map();
@@ -2181,12 +2158,12 @@ function buildNPCs() {
   add({ id: 'tip', x: 22, y: 78, look: LOOKS.towns, lines: ['Tip: a tired Kith is more willing to step into a Lantern. Knock its HP down first!', 'But careful. Knock it out, and it wanders off.'] });
   add({ id: 'gossip', x: 12, y: 49, look: LOOKS.elder, lines: ['Warden Moss tends the Verdant Chord, one of the old songs.', 'They say the old songs held back the first Hush, centuries ago.'] });
   add({ id: 'merchant', x: 20, y: 47, look: LOOKS.towns, lines: ['Keeper Vell used to come to market for lamp oil. Kind soul.', 'Lately Vell\'s followers buy up every Lantern in town. What do they need so many for?'] });
-  add({ id: 'nurse', x: 8, y: 52, look: LOOKS.picnic, lines: ['Hurt Kith can rest at the Hearth, just up the path. It\'s free!', 'Your Pipwick doesn\'t ride in a Lantern? Then it sees everything you see. Lucky.'] });
+  add({ id: 'nurse', x: 8, y: 52, look: LOOKS.picnic, lines: ['Hurt Kith can rest at the Hearth, just up the path. We mend wounds there.', 'We can mend wounds. We can\'t mend death. Nobody can.'] });
   add({ id: 'ilse', x: 5, y: 27, look: LOOKS.ranger, trainer: { name: 'RANGER ILSE', team: [['geodillo', 11], ['joltoad', 11], ['puddlepup', 12]], sight: 3,
     pre: 'Ranger\'s orders: no one goes deeper without being tested!', post: 'You\'ll do. Mind the grey grass; that\'s where the Hush lives.' } });
   add({ id: 'vane', x: 21, y: 21, dir: 'left', look: LOOKS.follower, trainer: { name: 'LAMPLIGHTER VANE', team: [['corvlet', 12], ['mothmurmur', 12], ['smolderhog', 12]], sight: 4,
     pre: 'The Keeper will keep every Kith safe in a Lantern, forever. Why let yours wander loose?', post: 'Your partner... it hummed at me. Why did that make me want to cry?' } });
-  add({ id: 'ranger', x: 14, y: 37, look: LOOKS.ranger, lines: ['Hushed Kith hide in the grey grass. The fog makes them silent, and stronger.', 'If one bonds with you, they say its voice comes back. That\'s worth a Lantern or two.'] });
+  add({ id: 'ranger', x: 14, y: 37, look: LOOKS.ranger, lines: ['Hushed Kith hide in the grey grass. The fog makes them silent, and stronger.', 'And they never hesitate. Something in the Hush takes away the part of a Kith that says no.'] });
   add({ id: 'pilgrim', x: 11, y: 14, dir: 'right', look: LOOKS.follower, lines: P.flags.ending
     ? ['The Lanterns are all open now. I keep hearing Kith singing on the wind.']
     : ['Don\'t go in there. The Keeper hasn\'t slept in weeks.', 'Vell only wanted to protect them. We all did.'] });
@@ -2352,7 +2329,7 @@ async function shrine(L) {
   if (!P.flags.ending) return msg(`An old shrine carved with a ${L.t} Kith. It is cold and silent, as if the Hush has put it to sleep.`);
   await msg('The shrine hums. Light pours out of the old carving...');
   const res = await battle({ foes: [makeKith(L.id, L.lv)], canRun: true, canCatch: true, legend: true, bg: bgFor(false), intro: `${L.name.toUpperCase()} awakens!` });
-  if (res === 'lose') return blackout();
+  if (res === 'lose' || res === 'partnerdead') return outcome(res);
   if (res === 'caught') { P.flags['lg_' + L.id] = true; await msg(`The shrine's light settles into your Lantern. ${L.name} has chosen you.`); }
   else if (res === 'win') await msg(`${L.name} fades back into the shrine. It will wake again.`);
   else await msg(`You step away. ${L.name} watches you go.`);
@@ -2388,25 +2365,38 @@ async function trainerBattle(n) {
   await msg(t.name + ': ' + t.pre);
   const res = await battle({ foes: t.team.map(([id, lv, h]) => makeKith(id, lv, { hushed: h })), trainer: t });
   if (res === 'win') { P.flags['t_' + n.id] = true; const pay = t.reward || Math.max(...t.team.map(x => x[1])) * 30; P.money += pay; await msg(`${t.name}: ${t.post}`); await msg(`You got $${pay} for winning!`); await afterBattle(); }
-  else await blackout();
+  else return outcome(res);
 }
 async function wildBattle(mon) {
   const res = await battle({ foes: [mon], canRun: true, canCatch: true });
-  if (res === 'lose') return blackout();
-  if (res === 'win' || res === 'caught') await afterBattle();
+  if (res === 'lose' || res === 'partnerdead') return outcome(res);
+  if (res === 'win' || res === 'caught' || res === 'spared') { await afterBattle(); save(true); }
+}
+// what happens when a battle goes badly
+async function outcome(res) {
+  if (res === 'partnerdead') return gameOver(`{P}'s partner is gone. The little flame that followed {P} everywhere has gone out.`);
+  if (res === 'lose') return gameOver('{P} has no Kith left alive.');
+  if (res === 'yielded') return blackout();
+}
+async function gameOver(text) {
+  await msg(text);
+  await fadeTo(1, 900);
+  await msg('Every battle on the Lumen Coast is to the death. Everyone knows it. That is why so many choose not to fight.');
+  B = null; mode = 'title'; await fadeTo(0, 600);
+  return title();
 }
 async function afterBattle() {
   P.friend = Math.min(255, P.friend + 2);
   for (const m of [...P.party]) if (m.evoPending) await evolve(m);
 }
 async function blackout() {
-  await msg('{P} has no Kith left that can fight...');
+  await msg('{P} stepped back from the fight, shaken.');
   P.money = Math.floor(P.money / 2);
   await msg('{P} hurried back to the last safe hearth, dropping some coins along the way.');
   await fadeTo(1, 500);
   player.x = P.lastHeal.x; player.y = P.lastHeal.y; player.fx = player.x; player.fy = player.y; player.dir = 'down';
   healAll(); placePartner(); lastRegion = ''; await fadeTo(0, 600);
-  await msg('Your Kith are rested and ready again.');
+  await msg('Your Kith are rested. All of them are still alive.');
 }
 async function evolve(m) {
   m.evoPending = false;
@@ -2444,7 +2434,7 @@ async function door(x, y) {
 }
 async function shop() {
   await msg('MARKET: Lanterns, salves, tonics! What\'ll it be?');
-  const stock = ['lantern', 'salve', 'tonic', 'draught']; if (P.flags.chord) stock.splice(1, 0, 'bright');
+  const stock = ['lantern', 'salve', 'tonic']; if (P.flags.chord) stock.splice(1, 0, 'bright');
   while (true) {
     const scrolls = [...SCROLL_SHOP, ...(P.flags.chord ? SCROLL_SHOP2 : [])];
     const n = stock.length + scrolls.length;
@@ -2502,7 +2492,7 @@ async function introPartner() {
   await msg('Sable offered a Lantern. Breezel stepped right into the glow!');
   player.dir = 'right';
   await msg('SABLE: A Kith that won\'t even sit in a Lantern? Let\'s see if it can fight. {P}, battle me!');
-  const res = await battle({ foes: [makeKith('breezel', 5)], trainer: { name: 'SABLE' } });
+  const res = await battle({ foes: [makeKith('breezel', 5)], trainer: { name: 'SABLE', yields: true }, spareMe: true });
   healAll();
   if (res === 'win') { P.friend += 5; await msg('SABLE: Hmph. Lucky gust.'); } else await msg('SABLE: Ha! Told you Lanterns are better.');
   await msg('SABLE: I\'m going north. Someone has to find out what\'s wrong with that lighthouse, and it\'s going to be me.');
@@ -2515,6 +2505,8 @@ async function introPartner() {
   await msg('You received the Journal! It records every Kith you meet and bond with.');
   await msg('ODILE: Weaken a wild Kith, then offer a Lantern. If it trusts your light, it will step inside.');
   await msg('ODILE: Pipwick won\'t ride in one, so it will walk beside you instead. Talk to it now and then. Face it and press A.');
+  await msg('ODILE: And {P}... every Kith you knock down in battle dies. Every one. If a wild Kith is badly hurt, you can spare it and let it go.');
+  await msg('ODILE: Sometimes a Kith won\'t attack at all. Don\'t punish it for that. It\'s the bravest thing any of them do.');
   await msg('ODILE: The Warden in Brindlewick knows the old songs. Start there. And {P}... keep that little flame safe.');
   NPCS = NPCS.filter(n => n !== od);
   P.flags.partner = true; P.flags.rival1 = true;
@@ -2525,8 +2517,8 @@ async function warden() {
   await msg('WARDEN MOSS: So you\'re the one walking with an unbonded Pipwick. Word travels fast in a quiet world.');
   await msg('WARDEN MOSS: The Verdant Chord is one of the old songs. It was sung to calm the first Hush, long ago.');
   if (!await yes('WARDEN MOSS: I\'ll teach it to your Pipwick, if you show me your bond is real. Ready?')) return msg('WARDEN MOSS: Then come back when you are.');
-  const res = await battle({ foes: [makeKith('fawnbud', 12), makeKith('capybud', 13), makeKith('chameleaf', 15)], trainer: { name: 'WARDEN MOSS' } });
-  if (res !== 'win') return blackout();
+  const res = await battle({ foes: [makeKith('fawnbud', 12), makeKith('capybud', 13), makeKith('chameleaf', 15)], trainer: { name: 'WARDEN MOSS', yields: true }, spareMe: true });
+  if (res !== 'win') return outcome(res === 'lose' || res === 'partnerdead' ? res : 'yielded');
   P.money += 1200;
   await msg('WARDEN MOSS: You fight like a pair, not a trainer and a tool. Here.');
   await msg('Moss hums a low, green melody. {K} listens, flame swaying... then hums it right back!');
@@ -2555,8 +2547,8 @@ async function rival2() {
   await msg('SABLE: I went into the fog alone. My Galeferret... it can\'t make a sound anymore. It still fights. It just won\'t sing.');
   await msg('SABLE: Vell\'s people say a Lantern keeps a Kith safe from the Hush forever. Maybe they\'re right. Maybe yours should be locked up too.');
   await msg('SABLE: Prove your way is better. Battle me!');
-  const res = await battle({ foes: [makeKith('coilbug', 12), makeKith('plumowl', 13), makeKith('galeferret', 15, { hushed: true })], trainer: { name: 'SABLE' } });
-  if (res !== 'win') { P.flags.rival2 = false; NPCS = NPCS.filter(n => n !== sb); return blackout(); }
+  const res = await battle({ foes: [makeKith('coilbug', 12), makeKith('plumowl', 13), makeKith('galeferret', 15, { hushed: true })], trainer: { name: 'SABLE', yields: true }, spareMe: true });
+  if (res !== 'win') { P.flags.rival2 = false; NPCS = NPCS.filter(n => n !== sb); return outcome(res === 'lose' || res === 'partnerdead' ? res : 'yielded'); }
   P.money += 900;
   await msg('SABLE: Here. Take this too. Galeferret can\'t sing it anymore anyway.');
   await giveScroll('cyclone');
@@ -2576,11 +2568,12 @@ async function lighthouse() {
     player.dir = v.x > player.x ? 'right' : 'left';
     await msg('VELL: Another Lantern-carrier. Come to put out my work?');
     await msg('VELL: Long ago, the great Kith Quietus sang the tides in and out. People stopped listening. Its song curdled into silence: the Hush.');
-    await msg('VELL: Every Kith the Hush touches loses its voice. So I keep them in Lanterns. Still. Safe. Where nothing can be lost.');
+    await msg('VELL: Every battle on this coast ends with a death. Every one. I have buried more Kith than you have ever met.');
+    await msg('VELL: So I keep them in Lanterns. Asleep. Where no one can make them fight, and nothing can be lost.');
     await msg('VELL: I darkened the lighthouse so Quietus would sleep. But your Pipwick hums. It\'s waking the old songs. I can\'t allow that.');
-    const res = await battle({ foes: [makeKith('eclipsewing', 18), makeKith('tidecrown', 18), makeKith('craghorn', 18), makeKith('duskmastiff', 20)], trainer: { name: 'KEEPER VELL', reward: 3000 } });
+    const res = await battle({ foes: [makeKith('eclipsewing', 18), makeKith('tidecrown', 18), makeKith('craghorn', 18), makeKith('duskmastiff', 20)], trainer: { name: 'KEEPER VELL', reward: 3000, yields: true }, spareMe: true });
     NPCS = NPCS.filter(n => n !== v);
-    if (res !== 'win') return blackout();
+    if (res !== 'win') return outcome(res === 'lose' || res === 'partnerdead' ? res : 'yielded');
     P.flags.vell = true; P.money += 3000;
     await msg('VELL: Take this scroll. It holds the only song the Hush ever taught me.');
     await giveScroll('voidhymn');
@@ -2593,7 +2586,7 @@ async function lighthouse() {
   await msg('Its mouth opens, but no sound comes out. It is trying to sing.');
   const q = makeKith('quietus', 21, { hushed: true });
   const res = await battle({ foes: [q], canRun: false, canCatch: true, legend: true });
-  if (res === 'lose') return blackout();
+  if (res === 'lose' || res === 'partnerdead') return outcome(res);
   if (res === 'caught') {
     await msg('Inside your Lantern, Quietus\'s voice returns: one long, deep note that rolls across the entire coast.');
   } else {
@@ -2609,6 +2602,7 @@ async function ending() {
   P.flags.ending = true; P.friend = Math.min(255, P.friend + 30);
   await msg('The lighthouse lamp flares to life. All along the coast, Lanterns crack open and hushed Kith cry out again.');
   await msg('VELL: I was so afraid of losing them that I took away the very thing I loved about them.');
+  await msg('VELL: Their voices are back. The Hush is gone. Now they can say no again. Maybe that is how the killing ends.');
   await msg('VELL: I\'ll open every Lantern in this tower. They can choose for themselves where they belong.');
   await msg('SABLE: {P}! Galeferret just sang! Out of nowhere! Did you do this?');
   await msg('{K}\'s flame burns bright gold.');
@@ -2632,7 +2626,7 @@ async function battle(o) {
 }
 async function battleInner(o) {
   const prev = mode;
-  B = { foes: o.foes, foe: o.foes[0], me: null, trainer: o.trainer, canRun: !!o.canRun, canCatch: !!o.canCatch, fx: {}, foeShow: true, meShow: false, legend: o.legend, enter: {}, hit: {}, faint: {} };
+  B = { spareMe: !!o.spareMe, surrender: null, foes: o.foes, foe: o.foes[0], me: null, trainer: o.trainer, canRun: !!o.canRun, canCatch: !!o.canCatch, fx: {}, foeShow: true, meShow: false, legend: o.legend, enter: {}, hit: {}, faint: {} };
   B.bg = o.bg || (o.legend ? 'sea' : bgFor(o.foes[0].hushed));
   if (prev === 'world') transFx = { t0: NOW(), dur: 950 };
   const tPrep = NOW(); for (const f of o.foes) kithImg(f.id); const lead = P.party.find(alive); if (lead) kithImg(lead.id, true);
@@ -2657,7 +2651,8 @@ async function battleInner(o) {
 async function chooseAction() {
   while (true) {
     ui.text = `What will\n${B.me.name} do?`; ui.typed = 999;
-    const c = await choose(['FIGHT', 'BAG', 'KITH', 'RUN'], { layout: 'cmd', cancel: false });
+    const canSpare = !B.trainer && B.canRun && B.foe.hp <= B.foe.maxHp * .3;
+    const c = await choose(['FIGHT', 'BAG', 'KITH', canSpare ? 'SPARE' : 'RUN'], { layout: 'cmd', cancel: false });
     if (c === 0) {
       const mi = await choose(B.me.moves.map(id => MV[id].name), { layout: 'moves', info: i => MV[B.me.moves[i]] });
       if (mi < 0) continue;
@@ -2682,6 +2677,7 @@ async function chooseAction() {
     if (c === 3) {
       if (B.trainer) { await msg('You can\'t run from a trainer battle!'); continue; }
       if (!B.canRun) { await msg('Something holds you here. You can\'t look away.'); continue; }
+      if (canSpare) return { kind: 'spare' };
       return { kind: 'run' };
     }
   }
@@ -2695,6 +2691,12 @@ function aiPick(f) {
 async function doTurn(act) {
   const foeMv = aiPick(B.foe);
   if (act.kind !== 'move') {
+    if (act.kind === 'spare') {
+      await msg(`You lower your Lantern. ${lab(B.foe)} limps away into the grass, alive.`);
+      P.friend = Math.min(255, P.friend + 3); P.spared = (P.spared || 0) + 1;
+      await gainXp(B.me, Math.max(1, Math.floor(SP[B.foe.id].xp * B.foe.level / 10)));
+      return 'spared';
+    }
     if (act.kind === 'run') {
       if (B.me.spd >= B.foe.spd || rnd() < .5) { await msg('Got away safely!'); return 'run'; }
       await msg('Couldn\'t get away!');
@@ -2720,8 +2722,22 @@ async function doTurn(act) {
   }
   return null;
 }
+const HESITATE = ['{A} hesitates... it can\'t bring itself to strike.', '{A} lowers its head and refuses to attack.', '{A} looks at {D} and holds back.', '{A} trembles. It won\'t do it.'];
+function hesitateChance(a, d) {
+  if (a.hushed || SP[a.id].legend) return 0; // the Hush takes away the part of them that says no
+  let c = .08;
+  if (SP[a.id].fam !== undefined && SP[a.id].fam === SP[d.id].fam) c += .35; // refusing to kill its own kind
+  if (d.hp <= d.maxHp * .25) c += .15; // the final blow is the hardest
+  if (a === B.me && a.partner && P.friend >= 150) c -= .05;
+  return Math.max(0, c);
+}
 async function attack(a, d, id) {
   const mv = MV[id], mine = a === B.me;
+  if (mv.pow && rnd() < hesitateChance(a, d)) {
+    B.lunge = { side: sideOf(a), t0: NOW(), dur: 200 };
+    await msg(pick(HESITATE).replace('{A}', lab(a)).replace('{D}', lab(d)));
+    return;
+  }
   await msg(`${lab(a)} used ${mv.name}!`);
   if (rnd() * 100 >= mv.acc) { B.lunge = { side: sideOf(a), t0: NOW(), dur: 300 }; await sleep(200); const c = ctr(sideOf(d)); pop('MISS', c[0] + 50, c[1] - 40, '#d8d2e8', 18); B.enter[sideOf(d)] = null; await sleep(300); await msg(`${lab(a)}'s attack missed!`); return; }
   if (mv.pow) {
@@ -2731,6 +2747,8 @@ async function attack(a, d, id) {
     let dmg = Math.max(1, Math.floor(((2 * a.level / 5 + 2) * mv.pow * A / D / 50 + 2) * (SP[a.id].type === mv.type ? 1.5 : 1) * e * (crit ? 1.5 : 1) * (.85 + rnd() * .15)));
     let endured = false;
     if (d.partner && dmg >= d.hp && d.hp > 1 && P.friend >= 150 && rnd() < .3) { dmg = d.hp - 1; endured = true; }
+    if (dmg >= d.hp && B.trainer && B.foes.includes(d) && B.foes.filter(alive).length === 1 && (B.trainer.yields ?? rnd() < .6)) { dmg = Math.max(0, d.hp - 1); B.surrender = 'foe'; }
+    if (dmg >= d.hp && B.spareMe && d === B.me) { dmg = Math.max(0, d.hp - 1); B.surrender = 'me'; }
     d.hp = Math.max(0, d.hp - dmg);
     hitFx(sideOf(d), dmg, crit, e);
     await sleep(420); await tweenHp(d);
@@ -2738,6 +2756,8 @@ async function attack(a, d, id) {
     if (e > 1) await msg('It\'s super effective!');
     if (e < 1) await msg('It\'s not very effective...');
     if (endured) await msg(`${d.name} held on for you!`);
+    if (B.surrender === 'foe') await msg(`${B.trainer.name}: Stop! I yield! Please don't kill it!`);
+    if (B.surrender === 'me') await msg(`${B.trainer.name}: Enough! I won't kill your ${d.name}. Call it back.`);
   } else {
     if (mv.heal) {
       if (a.hp >= a.maxHp) { await msg(`${lab(a)} is already at full health!`); return; }
@@ -2758,25 +2778,32 @@ function tweenHp(m) {
   const t0 = NOW();
   return new Promise(r => { const iv = setInterval(() => { if (Math.abs(m.dispHp - m.hp) < .5 || NOW() - t0 > 2500) { m.dispHp = m.hp; clearInterval(iv); r(); } }, 30); });
 }
+const GRIEF = ['No... no, no.', 'I\'m sorry. I\'m so sorry.', '...I knew the risk. It knew it too.', 'Rest now, little one.'];
 async function handleFaints() {
+  if (B.surrender === 'foe') { B.foeShow = true; const base = Math.floor(SP[B.foe.id].xp * B.foe.level / 10); await gainXp(B.me, Math.max(1, base)); return 'win'; }
+  if (B.surrender === 'me') return 'yielded';
   if (B.foe.hp <= 0) {
-    await faintFx('foe'); await msg(`${lab(B.foe)} fainted!`); B.foeShow = false;
+    await faintFx('foe'); await msg(`${lab(B.foe)} has died.`); B.foeShow = false; P.killed = (P.killed || 0) + 1;
+    if (B.trainer && B.trainer.name !== 'TEST') await msg(`${B.trainer.name}: ${pick(GRIEF)}`);
     const share = [...B.part].filter(alive), base = Math.floor(SP[B.foe.id].xp * B.foe.level / 5 * (B.trainer ? 1.5 : 1) * (B.foe.hushed ? 1.3 : 1));
     for (const m of share) await gainXp(m, Math.max(1, Math.floor(base / share.length)));
     const next = B.foes.find(alive);
     if (next && B.trainer) {
       B.foe = next; markSeen(next.id); next.dispHp = next.hp;
-      B.foeShow = true; B.faint.foe = null; enterFx('foe'); await msg(`${B.trainer.name} sent out ${next.name}!`); B.part = new Set([B.me]); return null;
+      B.foeShow = true; B.faint.foe = null; enterFx('foe'); await msg(`${B.trainer.name} sent out ${next.name}.`); B.part = new Set([B.me]); return null;
     }
     return 'win';
   }
   if (B.me.hp <= 0) {
-    await faintFx('me'); await msg(`${B.me.name} fainted!`); B.meShow = false;
-    if (B.me.partner) P.friend = Math.max(0, P.friend - 8);
+    const dead = B.me;
+    await faintFx('me'); await msg(`${dead.name} has died.`); B.meShow = false;
+    P.fallen = P.fallen || []; P.fallen.push({ id: dead.id, name: dead.name, level: dead.level, by: B.foe.name, where: regionOf(player.y) });
+    P.party.splice(P.party.indexOf(dead), 1); B.part.delete(dead);
+    if (dead.partner) return 'partnerdead';
     if (!P.party.some(alive)) return 'lose';
     let m; do { m = await pickKith('Choose your next Kith.', true); } while (!m || !alive(m));
     B.me = m; m.st = { atk: 0, def: 0 }; m.dispHp = m.hp; B.part.add(m); B.meShow = true;
-    enterFx('me'); await msg(`Go, ${m.name}!`);
+    enterFx('me'); await msg(`Go, ${m.name}.`);
   }
   return null;
 }
@@ -2824,7 +2851,7 @@ async function offerLantern(id) {
   await msg(['It turned away from the glow!', 'It hesitated... then backed off!', 'So close! It almost stepped in!'][shakes]);
   return false;
 }
-const canUse = (it, m) => ITEMS[it].revive ? m.hp <= 0 : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
+const canUse = (it, m) => ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
 async function useItem(it, m) {
   P.bag[it]--;
   if (ITEMS[it].revive) { m.hp = Math.floor(m.maxHp / 2); m.dispHp = m.hp; await msg(`${m.name} was revived!`); return; }
@@ -2845,16 +2872,17 @@ async function pickKith(title, force) {
   return i < 0 ? null : P.party[i];
 }
 async function startMenu() {
-  const opts = ['KITH', 'BAG', 'SCROLLS', 'JOURNAL', 'ARCHIVE', 'SAVE', 'CLOSE'];
+  const opts = ['KITH', 'BAG', 'SCROLLS', 'JOURNAL', 'ARCHIVE', 'FALLEN', 'SAVE', 'CLOSE'];
   while (true) {
     const i = await choose(opts.map(o => o === 'KITH' && !P.party.length ? { label: o, disabled: true } : o), { layout: 'box', pos: 'top' });
-    if (i < 0 || i === 6) return;
+    if (i < 0 || i === 7) return;
     if (i === 0) await partyMenu();
     if (i === 1) { const it = await bagMenu(false); if (it) await useItemWorld(it); }
     if (i === 2) await scrollMenu();
     if (i === 3) await journal();
     if (i === 4) await archiveMenu();
-    if (i === 5) { save(); await msg('Your journey was saved. (Saved in this browser only.)'); }
+    if (i === 5) await fallenMenu();
+    if (i === 6) { save(); await msg('Your journey was saved. (Saved in this browser only.)'); }
   }
 }
 function scrollInfo(mv) {
@@ -2874,8 +2902,14 @@ async function scrollMenu() {
     await learnMove(P.party[k], mv);
   }
 }
+async function fallenMenu() {
+  const f = P.fallen || [];
+  if (!f.length) return msg('None of your Kith have died. Keep it that way.');
+  await choose(f.map(k => ({ label: k.name, icon: k.id, faint: true, right: 'Lv' + k.level })), { layout: 'big', title: `FALLEN  (${f.length})`, sub: j => `Killed by ${f[j].by} in ${f[j].where}.` });
+}
 async function useItemWorld(it) {
   if (ITEMS[it].catch) return msg('Lanterns are for offering to wild Kith during a battle.');
+  if (ITEMS[it].revive) return msg('You hold the old draught for a long time. Nothing can bring a Kith back.');
   const m = await pickKith(`Use ${ITEMS[it].name} on which Kith?`); if (!m) return;
   if (!canUse(it, m)) return msg('It won\'t have any effect.');
   await useItem(it, m);
@@ -2944,6 +2978,7 @@ async function title() {
   await msg('Welcome to the Lumen Coast.');
   await msg('Here, people live alongside creatures called Kith, and share their light with them.');
   await msg('When a Kith chooses you, it steps into your Lantern, and the two of you are bonded.');
+  await msg('And when Kith fight, they fight to the end. A Kith that falls in battle does not get back up. People know it. So do the Kith.');
   await msg('But this spring, the great lighthouse at Hushpoint went dark.');
   await msg('A silent fog called the Hush now drifts south from it. Kith caught inside lose their voices, and their way home.');
   const n = await ask('Now, what is your name?', ['ROWAN', 'JUNO', 'ASH', 'MIRA', 'KIT'], { cancel: false, layout: 'box' });
@@ -2966,6 +3001,7 @@ function spawnP(o) {
   PARTS.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ay: 0, drag: 0, life: 800, age: 0, size: 4, col: '#fff', shape: 'sq', glow: false, sp: 'screen', rot: 0, spin: 0, grow: 0, wob: 0, ph: rnd() * 6, a: 1 }, o));
 }
 const pickc = c => Array.isArray(c) ? c[ri(0, c.length - 1)] : c;
+const pick = a => a[ri(0, a.length - 1)];
 function burst(x, y, col, n, spd, o = {}) {
   for (let i = 0; i < n; i++) { const an = rnd() * 6.283, s = spd * (.3 + rnd() * .9); spawnP(Object.assign({ x, y, vx: Math.cos(an) * s, vy: Math.sin(an) * s, col: pickc(col), life: 350 + rnd() * 450, size: 3 + rnd() * 5, drag: 2, rot: rnd() * 6, spin: rnd() * 8 - 4 }, o)); }
 }
@@ -3263,7 +3299,7 @@ function drawMon(m, side, now) {
   g.save();
   if (fa) { g.beginPath(); g.rect(0, 0, 640, baseY); g.clip(); }
   g.globalAlpha = alpha;
-  const filt = []; if (m.hushed) filt.push('grayscale(.8)'); if (bright !== 1) filt.push(`brightness(${bright})`); g.filter = filt.length ? filt.join(' ') : 'none';
+  const filt = []; if (m.hushed || B.faint[side]) filt.push('grayscale(.8)'); if (bright !== 1) filt.push(`brightness(${bright})`); g.filter = filt.length ? filt.join(' ') : 'none';
   const w = sz * sx, h = sz * sy, q4 = v => Math.round(v / 4) * 4; g.drawImage(kithImg(m.id, !foe), q4(x + (sz - w) / 2 + ax), q4(y + (sz - h) + ay - (sz * (1 - scale)) / 2), q4(w), q4(h));
   g.restore(); g.filter = 'none';
   if (foe && m.hushed && rnd() < .15) spawnP({ x: cx + rnd() * 120 - 60, y: baseY - rnd() * 60, vy: -30 - rnd() * 30, wob: 12, shape: 'soft', size: 14 + rnd() * 10, col: 'rgba(170,155,220,.6)', life: 1400, fadeIn: 300 });
@@ -3438,7 +3474,7 @@ function drawCredits(now) {
   OVL.push(() => { g.save(); g.shadowColor = 'rgba(255,200,80,.9)'; g.shadowBlur = 16; txt('THE LIGHT RETURNS', 320, 60, '#ffd65a', 24, 'center'); g.restore(); });
   g.imageSmoothingEnabled = false;
   const m = partnerMon(); if (m) g.drawImage(kithImg(m.id), 256, 110 + Math.sin(now / 300) * 5, 128, 128);
-  const lines = [`${P.name} and ${m ? m.name : 'Pipwick'}`, `Kith seen: ${P.seen.length}   Bonded: ${P.caught.length}`, `Steps walked: ${P.steps}`, '', 'Thank you for playing', 'LANTERNBOUND'];
+  const lines = [`${P.name} and ${m ? m.name : 'Pipwick'}`, `Kith seen: ${P.seen.length}   Bonded: ${P.caught.length}`, `Spared: ${P.spared || 0}   Killed: ${P.killed || 0}   Lost: ${(P.fallen || []).length}`, '', 'Thank you for playing', 'LANTERNBOUND'];
   OVL.push(() => lines.forEach((l, i) => txt(l, 320, 270 + i * 32, '#e8dcf5', 14, 'center')));
 }
 function drawIntro(now) {
@@ -3534,8 +3570,6 @@ function render(now) {
   if (flashFx) { const k = (now - flashFx.t0) / flashFx.ms; if (k < 1) { g.globalAlpha = flashFx.a * (1 - k); g.fillStyle = flashFx.col; g.fillRect(0, 0, 640, 576); g.globalAlpha = 1; } else flashFx = null; }
   if (transFx) drawTransition(now);
   if (mode === 'battle' && B && B.openT) { const k = (now - B.openT) / 450; if (k < 1) { g.fillStyle = '#141228'; const h = Math.round(288 * (1 - k * k) / 4) * 4; g.fillRect(0, 0, 640, h); g.fillRect(0, 576 - h, 640, h); } }
-  // limit the palette for a classic handheld look
-  const img = LG.getImageData(0, 0, 160, 144), d = img.data; for (let q = 0, n = 0; q < d.length; q += 4, n++) { const o = (((n / 160 | 0) & 3) * 4 + (n % 160 & 3)) * 256; d[q] = POSTER[o + d[q]]; d[q + 1] = POSTER[o + d[q + 1]]; d[q + 2] = POSTER[o + d[q + 2]]; d[q + 3] = 255; } LG.putImageData(img, 0, 0);
   g = G0; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.imageSmoothingEnabled = false;
   g.drawImage(LOW, 0, 0, 640, 576);
   for (const f of OVL) f();
