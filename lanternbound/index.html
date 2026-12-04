@@ -938,7 +938,7 @@ function kithSprite(id) {
   // young forms get bigger heads: magnify the area around the eyes
   const E = K.rawEyes ? K.rawEyes.map(([x, y, st]) => [x, y, st || 'cute']) : K.eyes.map(([ex, ey, st]) => [mx(ex), my(ey), st || L.eye || 'cute']);
   const hc = E.length ? [E.reduce((a, e) => a + e[0], 0) / E.length, E.reduce((a, e) => a + e[1], 0) / E.length] : null;
-  const mag = L.legend || SP[id].legend || K.rawEyes ? 1 : [1.3, 1.15, 1][stg], RAD = 15 + 4 * k, gain = mag - 1;
+  const mag = (L.legend || SP[id].legend) ? 1.12 : [1.42, 1.32, 1.2][stg], RAD = 17 + 4 * k, gain = mag - 1; // chibi heads
   const fwd = (x, y) => { if (!hc || gain <= 0) return [x, y]; const dx = x - hc[0], dy = y - hc[1], r = Math.hypot(dx, dy); if (r >= RAD) return [x, y]; let d = r; for (let i = 0; i < 8; i++) d = r * (1 + gain * (1 - (d / RAD) ** 2)); d = Math.min(d, RAD); return r ? [hc[0] + dx / r * d, hc[1] + dy / r * d] : [x, y]; };
   if (hc && gain > 0) {
     const O = S.map(r => r.slice());
@@ -952,7 +952,7 @@ function kithSprite(id) {
   const put = (x, y, c) => { x = Math.floor(x); y = Math.floor(y); if (x >= 0 && y >= 0 && x < N && y < N) S[y][x] = c; };
   const pell = (cx, cy, rx, ry, c) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) put(x, y, c); } };
   const EYE = '#1e1a2a', iris = L.iris || (L.eyeCol && L.eye !== 'glow' ? L.eyeCol : shade(TYPE_COL[SP[id].type], -.15));
-  const [ew, eh] = K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg].map(v => SP[id].legend ? v * .9 : v);
+  const [ew, eh] = (K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg]).map(v => v * (SP[id].legend ? 1.05 : [1.3, 1.25, 1.18][stg])); // big chibi eyes
   // blush for the youngest forms
   if (stg === 0 && L.blush !== false) for (const e of E) { const [x, y] = fwd(e[0], e[1]), bx = x + (E.length > 1 && x > hc[0] ? 1.5 : -1.5), by = y + eh * .75 + 1.5;
     for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { const X = Math.floor(bx + i), Y = Math.floor(by + j); if (S[Y] && S[Y][X] && Math.abs(i) + Math.abs(j) < 3) S[Y][X] = mixHex(S[Y][X], '#ff7fa0', .45); } }
@@ -1609,7 +1609,7 @@ PLANS.v = (K, L) => { const k = vkit(K, L); V[L.v.tpl](k, L.v, L, K); if (L.v.fl
 // ---------------------------------------------------------------- four-legged mammals
 V.quad = (k, q) => {
   const { st, poly, oval, stroke, B, Be, A, A2, Dk, D2 } = k;
-  const hb = [1.32, 1.16, 1.06][st] * (q.headScale || 1), len = q.len ?? 14, ht = q.ht ?? 8.5, legL = q.leg ?? 12, gy = 62;
+  const hb = [1.32, 1.16, 1.06][st] * (q.headScale || 1), len = (q.len ?? 14) * .9, ht = (q.ht ?? 8.5) * 1.1, legL = (q.leg ?? 12) * [.6, .68, .76][st], gy = 62;
   const bx = 37, by = gy - legL - ht * .62, lw = q.legW ?? 4.6, hr = (q.head ?? 9.5) * hb, nk = q.neck ?? 0;
   const hx = bx - len - hr * .1 - nk * .7, hy = by - ht * .75 - hr * .3 - nk, tx = bx + len - 2, ty = by - ht * .35;
   const sock = q.socks || null, xf = bx - len * .55, xb = bx + len * .52;
@@ -2123,7 +2123,7 @@ const bgFor = hushed => (hushed || player.y < 17) ? 'hush' : player.y < 42 ? 'fo
 let P, mode = 'title', busy = false, NPCS = [], player, partnerEnt, banner = null, B = null, EVO = null, lastRegion = '';
 function newState(name) {
   return { name, money: 300, bag: { lantern: 0, bright: 0, salve: 0, tonic: 0, draught: 0 }, party: [], archive: [], flags: {},
-    seen: [], caught: [], scrolls: [], friend: 70, steps: 0, pos: { x: 7, y: 90, dir: 'down' }, lastHeal: { x: 7, y: 90 } };
+    seen: [], caught: [], scrolls: [], remains: {}, food: {}, supplied: [], friend: 70, steps: 0, pos: { x: 7, y: 90, dir: 'down' }, lastHeal: { x: 7, y: 90 } };
 }
 const partnerMon = () => P.party.find(m => m.partner);
 const T = s => s.replace(/\{P\}/g, P ? P.name : '').replace(/\{K\}/g, (partnerMon() || { name: 'Pipwick' }).name);
@@ -2148,21 +2148,22 @@ function buildNPCs() {
   const F = P.flags, list = [];
   const add = o => list.push({ dir: 'down', t: 1, fx: o.x, fy: o.y, fr: 0, ...o });
   if (F.rival1) add({ id: 'odile', x: 21, y: 90, look: LOOKS.odile, lines: ['ODILE: The Warden in Brindlewick knows the old songs. Head north along Thistle Path.', 'ODILE: Remember: weaken a wild Kith first, then offer a Lantern.'] });
-  add({ id: 'fen', x: 10, y: 94, look: LOOKS.elder, lines: ['FEN: The lighthouse at Hushpoint used to sing on stormy nights. Low and long, like a whale.', 'FEN: Then it went dark, and the fog came. Funny, how quiet the world gets.'] });
-  add({ id: 'kid', x: 27, y: 91, dir: 'left', look: LOOKS.kid, lines: ['My Burrowbun stopped squeaking last week. Mom says it\'s the Hush.', 'If your Kith gets quiet... just keep talking to it, okay?'] });
+  add({ id: 'fen', x: 10, y: 94, look: LOOKS.elder, lines: ['FEN: The lighthouse at Hushpoint used to sing on stormy nights. Low and long, like a whale.', 'FEN: In the hungry winter when I was a boy, the whole village ate its Kith. Every family. The ones who refused didn\'t see spring.', 'FEN: My Mumbleboar fed us for a month. I still set out a truffle for him on the solstice.'] });
+  add({ id: 'kid', x: 27, y: 91, dir: 'left', look: LOOKS.kid, lines: ['My Burrowbun ran into the tall grass last week. Dad went looking for it.', 'He came home with stew that night. He said it was a wild one.', '...I didn\'t eat it.'] });
   add({ id: 'tobin', x: 12, y: 73, dir: 'right', look: LOOKS.kid, trainer: { name: 'KID TOBIN', team: [['burrowbun', 4], ['trundle', 4]], sight: 4,
     pre: 'Hey! Your Kith isn\'t in a Lantern? That\'s so weird. Battle me!', post: 'Okay, okay. Maybe Lanterns aren\'t everything.' } });
   add({ id: 'bea', x: 19, y: 64, dir: 'left', look: LOOKS.picnic, trainer: { name: 'PICNICKER BEA', team: [['spotlet', 5], ['zapling', 5]], sight: 4,
     pre: 'A picnic without a battle is just lunch!', post: 'My sandwiches AND my pride. Both gone.' } });
   add({ id: 'scholar', x: 25, y: 51, look: LOOKS.elder, lines: ['Echo Scrolls remember moves. Any Kith can learn a Plain move from one.', 'Other scrolls only work on Kith of the same type... though some Kith have a knack for a second type. Try it and see!'] });
   add({ id: 'tip', x: 22, y: 78, look: LOOKS.towns, lines: ['Tip: a tired Kith is more willing to step into a Lantern. Knock its HP down first!', 'But careful. Knock it out, and it wanders off.'] });
-  add({ id: 'gossip', x: 12, y: 49, look: LOOKS.elder, lines: ['Warden Moss tends the Verdant Chord, one of the old songs.', 'They say the old songs held back the first Hush, centuries ago.'] });
-  add({ id: 'merchant', x: 20, y: 47, look: LOOKS.towns, lines: ['Keeper Vell used to come to market for lamp oil. Kind soul.', 'Lately Vell\'s followers buy up every Lantern in town. What do they need so many for?'] });
+  add({ id: 'aster', x: 14, y: 45, dir: 'left', look: LOOKS.elder, lines: ['ASTER: I sat by this pond with my Plumowl every morning for nine years.', 'ASTER: A hunter came through in the spring. Hollis had Plumowl pie in the window the next day.', 'ASTER: I can\'t walk past that shop. I can\'t stop walking past it either.'] });
+  add({ id: 'gossip', x: 12, y: 49, look: LOOKS.elder, lines: ['Warden Moss tends the Verdant Chord, one of the old songs.', 'Moss buries every Kith that dies in Brindlewick under the old oak. Won\'t let Hollis have a single one.'] });
+  add({ id: 'merchant', x: 20, y: 47, look: LOOKS.towns, lines: () => ['Keeper Vell used to come to market for lamp oil. Kind soul. Never ate meat, not once.', 'Hide prices have tripled since the Hush. Hushed Kith don\'t run, so the hunters bring them in by the cartload.', ...(P.sold ? [`You\'ve been selling to Hollis. ${P.sold} so far, people say. Word gets around in a small town.`] : [])] });
   add({ id: 'nurse', x: 8, y: 52, look: LOOKS.picnic, lines: ['Hurt Kith can rest at the Hearth, just up the path. We mend wounds there.', 'We can mend wounds. We can\'t mend death. Nobody can.'] });
   add({ id: 'ilse', x: 5, y: 27, look: LOOKS.ranger, trainer: { name: 'RANGER ILSE', team: [['geodillo', 11], ['joltoad', 11], ['puddlepup', 12]], sight: 3,
-    pre: 'Ranger\'s orders: no one goes deeper without being tested!', post: 'You\'ll do. Mind the grey grass; that\'s where the Hush lives.' } });
+    pre: 'Ranger\'s orders: no one goes deeper without being tested!', post: 'You\'ll do. Mind the grey grass. And if you hunt: take only what you need. The Kith remember who hunts them.' } });
   add({ id: 'vane', x: 21, y: 21, dir: 'left', look: LOOKS.follower, trainer: { name: 'LAMPLIGHTER VANE', team: [['corvlet', 12], ['mothmurmur', 12], ['smolderhog', 12]], sight: 4,
-    pre: 'The Keeper will keep every Kith safe in a Lantern, forever. Why let yours wander loose?', post: 'Your partner... it hummed at me. Why did that make me want to cry?' } });
+    pre: 'The Keeper will keep every Kith safe in a Lantern, forever. Why let yours wander loose?', post: 'Your partner hummed at me. The Keeper says every Kith deserves a Lantern, not a plate. I used to think that was soft.' } });
   add({ id: 'ranger', x: 14, y: 37, look: LOOKS.ranger, lines: ['Hushed Kith hide in the grey grass. The fog makes them silent, and stronger.', 'And they never hesitate. Something in the Hush takes away the part of a Kith that says no.'] });
   add({ id: 'pilgrim', x: 11, y: 14, dir: 'right', look: LOOKS.follower, lines: P.flags.ending
     ? ['The Lanterns are all open now. I keep hearing Kith singing on the wind.']
@@ -2339,13 +2340,14 @@ async function talk(n) {
   n.dir = OPP[player.dir];
   if (n.trainer && !P.flags['t_' + n.id]) return trainerBattle(n);
   if (n.trainer) return msg(n.trainer.post);
-  for (const l of n.lines) await msg(l);
+  for (const l of (typeof n.lines === 'function' ? n.lines() : n.lines)) await msg(l);
 }
 async function partnerMood() {
   const m = partnerMon(), f = P.friend;
   partnerEnt.dir = OPP[player.dir];
   if (player.y < 17 && !P.flags.ending) return msg(`${m.name} stares at the dark lighthouse. Its flame trembles, but it doesn't look away.`);
   if (m.hp < m.maxHp / 3) return msg(`${m.name} is tired. Its flame is small and blue.`);
+  if (remainsCount() && rnd() < .6) return msg(`${m.name} keeps sniffing at the bundles you carry. Its flame burns low.`);
   if (f < 50) return msg(`${m.name} keeps a little distance and watches you carefully.`);
   if (f < 100) return msg(`${m.name}'s flame flickers. It seems to be warming up to you.`);
   if (f < 150) return msg(`${m.name} bumps against your leg. Its wick crackles happily!`);
@@ -2418,19 +2420,58 @@ async function door(x, y) {
   const k = x + ',' + y;
   if (k === '7,89') {
     await msg('MOM: There you are, {P}! You look worn out.');
-    if (P.flags.partner) { healAll(); P.lastHeal = { x: 7, y: 90 }; await msg('MOM: Sit by the stove a while. ...There. Everyone looks better.'); if (partnerVisible()) await msg('{K} curls up by the stove and purrs like a kettle.'); }
+    if (P.flags.partner) { healAll(); P.lastHeal = { x: 7, y: 90 }; await msg('MOM: Sit by the stove a while. ...There. Everyone looks better.'); if (P.sold) await msg('MOM: Hollis says you\'ve been bringing him Kith. I know. Everybody does it. Just... wash your hands before supper.'); if (partnerVisible()) await msg('{K} curls up by the stove and purrs like a kettle.'); }
     else await msg('MOM: Archivist Odile went out toward the north path. Go on, she\'s expecting you!');
   } else if (k === '22,89') {
     if (!P.flags.partner) await msg('The Observatory is locked. A note on the door: "Checking the north path. Back soon. O."');
     else await msg('ODILE\'S ASSISTANT: The Archivist is outside. Your Journal fills itself in as you meet Kith, by the way!');
   } else if (k === '6,48') {
     await msg('HEARTHKEEPER: Welcome to the Hearth! Every traveler is welcome by the fire.');
+    if (remainsCount() >= 3) await msg('HEARTHKEEPER: ...You smell of blood. Leave your bundles by the door, please. Not near the fire.');
     if (await yes('Shall I rest your Kith?')) { healAll(); P.lastHeal = { x: 6, y: 49 }; await msg('The fire crackles warmly... Your Kith are fully rested!'); if (partnerVisible()) await msg('{K} pokes its wick into the hearth and comes back glowing.'); }
     else await msg('HEARTHKEEPER: Come back any time.');
   } else if (k === '24,48') await shop();
   else if (k === '23,56') await warden();
-  else if (k === '6,56') await msg('Nobody answers. Through the window you can see a Burrowbun asleep in a teacup.');
+  else if (k === '6,56') await butcher();
   else if (k === '15,6') await lighthouse();
+}
+async function butcher() {
+  if (!P.flags.metHollis) {
+    P.flags.metHollis = true;
+    await msg('HOLLIS: Butcher and tanner. Come in, mind the hooks.');
+    await msg('HOLLIS: Kith die on this coast every day. Somebody has to make sure nothing goes to waste. Meat for the table, hides for the cold.');
+    await msg('HOLLIS: Bring me what you hunt and I\'ll pay fair. Kitchen out back cooks whatever comes through that door.');
+  } else await msg(remainsCount() ? 'HOLLIS: Ah. You\'ve brought something. Let\'s see it.' : 'HOLLIS: Back again. Hungry, or selling?');
+  while (true) {
+    const c = await choose(['SELL REMAINS', 'BUY FOOD', 'TALK', 'LEAVE'], { layout: 'box' });
+    if (c < 0 || c === 3) break;
+    if (c === 0) {
+      const ids = Object.keys(P.remains).filter(id => P.remains[id] > 0);
+      if (!ids.length) { await msg('HOLLIS: You\'ve got nothing for me. Hunt something first. Or don\'t. Your call.'); continue; }
+      const i = await choose(ids.map(id => { const v = remainsValue(id); return { label: SP[id].name, icon: id, faint: true, right: `x${P.remains[id]} $${v.meat + v.hide}` }; }),
+        { layout: 'big', title: `SELL REMAINS   $${P.money}`, sub: j => { const v = remainsValue(ids[j]); return `Meat $${v.meat}, hide $${v.hide}. ${(P.fallen || []).some(f => f.id === ids[j] && f.kept) ? 'One of these was yours.' : ''}`; } });
+      if (i < 0) continue;
+      const id = ids[i], v = remainsValue(id); P.remains[id]--; P.money += v.meat + v.hide; P.sold = (P.sold || 0) + 1; if (!P.supplied.includes(id)) P.supplied.push(id);
+      await msg(`Hollis lays the ${SP[id].name} on the block. You got $${v.meat} for the meat and $${v.hide} for the hide.`);
+      const own = (P.fallen || []).find(f => f.id === id && f.kept && !f.sold);
+      if (own) { own.sold = true; await msg(`HOLLIS: ...This one wore a collar mark. It was yours, wasn't it. I won't ask.`); P.friend = Math.max(0, P.friend - 10); }
+      else if (rnd() < .35) await msg(pick(['HOLLIS: Clean kill. It didn\'t suffer, if that helps.', 'HOLLIS: Good hide on this one. Someone\'ll be warm this winter.', 'HOLLIS: The kitchen will have this on the board by supper.']));
+      continue;
+    }
+    if (c === 1) {
+      const menu = [...new Set([...KITCHEN_STAPLES, ...P.supplied])].filter(id => SP[id] && !SP[id].legend);
+      const i = await choose(menu.map(id => ({ label: dishName(id).slice(0, 22), icon: id, right: '$' + dishPrice(id) })), { layout: 'big', title: `HOLLIS'S KITCHEN   $${P.money}`, sub: j => `Cooked from ${SP[menu[j]].name}. Restores ${dishHeal(menu[j])} HP. A Kith will not eat its own kind.` });
+      if (i < 0) continue;
+      const id = menu[i]; if (P.money < dishPrice(id)) { await msg('HOLLIS: That\'s more than you\'ve got.'); continue; }
+      P.money -= dishPrice(id); P.food[id] = (P.food[id] || 0) + 1; await msg(`You bought ${dishName(id)}. It\'s still warm.`);
+      continue;
+    }
+    const sold = P.sold || 0;
+    const talk = sold >= 8 ? ['HOLLIS: You bring in a lot. Have you noticed the Kith in the grass scatter when you walk by now? They know your smell.', 'HOLLIS: I\'ve done this thirty years. I still say a word over every one. You should too.']
+      : ['HOLLIS: My girl raised a Burrowbun from a kit. The night it died she sat by my block till dawn so I wouldn\'t touch it. I buried it myself.', 'HOLLIS: Warden Moss won\'t sell to me. Buries every Kith that dies in town under the old oak. I respect that. I just can\'t afford it.', 'HOLLIS: Before the Hush, hunters were rare. Now the hushed ones don\'t hesitate, so they don\'t run either. Easy meat. I hate how easy.'];
+    await msg(pick(talk));
+  }
+  await msg('HOLLIS: Mind the hooks on your way out.');
 }
 async function shop() {
   await msg('MARKET: Lanterns, salves, tonics! What\'ll it be?');
@@ -2660,6 +2701,8 @@ async function chooseAction() {
     }
     if (c === 1) {
       const it = await bagMenu(true); if (!it) continue;
+      if (it.startsWith('rem:')) { await msg('The remains are no use in a fight.'); continue; }
+      if (it.startsWith('food:')) { const tgt = await pickKith(`Feed ${dishName(it.slice(5))} to which Kith?`); if (!tgt) continue; if (!canUse(it, tgt)) { await msg('It won\'t have any effect.'); continue; } return { kind: 'item', item: it, target: tgt }; }
       if (ITEMS[it].catch) {
         if (B.trainer) { await msg('You can\'t offer a Lantern to someone else\'s Kith!'); continue; }
         return { kind: 'catch', item: it };
@@ -2785,6 +2828,14 @@ async function handleFaints() {
   if (B.foe.hp <= 0) {
     await faintFx('foe'); await msg(`${lab(B.foe)} has died.`); B.foeShow = false; P.killed = (P.killed || 0) + 1;
     if (B.trainer && B.trainer.name !== 'TEST') await msg(`${B.trainer.name}: ${pick(GRIEF)}`);
+    if (!B.trainer && !B.legend && !SP[B.foe.id].legend) {
+      if (await yes(`Take the body of the ${B.foe.name}?`)) {
+        P.remains[B.foe.id] = (P.remains[B.foe.id] || 0) + 1; P.hunted = (P.hunted || 0) + 1;
+        await msg(`You wrap the ${B.foe.name} in cloth and carry it with you.`);
+        if (partnerVisible() && rnd() < .5) await msg(`${partnerMon().name} watches you lift the body. Its flame shrinks a little.`);
+        P.friend = Math.max(0, P.friend - 1);
+      } else await msg('You leave it where it fell. Something will find it before morning.');
+    }
     const share = [...B.part].filter(alive), base = Math.floor(SP[B.foe.id].xp * B.foe.level / 5 * (B.trainer ? 1.5 : 1) * (B.foe.hushed ? 1.3 : 1));
     for (const m of share) await gainXp(m, Math.max(1, Math.floor(base / share.length)));
     const next = B.foes.find(alive);
@@ -2799,6 +2850,11 @@ async function handleFaints() {
     await faintFx('me'); await msg(`${dead.name} has died.`); B.meShow = false;
     P.fallen = P.fallen || []; P.fallen.push({ id: dead.id, name: dead.name, level: dead.level, by: B.foe.name, where: regionOf(player.y) });
     P.party.splice(P.party.indexOf(dead), 1); B.part.delete(dead);
+    if (!dead.partner) {
+      const keep = await ask(`What will you do with ${dead.name}?`, ['BURY IT', 'KEEP THE BODY'], { cancel: false });
+      if (keep === 1) { P.remains[dead.id] = (P.remains[dead.id] || 0) + 1; P.fallen[P.fallen.length - 1].kept = true; P.friend = Math.max(0, P.friend - 15); await msg(`You wrap ${dead.name} up with the others. Your hands are steady. That frightens you a little.`); }
+      else await msg(`You promise ${dead.name} a proper grave under the first tree you find.`);
+    }
     if (dead.partner) return 'partnerdead';
     if (!P.party.some(alive)) return 'lose';
     let m; do { m = await pickKith('Choose your next Kith.', true); } while (!m || !alive(m));
@@ -2851,8 +2907,16 @@ async function offerLantern(id) {
   await msg(['It turned away from the glow!', 'It hesitated... then backed off!', 'So close! It almost stepped in!'][shakes]);
   return false;
 }
-const canUse = (it, m) => ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
+const canUse = (it, m) => it.startsWith('food:') ? (m.hp > 0 && m.hp < m.maxHp) : ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
 async function useItem(it, m) {
+  if (it.startsWith('food:')) {
+    const fid = it.slice(5);
+    if (SP[m.id].fam !== undefined && SP[m.id].fam === SP[fid].fam) { await msg(`${m.name} sniffs the ${dishName(fid)} and backs away. It knows what it is.`); return; }
+    P.food[fid]--; const before = m.hp; m.hp = Math.min(m.maxHp, m.hp + dishHeal(fid)); if (B) { if (m === B.me) healFx('me'); await tweenHp(m); } else m.dispHp = m.hp;
+    await msg(`${m.name} eats the ${dishName(fid)}. It recovered ${m.hp - before} HP.`);
+    if (m.partner && rnd() < .5) await msg(`${m.name} eats slowly, and doesn't look at you.`);
+    return;
+  }
   P.bag[it]--;
   if (ITEMS[it].revive) { m.hp = Math.floor(m.maxHp / 2); m.dispHp = m.hp; await msg(`${m.name} was revived!`); return; }
   const before = m.hp; m.hp = Math.min(m.maxHp, m.hp + ITEMS[it].heal); if (B) { if (m === B.me) healFx('me'); await tweenHp(m); } else m.dispHp = m.hp;
@@ -2860,10 +2924,22 @@ async function useItem(it, m) {
 }
 
 // ================= menus =================
+// ---- hunting: remains you carry, what they sell for, and the dishes cooked from them ----
+const remainsCount = () => Object.values(P.remains || {}).reduce((a, b) => a + b, 0);
+function remainsValue(id) { const st = SP[id].stage ?? 2, tpl = SP[id].look.v ? SP[id].look.v.tpl : 'quad', small = ['wings', 'caterpillar', 'chrysalis', 'grub', 'beetle', 'spider', 'tadpole'].includes(tpl) ? .5 : 1; return { meat: Math.round((20 + st * 45) * small), hide: Math.round((15 + st * 35) * small) }; }
+const DISH_WORDS = { quad: ['Stew', 'Roast', 'Haunch'], bird: ['Broth', 'Skewers', 'Roast'], fish: ['Chowder', 'Fillet', 'Steak'], eel: ['Chowder', 'Smoked Eel', 'Steak'], ray: ['Chowder', 'Fillet', 'Steak'],
+  whale: ['Steak', 'Steak', 'Steak'], jelly: ['Salad', 'Salad', 'Salad'], octo: ['Salad', 'Grill', 'Platter'], crab: ['Soup', 'Grill', 'Platter'], turtle: ['Soup', 'Soup', 'Soup'], snail: ['Soup', 'Grill', 'Platter'],
+  lizard: ['Skewers', 'Stew', 'Roast'], frog: ['Legs', 'Legs', 'Legs'], tadpole: ['Broth', 'Broth', 'Broth'], wings: ['Fritters', 'Crisps', 'Pie'], caterpillar: ['Fritters', 'Fritters', 'Fritters'],
+  chrysalis: ['Crisps', 'Crisps', 'Crisps'], grub: ['Fritters', 'Fritters', 'Fritters'], beetle: ['Crisps', 'Crisps', 'Pie'], spider: ['Crisps', 'Crisps', 'Pie'], bat: ['Stew', 'Roast', 'Roast'], sloth: ['Stew', 'Roast', 'Haunch'] };
+function dishName(id) { const tpl = SP[id].look.v ? SP[id].look.v.tpl : 'quad', st = SP[id].stage ?? 2; return SP[id].name + ' ' + (DISH_WORDS[tpl] || DISH_WORDS.quad)[st]; }
+const dishHeal = id => 20 + (SP[id].stage ?? 2) * 25, dishPrice = id => 60 + (SP[id].stage ?? 2) * 60;
+const KITCHEN_STAPLES = ['burrowbun', 'nibblet', 'snufflet']; // always on the menu: the coast has always eaten these
 async function bagMenu(inBattle) {
-  const ids = Object.keys(ITEMS).filter(id => P.bag[id] > 0);
+  const ids = [...Object.keys(ITEMS).filter(id => P.bag[id] > 0), ...Object.keys(P.food || {}).filter(id => P.food[id] > 0).map(id => 'food:' + id), ...Object.keys(P.remains || {}).filter(id => P.remains[id] > 0).map(id => 'rem:' + id)];
   if (!ids.length) { await msg('Your bag is empty.'); return null; }
-  const i = await choose(ids.map(id => ({ label: ITEMS[id].name, right: 'x' + P.bag[id] })), { layout: 'big', title: 'BAG', sub: j => ITEMS[ids[j]].desc });
+  const row = k => k.startsWith('food:') ? { label: dishName(k.slice(5)).slice(0, 22), icon: k.slice(5), right: 'x' + P.food[k.slice(5)] } : k.startsWith('rem:') ? { label: 'Remains: ' + SP[k.slice(4)].name, icon: k.slice(4), faint: true, right: 'x' + P.remains[k.slice(4)] } : { label: ITEMS[k].name, right: 'x' + P.bag[k] };
+  const sub = k => k.startsWith('food:') ? `Cooked from a ${SP[k.slice(5)].name}. Restores ${dishHeal(k.slice(5))} HP. A Kith will not eat its own kind.` : k.startsWith('rem:') ? `The body of a ${SP[k.slice(4)].name}, wrapped in cloth. Hollis in Brindlewick buys meat and hides.` : ITEMS[k].desc;
+  const i = await choose(ids.map(row), { layout: 'big', title: 'BAG', sub: j => sub(ids[j]) });
   return i < 0 ? null : ids[i];
 }
 async function pickKith(title, force) {
@@ -2908,6 +2984,8 @@ async function fallenMenu() {
   await choose(f.map(k => ({ label: k.name, icon: k.id, faint: true, right: 'Lv' + k.level })), { layout: 'big', title: `FALLEN  (${f.length})`, sub: j => `Killed by ${f[j].by} in ${f[j].where}.` });
 }
 async function useItemWorld(it) {
+  if (it.startsWith('rem:')) return msg('The bundle is heavy and cold. Hollis the butcher in Brindlewick buys meat and hides.');
+  if (it.startsWith('food:')) { const m = await pickKith(`Feed ${dishName(it.slice(5))} to which Kith?`); if (!m) return; if (!canUse(it, m)) return msg('It won\'t have any effect.'); return useItem(it, m); }
   if (ITEMS[it].catch) return msg('Lanterns are for offering to wild Kith during a battle.');
   if (ITEMS[it].revive) return msg('You hold the old draught for a long time. Nothing can bring a Kith back.');
   const m = await pickKith(`Use ${ITEMS[it].name} on which Kith?`); if (!m) return;
@@ -2972,7 +3050,7 @@ async function title() {
   const existing = loadSave();
   const opts = existing ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
   const i = await choose(opts, { layout: 'title', cancel: false });
-  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
+  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
   P = newState('');
   mode = 'intro';
   await msg('Welcome to the Lumen Coast.');
@@ -3474,7 +3552,7 @@ function drawCredits(now) {
   OVL.push(() => { g.save(); g.shadowColor = 'rgba(255,200,80,.9)'; g.shadowBlur = 16; txt('THE LIGHT RETURNS', 320, 60, '#ffd65a', 24, 'center'); g.restore(); });
   g.imageSmoothingEnabled = false;
   const m = partnerMon(); if (m) g.drawImage(kithImg(m.id), 256, 110 + Math.sin(now / 300) * 5, 128, 128);
-  const lines = [`${P.name} and ${m ? m.name : 'Pipwick'}`, `Kith seen: ${P.seen.length}   Bonded: ${P.caught.length}`, `Spared: ${P.spared || 0}   Killed: ${P.killed || 0}   Lost: ${(P.fallen || []).length}`, '', 'Thank you for playing', 'LANTERNBOUND'];
+  const lines = [`${P.name} and ${m ? m.name : 'Pipwick'}`, `Kith seen: ${P.seen.length}   Bonded: ${P.caught.length}`, `Spared: ${P.spared || 0}   Killed: ${P.killed || 0}   Lost: ${(P.fallen || []).length}`, `Hunted: ${P.hunted || 0}   Sold to Hollis: ${P.sold || 0}`, '', 'Thank you for playing', 'LANTERNBOUND'];
   OVL.push(() => lines.forEach((l, i) => txt(l, 320, 270 + i * 32, '#e8dcf5', 14, 'center')));
 }
 function drawIntro(now) {
