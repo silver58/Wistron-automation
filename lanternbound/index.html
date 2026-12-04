@@ -248,7 +248,7 @@ function migrateId(id, lv) {
 
 function migrateKith(m) {
   if (!SP[m.id]) m.id = m.partner ? wildForm('wickit', m.level || 5) : migrateId(m.id, m.level);
-  m.name = SP[m.id].name; m.moves = (m.moves || []).filter(mv => MV[mv]); if (!m.moves.length) m.moves = ['bump'];
+  m.name = m.nick || SP[m.id].name; m.moves = (m.moves || []).filter(mv => MV[mv]); if (!m.moves.length) m.moves = ['bump'];
   const lost = m.maxHp - m.hp; calc(m); m.hp = Math.max(0, Math.min(m.maxHp, m.maxHp - (lost > 0 ? lost : 0))); m.evoPending = false;
 }
 // Echo Scrolls: where each one comes from
@@ -275,12 +275,12 @@ const ITEMS = {
   bright: { name: 'Bright Lantern', price: 500, catch: 1.6, glass: ['#fff2a8', '255,240,160', '#e0e6f0'], desc: 'A stronger glow. Better odds than a Lantern.' },
   super: { name: 'Super Lantern', price: 900, catch: 2.3, glass: ['#8fd8ff', '120,210,255', '#4a78c9'], desc: 'A double wick. Much better odds.' },
   grand: { name: 'Grand Lantern', price: 1600, catch: 3.4, glass: ['#ffb0e0', '255,150,220', '#e8c050'], desc: 'Beacon glass. Even stubborn Kith step in.' },
-  salve: { name: 'Salve', price: 300, heal: 20, desc: 'Restores 20 HP.' },
-  supersalve: { name: 'Super Salve', price: 550, heal: 50, desc: 'Restores 50 HP.' },
-  tonic: { name: 'Tonic', price: 800, heal: 90, desc: 'Restores 90 HP.' },
-  hypersalve: { name: 'Hyper Salve', price: 1200, heal: 160, desc: 'Restores 160 HP.' },
-  fulltonic: { name: 'Full Tonic', price: 2000, heal: 9999, desc: 'Restores all HP.' },
-  draught: { name: 'Ember Draught', price: 1500, revive: true, desc: 'Once said to revive the fallen. It never did.' },
+  salve: { name: 'Salve', price: 300, heal: 20, col: '#5cb85c', desc: 'Restores 20 HP.' },
+  supersalve: { name: 'Super Salve', price: 550, heal: 50, col: '#4a90d9', desc: 'Restores 50 HP.' },
+  tonic: { name: 'Tonic', price: 800, heal: 90, col: '#e05a5a', desc: 'Restores 90 HP.' },
+  hypersalve: { name: 'Hyper Salve', price: 1200, heal: 160, col: '#a05ad0', desc: 'Restores 160 HP.' },
+  fulltonic: { name: 'Full Tonic', price: 2000, heal: 9999, col: '#f2c23c', desc: 'Restores all HP.' },
+  draught: { name: 'Ember Draught', price: 1500, revive: true, col: '#ff8a3a', desc: 'Once said to revive the fallen. It never did.' },
 };
 
 
@@ -1597,6 +1597,37 @@ function kithIcon(id) { // portrait trimmed to the creature and centered in a sq
   cx.drawImage(src, x0, y0, x1 - x0 + 1, y1 - y0 + 1, Math.floor((side - (x1 - x0 + 1)) / 2), side - (y1 - y0 + 1), x1 - x0 + 1, y1 - y0 + 1);
   return (kithCache[k] = c);
 }
+const itemIconCache = {};
+function itemIcon(id) { // little bag icons: one shape per kind of item, recoloured for each tier
+  if (itemIconCache[id]) return itemIconCache[id];
+  const c = mk(72, 72), x = c.getContext('2d'), it = ITEMS[id]; x.scale(2, 2); x.lineJoin = 'round'; x.lineWidth = 2; x.strokeStyle = INK;
+  const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v + (k > 0 ? (255 - v) * k : v * k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+  if (it.catch) {
+    const [gc, gl, trim] = it.glass || ['#ffd65a', '255,214,90', '#c99a3a'];
+    const gr = x.createRadialGradient(18, 20, 0, 18, 20, 17); gr.addColorStop(0, `rgba(${gl},.6)`); gr.addColorStop(1, `rgba(${gl},0)`); x.fillStyle = gr; x.fillRect(0, 0, 36, 36);
+    x.beginPath(); x.arc(18, 6, 3.5, Math.PI, 0); x.stroke();
+    rr(12, 7, 12, 4, 1.5); x.fillStyle = trim; x.fill(); x.stroke();
+    rr(10, 11, 16, 17, 3); x.fillStyle = gc; x.fill(); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.75)'; rr(13, 13, 4, 12, 2); x.fill();
+    x.fillStyle = shade(gc, -.25); x.fillRect(17, 11, 2, 17);
+    rr(12, 28, 12, 4, 1.5); x.fillStyle = trim; x.fill(); x.stroke();
+  } else if (id.includes('salve')) { // squat jar with a coloured lid
+    rr(8, 15, 20, 16, 5); x.fillStyle = '#f4ecdc'; x.fill(); x.stroke();
+    x.fillStyle = shade(it.col, .55); rr(11, 20, 14, 7, 2); x.fill();
+    rr(7, 9, 22, 7, 3); x.fillStyle = it.col; x.fill(); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(10, 11, 8, 2);
+    x.fillStyle = it.col; x.beginPath(); x.arc(18, 23.5, 2.5, 0, 7); x.fill();
+  } else { // bottle with coloured liquid (tonics, the draught)
+    x.beginPath(); x.moveTo(15, 5); x.lineTo(21, 5); x.lineTo(21, 12); x.quadraticCurveTo(29, 15, 29, 23); x.quadraticCurveTo(29, 32, 18, 32); x.quadraticCurveTo(7, 32, 7, 23); x.quadraticCurveTo(7, 15, 15, 12); x.closePath();
+    x.fillStyle = 'rgba(230,240,250,.9)'; x.fill();
+    x.save(); x.clip(); x.fillStyle = it.col; x.fillRect(0, 18, 36, 20); x.fillStyle = shade(it.col, .4); x.fillRect(0, 18, 36, 2); x.restore(); x.stroke();
+    rr(14, 2, 8, 5, 1.5); x.fillStyle = '#9a6a3a'; x.fill(); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.7)'; rr(11, 17, 3, 9, 1.5); x.fill();
+    if (it.revive) { x.fillStyle = '#fff2a8'; x.beginPath(); x.moveTo(18, 20); x.quadraticCurveTo(23, 25, 18, 29); x.quadraticCurveTo(13, 25, 18, 20); x.fill(); }
+  }
+  return (itemIconCache[id] = c);
+}
 function kithSmall(id, flip) { // overworld follower sprite
   const k = 's' + id + (flip ? 'f' : ''); if (!kithCache[k]) { const c = mk(128, 128), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(kithImg(id, flip), 0, 0, 128, 128); kithCache[k] = c; } return kithCache[k];
 }
@@ -1658,14 +1689,17 @@ const SIGNS = {
   '17,40': 'MURKWOOD\nThe Hush runs thick here. Hushed Kith are restless and strong.',
 };
 // Encounter tables list each family by its base form; wildForm() evolves it to fit the level rolled
+// Starting areas (Route 1 and Murkwood) only have Bloom, Plain and Hush Kith; everything else lives out at Hushpoint.
 const ENC = {
-  route1: [['burrowbun', 2, 3, 12], ['wisket', 2, 4, 8], ['acornlet', 2, 4, 9], ['lilytad', 2, 4, 8], ['zapjoey', 3, 4, 6], ['cindling', 2, 4, 8], ['pilferkit', 2, 4, 8],
-    ['hootlet', 3, 4, 6], ['cubbit', 2, 4, 6], ['sprigling', 2, 4, 7], ['glidlet', 2, 4, 7], ['gillsby', 2, 4, 6]],
-  murk: [['kilnkin', 9, 12, 7], ['sootling', 9, 12, 7], ['cragpup', 9, 12, 7], ['glowgrub', 9, 12, 7], ['zipgecko', 9, 12, 7], ['armadig', 9, 12, 6], ['leafling', 9, 12, 7],
-    ['grittipede', 10, 12, 6], ['dartling', 9, 12, 7], ['cubbit', 9, 12, 6], ['pilferkit', 9, 12, 6], ['gillsby', 9, 12, 6], ['sprigling', 9, 12, 6], ['acornlet', 9, 12, 6]],
-  murkHush: [['wispjelly', 11, 14, 15], ['duskjack', 11, 13, 13], ['mutebat', 11, 14, 15], ['corvlet', 11, 14, 14], ['blowlet', 11, 14, 10], ['hootlet', 11, 13, 8]],
-  hushpoint: [['ripplet', 15, 17, 7], ['mallet', 15, 17, 6], ['blowlet', 15, 17, 6], ['sparkskate', 15, 17, 6], ['kidcliff', 15, 17, 6], ['grittipede', 15, 17, 5],
-    ['skylet', 15, 17, 6], ['dartling', 15, 17, 5], ['glidlet', 15, 17, 5], ['duskjack', 15, 17, 4], ['mutebat', 15, 17, 4], ['wispjelly', 15, 17, 5], ['gillsby', 15, 17, 5]],
+  route1: [['burrowbun', 2, 3, 12], ['pilferkit', 2, 4, 9], ['hootlet', 3, 4, 6], ['cubbit', 2, 4, 6], ['acornlet', 2, 4, 10], ['lilytad', 2, 4, 8],
+    ['sprigling', 2, 4, 8], ['leafling', 3, 4, 5], ['corvlet', 2, 4, 6], ['duskjack', 3, 4, 4]],
+  murk: [['acornlet', 9, 12, 7], ['sprigling', 9, 12, 7], ['lilytad', 9, 12, 6], ['leafling', 9, 12, 8], ['pilferkit', 9, 12, 7], ['cubbit', 9, 12, 7],
+    ['hootlet', 9, 12, 7], ['burrowbun', 9, 12, 5], ['corvlet', 9, 12, 7], ['duskjack', 9, 12, 6], ['mutebat', 9, 12, 7], ['wispjelly', 10, 12, 5]],
+  murkHush: [['wispjelly', 11, 14, 15], ['duskjack', 11, 13, 13], ['mutebat', 11, 14, 15], ['corvlet', 11, 14, 14], ['leafling', 11, 14, 8], ['hootlet', 11, 13, 8]],
+  hushpoint: [['ripplet', 15, 17, 6], ['mallet', 15, 17, 5], ['blowlet', 15, 17, 6], ['gillsby', 15, 17, 5], ['sparkskate', 15, 17, 5], ['zapjoey', 15, 17, 5],
+    ['glowgrub', 15, 17, 5], ['zipgecko', 15, 17, 5], ['kidcliff', 15, 17, 5], ['grittipede', 15, 17, 5], ['cragpup', 15, 17, 5], ['armadig', 15, 17, 4],
+    ['skylet', 15, 17, 5], ['dartling', 15, 17, 5], ['glidlet', 15, 17, 5], ['wisket', 15, 17, 4], ['kilnkin', 15, 17, 4], ['sootling', 15, 17, 4],
+    ['cindling', 15, 17, 4], ['duskjack', 15, 17, 3], ['mutebat', 15, 17, 3], ['wispjelly', 15, 17, 3]],
 };
 const shrineAt = (x, y) => LEGENDS.find(L => L.at && L.at[0] === x && L.at[1] === y);
 const bgFor = hushed => (hushed || player.y < 17) ? 'hush' : player.y < 42 ? 'forest' : 'meadow';
@@ -1893,6 +1927,7 @@ async function ask(q, opts, cfg = {}) {
 const yes = async q => (await ask(q, ['YES', 'NO'])) === 0;
 
 function press(btn) {
+  if (waiter && waiter.kind === 'namer') return namerKey(btn);
   if (waiter) {
     const w = waiter;
     if (w.kind === 'msg') {
@@ -1927,6 +1962,11 @@ const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight
   z: 'a', ' ': 'a', j: 'a', x: 'b', Escape: 'b', k: 'b', Backspace: 'b', Enter: 'start', m: 'start' };
 const holdDir = (b, on) => { const i = dirStack.indexOf(b); if (i >= 0) dirStack.splice(i, 1); if (on) dirStack.push(b); };
 addEventListener('keydown', e => {
+  if (waiter && waiter.kind === 'namer' && !e.repeat) { // type the nickname straight from the keyboard
+    if (e.key.length === 1 && /[a-z \-']/i.test(e.key)) { e.preventDefault(); return namerType(e.key); }
+    if (e.key === 'Backspace') { e.preventDefault(); return namerKey('b'); }
+    if (e.key === 'Enter') { e.preventDefault(); return namerKey('start'); }
+  }
   const b = KEYMAP[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!b) return;
   e.preventDefault();
   if (DIRV[b]) holdDir(b, true);
@@ -2108,7 +2148,7 @@ async function evolve(m) {
   const prevMode = mode; mode = 'evolve'; EVO = { from: m.id, to, t0: performance.now() };
   await sleep(3200);
   const old = m.name, hpLost = m.maxHp - m.hp;
-  m.id = to; m.name = SP[to].name; calc(m); m.hp = Math.max(1, m.maxHp - hpLost); m.dispHp = m.hp;
+  m.id = to; m.name = m.nick || SP[to].name; calc(m); m.hp = Math.max(1, m.maxHp - hpLost); m.dispHp = m.hp;
   EVO.done = true; markCaught(to); flash('#ffffff', 700, 1);
   burst(320, 250, ['#ffd65a', '#fff6c0', '#ffffff'], 70, 520, { glow: true, shape: 'star', size: 6, spin: 6, life: 1200 });
   await msg(`${old} became ${m.name}!`);
@@ -2170,7 +2210,7 @@ async function shop() {
   while (true) {
     const scrolls = [...SCROLL_SHOP, ...(P.flags.chord ? SCROLL_SHOP2 : [])];
     const n = stock.length + scrolls.length;
-    const i = await choose([...stock.map(id => ({ label: ITEMS[id].name, right: '$' + itemPrice(id) + trend(itemMul(id)) })),
+    const i = await choose([...stock.map(id => ({ label: ITEMS[id].name, item: id, right: '$' + itemPrice(id) + trend(itemMul(id)) })),
       ...scrolls.map(([mv, pr]) => ({ label: 'Scroll: ' + MV[mv].name, right: P.scrolls.includes(mv) ? 'OWNED' : '$' + pr, disabled: P.scrolls.includes(mv) })), { label: 'SELL ITEMS' }, { label: 'DONE' }],
       { layout: 'big', title: `MARKET   $${P.money}`, sub: j => j < stock.length ? ITEMS[stock[j]].desc + (itemMul(stock[j]) >= 1.12 ? ' In demand: price is up.' : itemMul(stock[j]) <= .88 ? ' Overstocked: price is down.' : '') : j < n ? scrollInfo(scrolls[j - stock.length][0]) : j === n ? 'Sell items back to the market.' : 'Leave the shop.' });
     if (i < 0 || i === n + 1) break;
@@ -2191,7 +2231,7 @@ async function sellItems() {
   while (true) {
     const ids = Object.keys(ITEMS).filter(id => P.bag[id] > 0);
     if (!ids.length) { await msg('MARKET: You\'ve nothing I can buy.'); return; }
-    const i = await choose([...ids.map(id => ({ label: ITEMS[id].name, right: `x${P.bag[id]} $${itemSellPrice(id)}` })), { label: 'DONE' }],
+    const i = await choose([...ids.map(id => ({ label: ITEMS[id].name, item: id, right: `x${P.bag[id]} $${itemSellPrice(id)}` })), { label: 'DONE' }],
       { layout: 'big', title: `SELL ITEMS   $${P.money}`, sub: j => j < ids.length ? 'The market pays less than half what it charges. Selling lowers the price.' : 'Back.' });
     if (i < 0 || i === ids.length) return;
     const id = ids[i], pr = itemSellPrice(id); P.bag[id]--; P.money += pr; econPush('item:' + id, -.06);
@@ -2581,6 +2621,40 @@ async function learnMove(m, mv) {
   const old = MV[m.moves[i]].name; m.moves[i] = mv;
   await msg(`${m.name} forgot ${old} and learned ${MV[mv].name}!`);
 }
+// ---- after a bond: the Journal card slides in, then you can give the Kith a nickname ----
+async function journalCard(m, isNew) {
+  ui.card = { id: m.id, t0: NOW(), isNew };
+  await sleep(1100);
+  await msg(isNew ? `${SP[m.id].name} was added to your Journal!` : `${SP[m.id].name}'s page in your Journal was updated.`);
+  if (await yes(`Give a nickname to the ${SP[m.id].name} you just bonded with?`)) {
+    const nm = await nameEntry(SP[m.id].name, m.id);
+    if (nm && nm !== SP[m.id].name) { m.nick = nm; m.name = nm; await msg(`From now on, it's ${nm}!`); }
+  }
+  ui.card = null;
+}
+const NAME_ROWS = ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ-'], NAME_MAX = 10, NAME_BTNS = ['SPACE', 'DEL', 'OK'];
+function nameEntry(def, id) {
+  return new Promise(r => {
+    ui.namer = { def, id, txt: '', r: 0, c: 0 };
+    waiter = { kind: 'namer', resolve: v => { ui.namer = null; r(v); } };
+  });
+}
+const nameCase = t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+function namerType(ch) { const N = ui.namer; if (N.txt.length < NAME_MAX && !(ch === ' ' && (!N.txt || N.txt.endsWith(' ')))) N.txt = nameCase(N.txt + ch); }
+function namerKey(btn) {
+  const N = ui.namer;
+  if (btn === 'up') N.r = (N.r + 3) % 4; if (btn === 'down') N.r = (N.r + 1) % 4;
+  if (btn === 'left') N.c = N.r === 3 ? (Math.floor(N.c / 3) + 2) % 3 * 3 + 1 : (N.c + 8) % 9;
+  if (btn === 'right') N.c = N.r === 3 ? (Math.floor(N.c / 3) + 1) % 3 * 3 + 1 : (N.c + 1) % 9;
+  if (btn === 'b') N.txt = N.txt.slice(0, -1);
+  const done = () => { const w = waiter; waiter = null; w.resolve(N.txt.trim() || N.def); };
+  if (btn === 'start') return done();
+  if (btn === 'a') {
+    if (N.r < 3) return namerType(NAME_ROWS[N.r][N.c]);
+    const b = NAME_BTNS[Math.floor(N.c / 3)];
+    if (b === 'SPACE') namerType(' '); else if (b === 'DEL') N.txt = N.txt.slice(0, -1); else done();
+  }
+}
 async function offerLantern(id) {
   P.bag[id]--;
   const f = B.foe, sp = SP[f.id];
@@ -2597,7 +2671,8 @@ async function offerLantern(id) {
     pop('BONDED!', 500, 80, '#ffd65a', 22);
     await msg(`${f.name} stepped into the light! You and ${f.name} are now bonded!`);
     if (f.hushed) { f.hushed = false; calc(f); f.hp = Math.min(f.hp, f.maxHp); await msg(`Its voice comes back all at once: a bright, ringing cry!`); }
-    markCaught(f.id); f.st = { atk: 0, def: 0 };
+    const isNew = !P.caught.includes(f.id); markCaught(f.id); f.st = { atk: 0, def: 0 };
+    B.lan = null; await journalCard(f, isNew);
     if (P.party.length < 6) P.party.push(f); else { P.archive.push(f); await msg(`Your party is full. ${f.name} was sent to Odile's Archive.`); }
     if (partnerVisible()) await msg(`${partnerMon().name} gives the Lantern a curious sniff.`);
     B.lan = null;
@@ -2637,7 +2712,7 @@ const KITCHEN_STAPLES = ['burrowbun', 'acornlet', 'cindling']; // always on the 
 async function bagMenu(inBattle) {
   const ids = [...Object.keys(ITEMS).filter(id => P.bag[id] > 0), ...Object.keys(P.food || {}).filter(id => P.food[id] > 0).map(id => 'food:' + id), ...Object.keys(P.remains || {}).filter(id => P.remains[id] > 0).map(id => 'rem:' + id)];
   if (!ids.length) { await msg('Your bag is empty.'); return null; }
-  const row = k => k.startsWith('food:') ? { label: dishName(k.slice(5)).slice(0, 22), icon: k.slice(5), right: 'x' + P.food[k.slice(5)] } : k.startsWith('rem:') ? { label: 'Remains: ' + SP[k.slice(4)].name, icon: k.slice(4), faint: true, right: 'x' + P.remains[k.slice(4)] } : { label: ITEMS[k].name, right: 'x' + P.bag[k] };
+  const row = k => k.startsWith('food:') ? { label: dishName(k.slice(5)).slice(0, 22), icon: k.slice(5), right: 'x' + P.food[k.slice(5)] } : k.startsWith('rem:') ? { label: 'Remains: ' + SP[k.slice(4)].name, icon: k.slice(4), faint: true, right: 'x' + P.remains[k.slice(4)] } : { label: ITEMS[k].name, item: k, right: 'x' + P.bag[k] };
   const sub = k => k.startsWith('food:') ? `Cooked from a ${SP[k.slice(5)].name}. Restores ${dishHeal(k.slice(5))} HP. A Kith will not eat its own kind.` : k.startsWith('rem:') ? `The body of a ${SP[k.slice(4)].name}, wrapped in cloth. Hollis in Brindlewick buys meat and hides.` : ITEMS[k].desc;
   const i = await choose(ids.map(row), { layout: 'big', title: 'BAG', sub: j => sub(ids[j]) });
   return i < 0 ? null : ids[i];
@@ -3620,7 +3695,59 @@ function drawTransition(now) {
   for (let i = 0; i < 12; i++) { const w = 640 * Math.min(1, c * 1.4 - i * .03); if (w <= 0) continue; const y = i * 48; if (i % 2) g.fillRect(640 - w, y, w, 48); else g.fillRect(0, y, w, 48); }
 }
 
+function drawCard(now) { // the Journal page that slides in after a bond
+  const C = ui.card, sp = SP[C.id], k = Math.min(1, (now - C.t0) / 600), e = 1 - Math.pow(1 - k, 3), col = TYPE_COL[sp.type];
+  g.fillStyle = `rgba(16,12,32,${.55 * e})`; g.fillRect(0, 0, 640, 576);
+  g.save(); g.translate(320, -260 + e * 470); g.rotate((1 - e) * -.25); g.translate(-190, -190);
+  box(0, 0, 380, 380);
+  g.fillStyle = col; g.beginPath(); g.roundRect(16, 16, 348, 40, 10); g.fill();
+  txt('JOURNAL', 32, 28, '#fff', 14); txt('#' + String(DEX_ORDER.indexOf(C.id) + 1).padStart(3, '0'), 348, 28, '#fff', 14, 'right');
+  // glowing rays behind the Kith
+  g.save(); g.translate(190, 168); g.rotate(now / 2400); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,214,90,${.10 + .05 * Math.sin(now / 300 + i)})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(-14, -120); g.lineTo(14, -120); g.fill(); }
+  g.restore();
+  const bob = Math.sin(now / 320) * 4, pop = k < 1 ? .6 + .4 * e : 1 + Math.max(0, .08 - (now - C.t0 - 600) / 3000);
+  g.save(); g.translate(190, 168 + bob); g.scale(pop, pop); g.drawImage(kithImg(C.id), -88, -88, 176, 176); g.restore();
+  for (let i = 0; i < 6; i++) { // twinkles
+    const a = now / 900 + i * 1.047, r = 96 + 8 * Math.sin(now / 250 + i), sx = 190 + Math.cos(a) * r, sy = 168 + Math.sin(a) * r * .7, s = 3 + 2 * Math.sin(now / 150 + i * 2);
+    g.fillStyle = '#ffe98a'; g.beginPath(); g.moveTo(sx, sy - s * 2); g.lineTo(sx + s * .6, sy); g.lineTo(sx, sy + s * 2); g.lineTo(sx - s * .6, sy); g.fill();
+    g.beginPath(); g.moveTo(sx - s * 2, sy); g.lineTo(sx, sy + s * .6); g.lineTo(sx + s * 2, sy); g.lineTo(sx, sy - s * .6); g.fill();
+  }
+  txt(sp.name, 190, 268, INK, 22, 'center');
+  g.fillStyle = col; g.beginPath(); g.roundRect(140, 304, 100, 26, 13); g.fill(); txt(sp.type.toUpperCase(), 190, 311, '#fff', 12, 'center');
+  txt(C.isNew ? 'Added to your Journal!' : 'Journal page updated', 190, 344, '#5a4f60', 12, 'center');
+  if (C.isNew) { const p = 1 + .08 * Math.sin(now / 120); g.save(); g.translate(330, 80); g.rotate(.25); g.scale(p, p); g.fillStyle = '#e0453a'; g.beginPath(); g.roundRect(-30, -14, 60, 28, 8); g.fill(); txt('NEW!', 0, -7, '#fff', 14, 'center'); g.restore(); }
+  g.restore();
+}
+function drawNamer(now) {
+  const N = ui.namer;
+  g.fillStyle = 'rgba(16,12,32,.6)'; g.fillRect(0, 0, 640, 576);
+  box(40, 40, 560, 496);
+  g.drawImage(kithIcon(N.id), 68, 64, 64, 64);
+  txt('Nickname for ' + N.def, 148, 72, INK, 16);
+  txt('Type, or pick letters. B deletes.', 148, 102, '#5a4f60', 12);
+  for (let i = 0; i < NAME_MAX; i++) { // the name field
+    const x = 120 + i * 40, ch = N.txt[i];
+    g.fillStyle = i === N.txt.length && Math.floor(now / 400) % 2 ? '#e0453a' : INK; g.fillRect(x, 186, 30, 3);
+    if (ch) txt(ch, x + 15, 156, INK, 22, 'center');
+  }
+  NAME_ROWS.forEach((row, r) => [...row].forEach((ch, c) => {
+    const x = 100 + c * 50, y = 222 + r * 56, sel = N.r === r && N.c === c;
+    g.fillStyle = sel ? '#ffd65a' : 'rgba(42,34,48,.06)'; g.beginPath(); g.roundRect(x, y, 42, 44, 10); g.fill();
+    if (sel) { g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
+    txt(ch, x + 21, y + 13, INK, 18, 'center');
+  }));
+  NAME_BTNS.forEach((b, i) => {
+    const x = 100 + i * 150, y = 400, sel = N.r === 3 && Math.floor(N.c / 3) === i;
+    g.fillStyle = sel ? '#ffd65a' : b === 'OK' ? 'rgba(92,184,92,.25)' : 'rgba(42,34,48,.06)'; g.beginPath(); g.roundRect(x, y, 142, 44, 10); g.fill();
+    if (sel) { g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
+    txt(b, x + 71, y + 14, INK, 14, 'center');
+  });
+  txt('START / ENTER: done.   Leave it blank to keep "' + N.def + '".', 320, 480, '#5a4f60', 12, 'center');
+}
 function drawUI(now) {
+  if (ui.card) drawCard(now);
+  if (ui.namer) return drawNamer(now);
   const c = ui.choice;
   if (c && c.cfg.layout === 'big') {
     box(0, 0, 640, 576); txt(c.cfg.title || '', 32, 30, INK, 14);
@@ -3628,7 +3755,7 @@ function drawUI(now) {
     c.opts.slice(c.scroll, c.scroll + vis).forEach((o, k) => {
       const i = k + c.scroll, y = 76 + k * 38, col = o.disabled ? '#a89f94' : o.faint ? '#c0392b' : INK;
       if (i === c.idx) cursor(32, y);
-      let lx = 56; if (o.icon) { g.save(); g.imageSmoothingEnabled = false; if (o.faint) g.filter = 'grayscale(1) brightness(.8)'; else if (!o.seen && o.seen !== undefined) g.filter = 'brightness(0) opacity(.35)'; g.drawImage(kithIcon(o.icon), 52, y - 13, 36, 36); g.restore(); lx = 96; }
+      let lx = 56; if (o.item) { g.drawImage(itemIcon(o.item), 52, y - 11, 34, 34); lx = 96; } else if (o.icon) { g.save(); g.imageSmoothingEnabled = false; if (o.faint) g.filter = 'grayscale(1) brightness(.8)'; else if (!o.seen && o.seen !== undefined) g.filter = 'brightness(0) opacity(.35)'; g.drawImage(kithIcon(o.icon), 52, y - 13, 36, 36); g.restore(); lx = 96; }
       txt(o.label, lx, y, col); if (o.right) txt(o.right, 604, y, col, 14, 'right');
     });
     if (c.scroll > 0) txt('▲', 600, 52, INK, 12); if (c.scroll + vis < c.opts.length) txt('▼', 600, 452, INK, 12);
