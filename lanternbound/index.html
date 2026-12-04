@@ -250,22 +250,22 @@ const CLASSIC = {
 // n: names by stage · plan/plans: body plan(s) · look: palette · ov: per-stage look overrides
 // prof: stat profile [hp, atk, def, spd] · evo: levels for each evolution · also: bonus scroll type · dex: one line per stage ('' = keep classic entry)
 // which final body plan each family takes (base form id -> plan and its own details)
-const FINALS_TPLS = new Set(['brawler', 'kicker', 'hulk', 'serpent', 'wdragon', 'hound', 'raptor', 'mantis', 'tank']);
+const FINALS_TPLS = new Set(['brawler', 'kicker', 'hulk', 'serpent', 'wdragon', 'hound', 'raptor', 'mantis', 'tank', 'hulk_rear', 'hulk_tall', 'hulk_charge', 'hulk_squat', 'hulk_dig', 'hound_howl', 'hound_crag', 'hound_rear', 'raptor_dive', 'raptor_hover', 'raptor_perch', 'raptor_rise', 'raptor_glide', 'serpent_rear', 'serpent_ring', 'serpent_lure', 'wdragon_fly', 'wdragon_cham', 'mantis_queen', 'mantis_dart', 'tank_crab', 'tank_dome', 'tank_bug', 'tank_stag', 'tank_ball', 'tank_upright', 'prowl', 'cloak', 'surf', 'hop']);
 const FINALS = {
-  pipwick: { tpl: 'brawler' }, kindlepaw: { tpl: 'kicker' }, otterlet: { tpl: 'kicker', ears: 'small', tail: 'flat' }, shadekit: { tpl: 'brawler' }, burrowbun: { tpl: 'kicker' }, pilferkit: { tpl: 'brawler' },
-  smolderhog: { tpl: 'hulk', back: 'quills', tips: '#ffd23f', ears: 'small' }, snoozel: { tpl: 'hulk', back: 'moss', ears: 'round', claws: true }, siltmole: { tpl: 'hulk', back: 'plates', claws: true },
-  rhinub: { tpl: 'hulk', back: 'plates', horns: 'rhino', ears: 'pointy' }, snufflet: { tpl: 'hulk', back: 'spikes', snout: 'pig', tusks: true, ears: 'pointy' }, cubbit: { tpl: 'hulk', back: 'spikes', ears: 'round', claws: true },
-  capybud: { tpl: 'hulk', back: 'moss', ears: 'round' },
-  glimmerfin: { tpl: 'serpent', finCol: '#ff7a5a', glow: '#fff6a0', crest: '#ff7a5a' }, zipeel: { tpl: 'serpent', finCol: '#ffd23f', glow: '#fff27a', crest: '#ffd23f', horns: true },
-  breezel: { tpl: 'serpent', finCol: '#e8fbff', crest: '#ffffff', wingsSmall: true }, squidge: null,
-  flickernewt: { tpl: 'wdragon', tailTip: 'flame', wingCol: '#c04a2a', frill: true }, dustling: { tpl: 'wdragon', wingCol: '#a07a4a', hornCol: '#f0d8a0' }, hueling: { tpl: 'wdragon', wingCol: '#3f8f35', frill: true },
-  duskpup: { tpl: 'hound', armor: '#d8d2e8', horns: 'swept' }, puddlepup: { tpl: 'hound', armorBack: false, fins: true, finTail: true, finCol: '#7ff0ff', hornCol: '#bfe0ff' }, smokid: { tpl: 'hound', horns: 'ram', armor: '#3a2a2a', hornCol: '#ff9a3c' },
-  kidcliff: { tpl: 'hound', horns: 'ram', armor: '#e8e4dc', hornCol: '#c8b898' },
-  emberfinch: { tpl: 'raptor', crest: 'flame', wingCol: '#ff7a3a', tips: '#ffd23f' }, zapling: { tpl: 'raptor', crest: 'bolt', wingCol: '#2a2f5c', tips: '#fff27a' }, buzzbill: { tpl: 'raptor', crest: 'crown', beak: 'thin', wingCol: '#2a7a5a', throat: '#ff4a8a' },
-  swiftlet: { tpl: 'raptor', crest: 'feather', wingCol: '#1a2448', throat: '#e8603a', beakCol: '#2a2a36' }, hawklet: { tpl: 'raptor', crest: 'feather', bars: true, wingCol: '#5a3a24' }, corvlet: { tpl: 'raptor', crest: 'crown', wingCol: '#16162a', beakCol: '#2a2a36', mask: '#5b4d86' },
-  buzzlet: { tpl: 'mantis', stinger: true, abdomen: '#e8a820', abdStripe: '#2a1a10', blade: '#fff0a0', wingCol: '#eef6ff' }, dartfly: { tpl: 'mantis', longTail: true, blade: '#bff4ff', wingCol: '#d8f4ff' }, glimmergnat: { tpl: 'mantis', abdomen: '#fff27a', blade: '#ff8fd0' },
-  grubzap: { tpl: 'tank', feature: 'spikes', horn: true }, gritpup: { tpl: 'tank', feature: 'crystals' }, scalet: { tpl: 'tank', feature: 'spikes' }, pondling: { tpl: 'tank', feature: 'cannons' }, spotlet: { tpl: 'tank', feature: 'dots' },
-  coalcrab: { tpl: 'tank', feature: 'lava' }, trudgelet: null, sparkpole: { tpl: 'hulk', back: 'fins', ears: 'none' },
+  pipwick: { tpl: 'brawler' }, kindlepaw: { tpl: 'kicker' }, otterlet: { tpl: 'surf', ears: 'small', tail: 'flat' }, shadekit: { tpl: 'prowl' }, burrowbun: { tpl: 'hop' }, pilferkit: { tpl: 'cloak' },
+  smolderhog: { tpl: 'hulk', back: 'quills', tips: '#ffd23f', ears: 'small' }, snoozel: { tpl: 'hulk_tall', back: 'moss', ears: 'round', claws: true }, siltmole: { tpl: 'hulk_dig', back: 'plates', claws: true },
+  rhinub: { tpl: 'hulk_charge', back: 'plates', horns: 'rhino', ears: 'pointy' }, snufflet: { tpl: 'hulk', lean: 10, pivot: [40, 62], back: 'spikes', snout: 'pig', tusks: true, ears: 'pointy' }, cubbit: { tpl: 'hulk_rear', back: 'spikes', ears: 'round', claws: true },
+  capybud: { tpl: 'hulk_squat', back: 'tree', ears: 'round' },
+  glimmerfin: { tpl: 'serpent_lure', finCol: '#ff7a5a', glow: '#fff6a0', crest: '#ff7a5a' }, zipeel: { tpl: 'serpent_rear', finCol: '#ffd23f', glow: '#fff27a', crest: '#ffd23f', horns: true },
+  breezel: { tpl: 'serpent_ring', finCol: '#e8fbff', crest: '#ffffff', wingsSmall: true }, squidge: null,
+  flickernewt: { tpl: 'wdragon_fly', tailTip: 'flame', wingCol: '#c04a2a', frill: true }, dustling: { tpl: 'wdragon', wingCol: '#a07a4a', hornCol: '#f0d8a0' }, hueling: { tpl: 'wdragon_cham', wingCol: '#3f8f35', frill: true },
+  duskpup: { tpl: 'hound', armor: '#d8d2e8', horns: 'swept' }, puddlepup: { tpl: 'hound_howl', armorBack: false, fins: true, finTail: true, finCol: '#7ff0ff', hornCol: '#bfe0ff' }, smokid: { tpl: 'hound_rear', horns: 'ram', armor: '#3a2a2a', hornCol: '#ff9a3c' },
+  kidcliff: { tpl: 'hound_crag', horns: 'ram', armor: '#e8e4dc', hornCol: '#c8b898' },
+  emberfinch: { tpl: 'raptor_rise', crest: 'flame', wingCol: '#ff7a3a', tips: '#ffd23f' }, zapling: { tpl: 'raptor_glide', crest: 'bolt', wingCol: '#2a2f5c', tips: '#fff27a' }, buzzbill: { tpl: 'raptor_hover', crest: 'crown', beak: 'thin', wingCol: '#2a7a5a', throat: '#ff4a8a' },
+  swiftlet: { tpl: 'raptor_dive', crest: 'feather', wingCol: '#1a2448', throat: '#e8603a', beakCol: '#2a2a36' }, hawklet: { tpl: 'raptor', crest: 'feather', bars: true, wingCol: '#5a3a24' }, corvlet: { tpl: 'raptor_perch', crest: 'crown', wingCol: '#16162a', beakCol: '#2a2a36', mask: '#5b4d86' },
+  buzzlet: { tpl: 'mantis_queen', stinger: true, abdomen: '#e8a820', abdStripe: '#2a1a10', blade: '#fff0a0', wingCol: '#eef6ff' }, dartfly: { tpl: 'mantis_dart', longTail: true, blade: '#bff4ff', wingCol: '#d8f4ff' }, glimmergnat: { tpl: 'mantis', abdomen: '#fff27a', blade: '#ff8fd0' },
+  grubzap: { tpl: 'tank_stag', feature: 'spikes', horn: true }, gritpup: { tpl: 'tank_ball', feature: 'crystals' }, scalet: { tpl: 'tank_upright', feature: 'spikes' }, pondling: { tpl: 'tank_dome', feature: 'cannons' }, spotlet: { tpl: 'tank_bug', feature: 'dots' },
+  coalcrab: { tpl: 'tank_crab', feature: 'lava' }, trudgelet: null, sparkpole: { tpl: 'hulk_squat', back: 'fins', ears: 'none' },
 };
 // Template settings for every family (keyed by base form), as one spec or one per stage.
 const VSPEC = {
@@ -350,7 +350,55 @@ function toBrawler(v) {
   if (t === 'frog') return Object.assign({}, v, { tpl: 'brawler', head: 'frog', ears: 'none', tail: 'none', flourish: false });
   return v;
 }
-function vspecFor(baseId, stage) { let s = VSPEC[baseId]; if (!s) return null; if (Array.isArray(s)) s = s[stage]; if (!s) return null; const o = Object.assign({}, s, { tpl: s.kind, kind: s.kind2 }); delete o.kind2; return o; }
+// per-stage pose and proportion changes, so no two forms (even within one family) share a silhouette
+const STAGE_POSE = {
+  grublull: [{ curl: true }, { rest: true }, { luna: true }],
+  hawklet: [{ sx: .84, sy: 1.18, lean: -8, pivot: [34, 62] }],
+  zapray: [null, { lean: -24, pivot: [32, 44], sx: 1.1 }, { sx: 1.3, sy: .78 }],
+  kiteling: [null, { lean: -26, pivot: [32, 40] }, { sx: 1.25, sy: .8, shift: [0, -6] }],
+  fawnbud: [null, null, { neck: 9, leg: 13 }],
+  solmara: [{ lean: 16, pivot: [46, 62] }, { lean: 16, pivot: [46, 62] }, { lean: 16, pivot: [46, 62] }],
+  trudgelet: [null, { cone: true }],
+  silkling: [null, { hang: true }, { tall: true }],
+  squidge: [null, { lean: -28, pivot: [32, 34] }, { spread: true }],
+  zipeel: [null, { lean: -32, pivot: [34, 34], sx: .82 }],
+  rhinub: [null, { len: 19, ht: 9, leg: 6, head: 10 }],
+  chillpip: [null, { lean: -82, pivot: [32, 44], shift: [4, 12] }],
+  snoozel: [null, { lean: -14, pivot: [32, 44] }],
+  coalcrab: [null, { sx: 1.28, sy: .82 }],
+  capybud: [{ pose: 'lie' }, { len: 18, ht: 11, leg: 4.6, head: 8.4 }],
+  flickernewt: [null, { sx: 1.22, sy: .86 }],
+  hueling: [null, { lean: 16, pivot: [44, 62] }],
+  smokid: [{ len: 10.6, ht: 7.6, leg: 14 }, { len: 15, ht: 11, leg: 8, head: 8 }],
+  shadekit: [null, { sx: 1.18, sy: .8 }],
+  pilferkit: [{ len: 12, ht: 9.4, leg: 5, head: 10.4 }, { lean: 28, pivot: [44, 62] }],
+  nibblet: [null, { lean: 32, pivot: [44, 62] }, { ht: 10.4, len: 13, leg: 4, sy: 1.08 }],
+  kindlepaw: [null, { lean: 12, pivot: [46, 62], len: 16, leg: 10 }],
+  burrowbun: [null, { lean: 30, pivot: [44, 62] }],
+  cubbit: [{ pose: 'lie' }],
+  siltmole: [null, { len: 17, ht: 10, leg: 3, lean: -10, pivot: [32, 62] }],
+  dustling: [null, { sx: 1.26, sy: .84 }],
+  gritpup: [null, { len: 15, ht: 11.5, leg: 4 }],
+  scalet: [null, { lean: 30, pivot: [46, 62] }],
+  emberfinch: [null, null],
+  swiftlet: [null, { lean: 20, pivot: [32, 44], sx: 1.15 }],
+  buzzlet: [null, { lean: -16, pivot: [32, 44] }],
+  kidcliff: [{ lean: 14, pivot: [44, 62] }],
+  glidlet: [null, { lean: 20, pivot: [44, 62] }, { sx: 1.2, sy: .72, shift: [0, -8] }],
+  otterlet: [{ pose: 'lie' }],
+  sparkpole: [null, { lean: 28, pivot: [40, 62] }],
+  dartfly: [null, { lean: -24, pivot: [32, 34] }],
+  spotlet: [null, { sx: 1.2, sy: .88 }],
+  glimmerfin: [null, { lean: 20, pivot: [32, 40] }],
+  smolderhog: [null, { sx: 1.16, sy: .9, leg: 9 }],
+  buzzbill: [null, { lean: 25, pivot: [32, 40] }],
+  fawnbud: [null, { lean: 14, pivot: [46, 62] }],
+  glimmergnat: [null, { lean: -20, pivot: [32, 40] }],
+  mutebat: [null, { lean: 180, pivot: [32, 34] }, { sx: 1.18, sy: .86 }],
+  snufflet: [null, { sx: 1.15, sy: .9 }],
+  fluffowl: [null, { sx: .88, sy: 1.12 }, { lean: -14, pivot: [40, 62] }],
+};
+function vspecFor(baseId, stage) { let s = VSPEC[baseId]; if (!s) return null; if (Array.isArray(s)) s = s[stage]; if (!s) return null; const m = Object.assign({}, s, (STAGE_POSE[baseId] || [])[stage] || {}), o = Object.assign(m, { tpl: m.kind, kind: m.kind2 }); delete o.kind2; return o; }
 // ---- 53 Kith families based on real animals, three stages each (baby, young, adult) ----
 // n: names · plan/plans: body plan per stage · q: animal parameters for shared plans · look: palette · ov: per-stage overrides
 // prof: stat profile [hp, atk, def, spd] · evo: levels for each evolution · also: bonus scroll type · dex: one line per stage
@@ -1657,10 +1705,15 @@ PLANS.pipfox = function (K, L) {
 const V = {};
 function vkit(K, L) {
   const st = K.stage, s = [.8, .91, 1][st] * (L.v.scale || 1), B = L.body, Be = L.belly || shade(B, .45);
-  const tfm = c => { c.setTransform(s, 0, 0, s, 32 * (1 - s), 62 * (1 - s)); c.lineCap = 'round'; c.lineJoin = 'round'; };
+  // pose transform: stage scale about the feet, then optional stretch (sx, sy) and lean (rotation about a pivot on the ground)
+  const q0 = L.v, piv = q0.pivot || [32, 62];
+  let MX = new DOMMatrix().translate(32, 62).scale(s * (q0.sx || 1), s * (q0.sy || 1)).translate(-32, -62);
+  if (q0.lean) MX = new DOMMatrix().translate(piv[0], piv[1]).rotate(q0.lean).translate(-piv[0], -piv[1]).multiply(MX);
+  if (q0.shift) MX = new DOMMatrix().translate(q0.shift[0], q0.shift[1]).multiply(MX);
+  const tfm = c => { c.setTransform(MX); c.lineCap = 'round'; c.lineJoin = 'round'; };
   const F = (draw, col, glow) => K.vec(c => { tfm(c); draw(c); c.setTransform(1, 0, 0, 1, 0, 0); }, col, glow);
   const path = (c, pts) => { c.beginPath(); c.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 2 ? c.lineTo(...p) : p.length === 4 ? c.quadraticCurveTo(...p) : c.bezierCurveTo(...p); };
-  const M = (x, y) => [32 + (x - 32) * s, 62 + (y - 62) * s];
+  const M = (x, y) => { const p = MX.transformPoint(new DOMPoint(x, y)); return [p.x, p.y]; };
   const k = {
     st, s, B, Be, A: L.acc || shade(B, -.3), A2: L.acc2 || '#ffd23f', Dk: shade(B, -.22), D2: shade(B, -.5), type: L.etype, anc: null,
     poly: (pts, col, glow) => F(c => { path(c, pts); c.closePath(); c.fill(); }, col, glow),
@@ -1700,7 +1753,7 @@ PLANS.v = (K, L) => { const k = vkit(K, L); V[L.v.tpl](k, L.v, L, K); if (L.v.fl
 // ---------------------------------------------------------------- four-legged mammals
 V.quad = (k, q) => {
   const { st, poly, oval, stroke, B, Be, A, A2, Dk, D2 } = k;
-  const hb = [1.32, 1.16, 1.06][st] * (q.headScale || 1), len = q.len ?? 14, ht = q.ht ?? 8.5, legL = (q.leg ?? 12) * [.78, .88, 1][st], gy = 62;
+  const hb = [1.32, 1.16, 1.06][st] * (q.headScale || 1), len = q.len ?? 14, ht = q.ht ?? 8.5, legL = q.pose === 'lie' ? 1 : (q.leg ?? 12) * [.78, .88, 1][st], gy = 62;
   const bx = 37, by = gy - legL - ht * .62, lw = q.legW ?? 4.6, hr = (q.head ?? 9.5) * hb, nk = q.neck ?? 0;
   const hx = bx - len - hr * .1 - nk * .7, hy = by - ht * .75 - hr * .3 - nk, tx = bx + len - 2, ty = by - ht * .35;
   const sock = q.socks || null, xf = bx - len * .55, xb = bx + len * .52;
@@ -1736,6 +1789,7 @@ V.quad = (k, q) => {
   if (q.collar) { stroke([[xf - 3, by - ht * .6], [xf + 4, by - ht * .2]], 2.4, '#7a4a2a'); oval(xf, by + 1.5, 1.8, 2.2, '#ffd65a', 0, true); }
   // near legs with a thigh at the back
   oval(xb, by + 1.5, ht * .62, ht * .78, B); leg(xb - 1.5, by + 3, B, q.hoof); leg(xf - 2.5, by + 2, B, q.hoof);
+  if (q.pose === 'lie') for (const dx of [0, 5]) { oval(xf - 9 - dx, gy - 2, 5, 2.4, dx ? shade(B, -.2) : B); oval(xf - 13 - dx, gy - 2, 1.8, 1.8, q.hoof || shade(B, -.25)); }
   if (q.paws) { oval(xf - 4, gy - 2.5, 4.6, 3, Be); for (let i = 0; i < 3; i++) stroke([[xf - 7 + i * 2.2, gy - 2], [xf - 8 + i * 2.2, gy + .5]], .9, '#ffffff'); }
   // neck
   if (nk) { stroke([[bx - len * .55, by - ht * .2], [hx + hr * .2, hy + hr * .35]], hr * 1.05, B); stroke([[bx - len * .6, by], [hx - hr * .1, hy + hr * .7]], hr * .5, shade(Be, -.04)); }
@@ -1916,8 +1970,14 @@ V.jelly = (k) => {
   if (st === 2) for (let i = 0; i < 3; i++) { poly([[22 + i * 10, 18], [24 + i * 10, 8], [27 + i * 10, 18]], A2, true); oval(24 + i * 10, 9, 1.2, 1.2, '#ffffff', 0, true); }
   k.eyes([[25, 28], [35, 28]], 5, 5.8); k.mouth(29, 32, 'smile');
 };
-V.octo = (k) => {
+V.octo = (k, q) => {
   const { st, poly, oval, stroke, B, Be, A } = k;
+  if (q.spread) { // kraken: tentacles flung wide in every direction, mantle high
+    for (let i = 0; i < 8; i++) { const a = Math.PI * (.05 + i / 7 * .9), d = Math.cos(a), x0 = 32 + d * 8; stroke([[x0, 34], [32 + d * 22, 34 + Math.sin(a) * 10, 32 + d * 30, 40 + Math.sin(a) * 18, 32 + d * 26 + (i % 2 ? 4 : -4), 60]], 3.6 - Math.abs(d) * .6, i % 2 ? B : shade(B, -.12)); }
+    for (let i = 0; i < 6; i++) oval(10 + i * 9, 50 + (i % 2) * 4, 1.2, 1.2, Be);
+    oval(32, 22, 14, 18, B, 0); oval(27, 14, 5, 7, shade(B, .2)); poly([[22, 8], [32, -4], [42, 8]], A);
+    k.eyes([[26, 26, 'fierce'], [38, 26, 'fierce']], 5.4, 6); k.mouth(31, 33, 'line'); return;
+  }
   for (let i = 0; i < 6; i++) { const x = 18 + i * 5.6, d = i < 3 ? -1 : 1; stroke([[x, 36], [x + d * 2, 48, x + d * 9, 52, x + d * 6, 60]], 3.6, i % 2 ? B : shade(B, -.1)); k.ring(x + d * 8, 58, 2.2, 2.2, B, 0, 7); for (let j = 0; j < 3; j++) oval(x + d * (1 + j * 2.5), 46 + j * 3.6, 1, .9, Be); }
   oval(32, 26, 15, 15.5, B); oval(27, 19, 6, 7, shade(B, .2));
   for (const [x, y] of [[40, 16], [43, 26], [22, 30]]) oval(x, y, 1.6, 1.4, Be);
@@ -1997,8 +2057,14 @@ V.tadpole = (k) => {
   oval(36, 35, 1.8, 1.6, A2, 0, true); oval(38, 40, 1.4, 1.2, A2, 0, true);
   k.eyes([[22, 38], [31, 38]], 6.2, 7); k.mouth(24, 45, 'smile');
 };
-V.snail = (k) => {
+V.snail = (k, q) => {
   const { st, poly, oval, stroke, B, Be, A } = k;
+  if (q.cone) { // tall spired shell like a whelk, carried upright
+    poly([[6, 58], [8, 48, 20, 46, 30, 50], [44, 54, 56, 56, 62, 60], [40, 62, 14, 62, 6, 58]], B); oval(30, 60, 20, 2, Be);
+    stroke([[12, 48], [8, 34]], 1.6, B); stroke([[16, 48], [18, 34]], 1.6, B); oval(12, 52, 6.4, 6, B);
+    poly([[26, 52], [38, 4], [56, 52]], A); for (let i = 0; i < 5; i++) { const y = 46 - i * 9, w = 14 - i * 2.6; stroke([[41 - w, y], [41 + w * .9, y - 4]], 1.4, shade(A, -.3)); } poly([[34, 40], [38, 10], [40, 40]], shade(A, .25));
+    k.eyes([[8, 33], [18, 33]], 4.4, 5); k.mouth(10, 54, 'smile'); return;
+  }
   poly([[6, 58], [8, 48, 20, 46, 30, 50], [44, 54, 56, 56, 62, 60], [40, 62, 14, 62, 6, 58]], B); oval(30, 60, 20, 2, Be);
   stroke([[12, 48], [8, 34]], 1.6, B); stroke([[16, 48], [18, 34]], 1.6, B); oval(12, 52, 6.4, 6, B);
   const cx = 38, cy = 38, r = 16 + st;
@@ -2008,8 +2074,13 @@ V.snail = (k) => {
   k.eyes([[8, 33], [18, 33]], 4.4, 5); k.mouth(10, 54, 'smile');
 };
 // ---------------------------------------------------------------- insects and spiders
-V.caterpillar = (k) => {
+V.caterpillar = (k, q) => {
   const { poly, oval, stroke, B, Be, A, D2 } = k;
+  if (q && q.curl) { // woolly bear curled into a fuzzy C, head peeking out
+    for (let i = 8; i >= 0; i--) { const a = 2.4 - i * .62, x = 34 + Math.cos(a) * 13, y = 44 - Math.sin(a) * 13; for (let j = 0; j < 6; j++) { const b = j / 6 * 6.283; stroke([[x, y], [x + Math.cos(b) * 8.4, y + Math.sin(b) * 8.4]], .9, i % 3 === 1 ? A : shade(B, -.1)); } oval(x, y, 6.6, 6.6, i % 3 === 1 ? A : B); }
+    oval(22, 52, 7.6, 7, B); oval(20, 55, 4.4, 2.4, Be); stroke([[18, 45], [14, 38]], 1, D2); stroke([[24, 45], [27, 38]], 1, D2);
+    k.eyes([[18.6, 50.6], [25, 50.6]], 4.6, 5.4); k.mouth(20.5, 55, 'smile'); return;
+  }
   for (let i = 6; i >= 0; i--) { const x = 20 + i * 6.4, y = 50 - Math.sin(i * .8 + .4) * 4; oval(x, y, 6.4, 6.4, i % 2 ? B : shade(B, .08)); oval(x - 1, y + 3.6, 3.6, 1.8, Be); oval(x, y - 3, 1.4, 1.4, A); oval(x + .5, y + 6.6, 1.4, 1.6, D2); }
   oval(13, 43, 9, 8.6, B); oval(11, 48, 6, 3.4, Be);
   stroke([[10, 35], [5, 26]], 1, D2); stroke([[16, 35], [19, 26]], 1, D2); oval(5, 25, 1.8, 1.8, A); oval(19, 25, 1.8, 1.8, A);
@@ -2026,6 +2097,22 @@ V.chrysalis = (k) => {
 };
 V.wings = (k, q) => {
   const { st, poly, oval, stroke, B, Be, A, A2, D2 } = k, kind = q.kind;
+  if (kind === 'moth' && q.rest) { // moth at rest: wings folded back into a broad furry delta
+    poly([[30, 20], [62, 52], [44, 56], [24, 40]], A); poly([[28, 20], [56, 56], [36, 58], [20, 42]], B);
+    for (const [x, y] of [[40, 42], [34, 48]]) oval(x, y, 3.4, 2.4, A2, .8, true);
+    stroke([[24, 26], [50, 56]], .8, D2);
+    oval(22, 30, 8, 9, Be); for (let i = 0; i < 6; i++) oval(16 + (i % 3) * 6, 24 + Math.floor(i / 3) * 10, 3, 3, shade(Be, .12));
+    for (const d of [-1, 1]) { stroke([[20 + d * 2, 22], [16 + d * 8, 8]], 1, D2); for (let i = 0; i < 4; i++) stroke([[19 + d * (3 + i * 1.6), 18 - i * 2.6], [21 + d * (5 + i * 1.6), 19 - i * 2.6]], .8, D2); }
+    for (const x of [16, 22, 28]) stroke([[x, 38], [x - 2, 46]], 1, D2);
+    k.eyes([[18, 27], [25, 27]], 4, 4.6); return;
+  }
+  if (kind === 'moth' && q.luna) { // great moth: four broad wings flung wide, long trailing hind-wing tails
+    for (const d of [-1, 1]) { poly([[32, 30], [32 + d * 30, 8], [32 + d * 28, 26], [32 + d * 8, 36]], d < 0 ? B : shade(B, -.1)); oval(32 + d * 20, 20, 4.4, 4.4, A2, 0, true); oval(32 + d * 20, 20, 2, 2, D2);
+      poly([[32, 36], [32 + d * 16, 40], [32 + d * 18, 62], [32 + d * 12, 50], [32 + d * 4, 42]], shade(A, d < 0 ? 0 : -.1)); oval(32 + d * 12, 42, 2.4, 2.4, A2, 0, true); }
+    oval(32, 36, 3.6, 12, Be); oval(32, 22, 5, 4.6, Be);
+    for (const d of [-1, 1]) { stroke([[32 + d, 18], [32 + d * 9, 4]], 1, D2); for (let i = 0; i < 5; i++) stroke([[32 + d * (2.5 + i * 1.4), 15 - i * 2.2], [32 + d * (5 + i * 1.4), 16 - i * 2.2]], .8, D2); }
+    k.eyes([[29.5, 22], [34.5, 22]], 3.4, 3.8); return;
+  }
   if (kind === 'butterfly' || kind === 'moth') {
     const wb = kind === 'moth' ? 1.1 : 1;
     oval(44, 22, 15 * wb, 13, A, -.2); oval(40, 44, 11 * wb, 9, shade(A, .12), .3);
@@ -2089,8 +2176,20 @@ V.grub = (k) => {
   oval(28, 30, 1.8, 1.8, A2, 0, true); oval(22, 38, 1.6, 1.6, A2, 0, true);
   k.eyes([[41, 48], [48, 48]], 5, 5.8); k.mouth(43, 53, 'smile');
 };
-V.spider = (k) => {
+V.spider = (k, q) => {
   const { st, poly, oval, stroke, B, Be, A, A2, D2 } = k;
+  if (q.hang) { // dangling on its own thread, legs drawn in
+    stroke([[34, 0], [34, 22]], .8, '#f4f4ff', true);
+    for (let i = 0; i < 4; i++) for (const d of [-1, 1]) stroke([[34 + d * 4, 34], [34 + d * (14 + i), 26 + i * 6], [34 + d * (10 + i * 2), 38 + i * 5]], 1.6, d < 0 ? B : shade(B, -.15));
+    oval(34, 28, 10, 9, B); oval(34, 25, 4, 4.4, A); oval(34, 42, 9, 8, shade(B, .1)); oval(34, 47, 5, 2.4, Be);
+    k.eyes([[30, 41], [38, 41]], 5.6, 6.4); k.mouth(33, 47, 'smile'); return;
+  }
+  if (q.tall) { // stilt-legged hunter: body slung high between arched legs
+    for (let i = 0; i < 4; i++) { stroke([[26, 30], [12 - i * 3, 10 + i * 3], [2 + i * 4, 61]], 1.8, shade(B, -.15)); stroke([[34, 30], [48 + i * 3, 8 + i * 3], [56 + i * 2, 61]], 1.8, B); }
+    oval(42, 26, 13, 10, B); for (let i = 0; i < 3; i++) stroke([[34 + i * 5, 18], [36 + i * 5, 34]], 1.4, A); if (st === 2) oval(46, 24, 2.4, 3, A2, 0, true);
+    oval(22, 30, 9, 8, shade(B, .1)); oval(20, 34, 5, 2.2, Be); for (const [x, y] of [[15, 25], [28, 25], [18, 23], [25, 23]]) oval(x, y, 1.1, 1.1, A2, 0, true);
+    k.eyes([[18, 29], [26, 29]], 5.4, 6); k.mouth(20, 34, 'line'); return;
+  }
   for (let i = 0; i < 4; i++) { stroke([[26, 44], [14 - i * 2, 32 + i * 4], [6 + i * 2, 61]], 1.6, shade(B, -.15)); stroke([[30, 44], [44 + i * 3, 30 + i * 4], [50 + i * 3, 61]], 1.6, B); }
   oval(42, 36, 14, 12.5, B); oval(42, 32, 5, 6, A); oval(42, 42, 3.2, 2.6, A); if (st === 2) oval(42, 32, 2.4, 3, A2, 0, true);
   oval(22, 44, 10, 9, shade(B, .1)); oval(20, 49, 6, 2.6, Be);
@@ -2365,6 +2464,407 @@ V.kicker = (k, q, L) => {
   if (q.mask === 'panda') { stroke([[hx - 4, hy], [hx - 5, hy + 4]], 1.1, shade(B, -.4)); stroke([[hx + 2, hy], [hx + 3, hy + 4]], 1.1, shade(B, -.4)); }
   poly([[hx - 6, hy - 5.6], [hx + 4, hy - 8.4], [hx + 2, hy - 5.4]], dark);
   k.eyes([[hx - 3.8, hy, 'fierce'], [hx + 2, hy, 'fierce']], 4.6, 4.4);
+};
+// ---------------------------------------------------------------- final-form pose variants: one silhouette per family
+const CLAW = '#f0ead8', MAW = '#c0446b';
+const backDeco = (k, q, pts) => { // spikes / quills / plates / moss / fins along a list of [x, y, angle] points
+  const { poly, oval, A } = k;
+  pts.forEach(([x, y, a], i) => {
+    if (q.back === 'spikes' || q.back === 'quills') { const l = q.back === 'quills' ? 12 : 8; poly([[x - 2.4 * Math.sin(a), y + 2.4 * Math.cos(a)], [x + Math.cos(a) * l, y + Math.sin(a) * l], [x + 2.4 * Math.sin(a), y - 2.4 * Math.cos(a)]], A); if (q.tips) oval(x + Math.cos(a) * l * .85, y + Math.sin(a) * l * .85, 1.3, 1.3, q.tips, 0, true); }
+    if (q.back === 'plates') oval(x, y, 4.2, 3, A, a + 1.57);
+    if (q.back === 'moss') { oval(x, y, 5, 3.6, A); oval(x - 1, y - 1, 2.6, 1.8, shade(A, .25)); }
+    if (q.back === 'fins' && i % 2 === 0) poly([[x - 3, y + 1], [x + Math.cos(a) * 12, y + Math.sin(a) * 12], [x + 4, y + 2]], A);
+  });
+};
+// bear rearing up on its hind legs, both arms raised to strike
+V.hulk_rear = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, D2 } = k, RB = shade(B, -.2);
+  stroke([[38, 44], [41, 60]], 8, RB); oval(43, 61, 6, 2.4, shade(RB, -.2));
+  stroke([[38, 26], [48, 18], [52, 6]], 6.4, RB); oval(52, 5, 4.6, 4, shade(RB, -.1)); for (const x of [49, 52, 55]) poly([[x - 1, 2], [x, -2], [x + 1, 2]], CLAW);
+  backDeco(k, q, [[45, 26, -.6], [47, 33, -.2], [47, 40, .1], [45, 47, .4]]);
+  oval(33, 38, 13, 17, B); oval(30, 42, 8, 11.5, Be);
+  stroke([[28, 46], [25, 60]], 8.6, B); oval(22, 61, 7, 2.6, shade(B, -.2)); for (const x of [16, 19, 22]) poly([[x, 62], [x - 2, 62], [x - 1, 59.6]], CLAW);
+  stroke([[25, 27], [13, 22], [8, 11]], 7, B); oval(8, 9, 5, 4.4, shade(B, -.08)); for (const x of [4, 7, 10]) poly([[x - 1, 6], [x - 1.5, 1], [x + 1, 6]], CLAW);
+  oval(23, 12, 3, 3, B); oval(33, 11, 3, 3, B); oval(28, 18, 8.4, 7.4, B);
+  poly([[22, 16], [13, 18], [13, 24], [22, 25]], B); poly([[14, 21], [22, 20.5], [21, 23.5], [14, 23]], MAW); for (const x of [15, 18]) poly([[x, 21], [x + 1, 22.6], [x + 2, 21]], '#ffffff');
+  oval(13.4, 18.6, 1.4, 1.1, '#2a1a1a'); poly([[21, 13], [32, 12], [30, 14.6]], D2);
+  k.eyes([[22, 16, 'fierce'], [28, 15.6, 'fierce']], 4.2, 4);
+};
+// tall shaggy sloth-giant: narrow upright body, arms hanging to the ground with hook claws, a grove on its back
+V.hulk_tall = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, D2 } = k, RB = shade(B, -.2);
+  stroke([[40, 24], [48, 40], [50, 58]], 5, RB); for (const d of [-2, 0, 2]) stroke([[50 + d, 57], [52 + d * 1.5, 62], [49 + d * 1.5, 63]], 1.4, CLAW);
+  for (const [x, y, r] of [[42, 12, 6], [46, 20, 5], [38, 8, 4.6]]) { oval(x, y, r, r * .8, A); oval(x - 1, y - 1, r * .5, r * .4, shade(A, .25)); }
+  k.leaf(44, 10, 7, -1.2, '#5aa83a'); k.leaf(40, 6, 6, -2.2, '#7ccf5a'); oval(44, 4, 1.8, 1.8, '#f5a3c7', 0, true);
+  oval(36, 34, 10, 19, B); oval(33, 38, 6, 12, Be);
+  for (let i = 0; i < 5; i++) stroke([[30 + i * 3, 46 + (i % 2) * 2], [29 + i * 3, 52 + (i % 2) * 2]], 1.4, shade(B, -.18));
+  stroke([[33, 50], [30, 60]], 6, B); stroke([[40, 50], [42, 60]], 6, RB); oval(28, 61, 5, 2.2, shade(B, -.2)); oval(43, 61, 5, 2.2, shade(RB, -.2));
+  stroke([[28, 22], [18, 36], [14, 56]], 5.4, B); for (const d of [-2, 0, 2]) stroke([[14 + d, 55], [11 + d * 1.5, 61], [15 + d * 1.5, 63]], 1.5, CLAW);
+  oval(30, 14, 8, 7, B); oval(27, 15, 5.4, 4.2, Be); stroke([[22, 14], [33, 13]], 2.4, shade(B, -.35)); oval(23, 17, 1.6, 1.2, '#2a1a1a');
+  k.eyes([[25, 14, 'sleepy'], [31, 13.6, 'sleepy']], 3.6, 3.4); k.mouth(23, 20, 'line');
+};
+// head-down charge: heavy quadruped, shoulder hump, horn or tusks leading
+V.hulk_charge = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, D2 } = k, RB = shade(B, -.2);
+  for (const x of [22, 48]) { stroke([[x, 42], [x + 1, 60]], 6.4, RB); oval(x + 1, 61, 4.4, 2, shade(RB, -.25)); }
+  stroke([[56, 34], [61, 42]], 1.6, B); oval(61.4, 44, 1.8, 2.6, D2);
+  backDeco(k, q, [[24, 24, -2], [31, 22, -1.7], [38, 23, -1.5], [45, 25, -1.2], [51, 29, -.9]]);
+  oval(38, 38, 20, 13, B); oval(28, 28, 10, 7, B); oval(34, 46, 14, 4.4, Be);
+  if (q.wool) for (let i = 0; i < 8; i++) oval(22 + i * 4.4, 28 + Math.abs(i - 3.5) * 1.3, 4.6, 4, Be);
+  for (const x of [18, 44]) { stroke([[x, 44], [x - 1, 60]], 7, B); oval(x - 1, 61, 4.8, 2, shade(B, -.25)); }
+  oval(12, 44, 9, 8, B); oval(5, 48, 5, 4, shade(B, -.05));
+  if (q.horns === 'rhino') { poly([[2, 44], [-2, 24], [9, 42]], '#ece4d0'); poly([[9, 40], [10, 31], [14, 39]], '#ece4d0'); }
+  if (q.horns === 'ram') { stroke([[16, 38], [22, 32], [26, 38], [22, 46], [14, 46], [8, 40]], 3.2, q.hornCol || A); }
+  if (q.tusks) { stroke([[4, 51], [-1, 46], [1, 38]], 2.2, '#fff8e0'); stroke([[8, 52], [5, 46], [6, 40]], 1.8, '#fff8e0'); }
+  if (q.snout === 'pig') { oval(1.6, 48, 2.4, 3.2, shade(B, .15)); oval(.8, 47, .7, .9, D2); oval(.8, 49.4, .7, .9, D2); } else oval(1.6, 47, 1.4, 1.2, '#2a1a1a');
+  if (q.ears === 'pointy') { poly([[14, 37], [16, 29], [19, 38]], B); } else oval(17, 37, 3, 3, B);
+  poly([[6, 40], [16, 38], [14, 41]], D2);
+  k.eyes([[9, 43, 'fierce'], [14, 42.4, 'fierce']], 3.6, 3.4);
+};
+// wide squat: a crouched giant with splayed planted arms (frogs, capybaras), something growing from the back
+V.hulk_squat = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2, D2 } = k, RB = shade(B, -.2);
+  if (q.back === 'tree') { stroke([[40, 36], [41, 18], [44, 10]], 4.4, '#6a4a2a'); stroke([[41, 22], [50, 14]], 2.4, '#6a4a2a'); for (const [x, y, r] of [[44, 6, 9], [52, 12, 7], [35, 10, 7], [44, 14, 6]]) oval(x, y, r, r * .8, r > 8 ? '#4a9a34' : '#5aa83a'); for (const [x, y] of [[40, 4], [50, 8], [34, 12], [47, 15]]) oval(x, y, 1.6, 1.6, '#f5a3c7', 0, true); }
+  if (q.back === 'fins') { for (const [x, h] of [[30, 18], [40, 22], [50, 16]]) poly([[x - 5, 40], [x + 2, 40 - h], [x + 5, 40]], A); }
+  oval(52, 50, 10, 9, RB); poly([[46, 58], [63, 58], [64, 62], [44, 62]], shade(RB, -.2));
+  oval(34, 46, 23, 14, B); oval(28, 52, 15, 7.6, Be);
+  if (q.stripes) for (let i = 0; i < 4; i++) stroke([[30 + i * 6, 34], [28 + i * 6, 42]], 1.6, q.stripes);
+  for (const [x, c] of [[26, RB], [12, B]]) { stroke([[x + 4, 46], [x, 60]], 6, c); poly([[x - 5, 59], [x + 5, 59], [x + 5, 62], [x - 5, 62]], shade(c, -.15)); for (const d of [-4, -1, 2]) oval(x + d, 61.6, 1.2, 1, CLAW); }
+  const frog = q.ears === 'none';
+  oval(18, 36, 13, 10, B);
+  if (frog) { oval(12, 27, 4.4, 4.4, B); oval(23, 26, 4.4, 4.4, B); oval(16, 44, 7, 4, A2, 0, true); stroke([[5, 38], [28, 40]], 1.2, D2); k.eyes([[12, 27, 'fierce'], [23, 26, 'fierce']], 4, 4); return; }
+  oval(10, 29, 2.4, 2.4, B); oval(22, 27, 2.4, 2.4, B); oval(8, 38, 6.4, 5.4, shade(B, -.05)); oval(3, 36.6, 1.6, 1.2, '#2a1a1a'); stroke([[4, 41], [10, 42]], 1, D2);
+  k.eyes([[12, 33, 'fierce'], [18, 32.6, 'fierce']], 3.8, 3.6);
+};
+// burrower: rounded hunch with enormous shovel claws and a star-shaped feeler nose
+V.hulk_dig = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, D2 } = k, RB = shade(B, -.2);
+  stroke([[46, 52], [50, 61]], 6, RB); oval(51, 61.4, 4.4, 1.8, shade(RB, -.2));
+  stroke([[46, 34], [56, 40], [58, 54]], 5, RB); poly([[52, 52], [62, 50], [64, 58], [58, 62], [52, 60]], shade(Be, -.15)); for (const y of [54, 58]) poly([[60, y - 1.2], [66, y + 1], [60, y + 1.4]], CLAW);
+  for (const [x, y, r] of [[60, 46, 2], [62, 42, 1.4], [56, 44, 1.6]]) oval(x, y, r, r, '#8a6a4a');
+  backDeco(k, q, [[34, 24, -1.9], [41, 24, -1.5], [48, 27, -1.1], [53, 33, -.7], [55, 40, -.3]]);
+  oval(40, 42, 17, 16, B); oval(36, 48, 11, 9, Be);
+  stroke([[30, 44], [20, 50]], 6.4, B); poly([[22, 44], [8, 46], [4, 54], [8, 60], [22, 58]], shade(Be, -.08)); for (const y of [46, 50, 54, 58]) poly([[8, y - 1.4], [0, y + .5], [8, y + 1.4]], CLAW);
+  oval(22, 32, 8, 7, B); poly([[17, 29], [6, 34], [17, 37]], B);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; oval(5 + Math.cos(a) * 3, 34 + Math.sin(a) * 3, 1.6, 1, '#f08a9a', a); } oval(5, 34, 1.4, 1.4, '#ff6a8a');
+  k.eyes([[18, 30, 'sleepy'], [23, 29.6, 'sleepy']], 3, 3);
+};
+// sitting hound howling at the sky, head thrown back
+V.hound_howl = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, ARM = q.armor || '#e8e4dc', RB = shade(B, -.2);
+  if (q.finTail) poly([[46, 56], [62, 46], [64, 58], [52, 62]], q.finCol || A); else stroke([[46, 58], [56, 58], [62, 52]], 3, B);
+  oval(42, 50, 11, 10, B); poly([[34, 58], [52, 58], [52, 62], [34, 62]], shade(B, -.2));
+  oval(32, 38, 9, 15, B, -.35); oval(29, 41, 5, 10, Be, -.35);
+  if (q.fins) { poly([[36, 24], [48, 18], [42, 32]], q.finCol || A); poly([[42, 32], [54, 30], [46, 42]], q.finCol || A); }
+  if (q.armorBack !== false) poly([[30, 24], [40, 22], [46, 34], [40, 36]], ARM);
+  stroke([[30, 46], [28, 61]], 4, RB); stroke([[24, 44], [22, 61]], 4.4, B); for (const x of [20, 26]) poly([[x - 3, 60], [x + 3, 60], [x + 3, 62], [x - 3, 62]], shade(B, -.3));
+  stroke([[28, 28], [22, 16]], 6, B);
+  oval(21, 13, 6.4, 5.6, B, -.6); poly([[18, 11], [8, 1], [11, -1], [23, 8]], B); poly([[11, 4], [16, 9], [13, 10]], '#c0446b');
+  poly([[24, 9], [30, 1], [28, 12]], B); if (q.horns) stroke([[24, 7], [30, -1], [36, 0]], 2, q.hornCol || ARM);
+  for (let i = 0; i < 3; i++) k.ring(6, 0, 3 + i * 3, .9, A2, 2.8, 4.4, true);
+  k.eyes([[18, 11, 'fierce'], [22, 12.4, 'fierce']], 3.4, 3);
+};
+// mountain goat proud on its own crag, great spiral horns
+V.hound_crag = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, RB = shade(B, -.2), rock = '#8a8478';
+  poly([[6, 62], [14, 44], [26, 40], [40, 42], [54, 38], [62, 62]], rock); poly([[14, 44], [26, 40], [24, 46], [16, 48]], shade(rock, .2)); for (const [a, b] of [[[30, 46], [26, 58]], [[48, 44], [52, 56]]]) stroke([a, b], 1, shade(rock, -.3));
+  for (const x of [22, 46]) stroke([[x, 30], [x + 1, 41]], 3.4, RB);
+  oval(34, 26, 14, 7.6, B); oval(32, 30, 10, 3, Be); if (q.armor) poly([[24, 20], [44, 19], [40, 24], [28, 24]], q.armor);
+  oval(48, 22, 3, 2.4, Be);
+  for (const x of [18, 42]) stroke([[x, 30], [x - 1, 41]], 3.8, B);
+  stroke([[22, 24], [16, 12]], 5.6, B); oval(14, 9, 6, 5.2, B); poly([[10, 8], [2, 13], [4, 16], [11, 14]], B); poly([[6, 15], [8, 22], [10, 15]], Be);
+  stroke([[16, 5], [24, -1], [31, 4], [29, 13], [22, 13], [21, 7]], 2.8, q.hornCol || A);
+  k.eyes([[10, 8.4, 'fierce'], [14, 8, 'fierce']], 3.4, 3.2);
+};
+// ram rearing on its hind legs, horns lowered, about to slam down
+V.hound_rear = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, RB = shade(B, -.2);
+  oval(42, 46, 6, 8, RB, .3); stroke([[44, 50], [46, 60]], 6, RB); poly([[42, 59], [51, 59], [51, 62], [42, 62]], shade(RB, -.3));
+  oval(48, 38, 4, 3.4, Be);
+  oval(36, 36, 10, 15, B, .45); for (let i = 0; i < 7; i++) oval(30 + (i % 3) * 5, 26 + Math.floor(i / 3) * 7, 4.6, 4, Be);
+  if (k.type === 'Ember') for (let i = 0; i < 3; i++) k.flame(34 + i * 5, 24 - (i % 2) * 2, 10, 2.6, 1);
+  oval(36, 48, 6.4, 8, B, .2); stroke([[35, 52], [32, 60]], 6.4, B); poly([[26, 59], [36, 59], [36, 62], [26, 62]], shade(B, -.3));
+  stroke([[28, 30], [20, 28], [18, 34]], 4.6, RB); oval(18, 35, 2.6, 2, '#3a2a2a'); stroke([[30, 35], [22, 38], [22, 44]], 4.8, B); oval(22, 45, 2.8, 2, '#3a2a2a');
+  stroke([[30, 24], [24, 16]], 6, B); oval(20, 16, 6.4, 5.4, B, .4); poly([[17, 18], [12, 26], [16, 27], [21, 21]], B);
+  stroke([[22, 12], [30, 6], [36, 12], [32, 20], [26, 18]], 3.4, q.hornCol || A); stroke([[18, 11], [12, 4], [6, 8], [8, 14]], 3, q.hornCol || A);
+  k.eyes([[16, 17, 'fierce'], [20, 16, 'fierce']], 3.4, 3.2);
+};
+// diving swift: streamlined horizontal body, scythe wings swept back, forked streamers
+V.raptor_dive = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  poly([[30, 30], [52, 10], [64, 4], [56, 14], [38, 32]], WC); stroke([[34, 30], [58, 8]], .8, shade(WC, -.35));
+  poly([[44, 34], [64, 30], [58, 34], [64, 38], [46, 38]], A);
+  oval(28, 34, 16, 6, B, -.12); oval(24, 37, 10, 3, Be, -.12);
+  poly([[30, 34], [56, 46], [64, 52], [52, 48], [34, 40]], shade(WC, -.15)); stroke([[34, 38], [60, 50]], .8, shade(WC, -.4));
+  oval(12, 37, 6, 5, B); poly([[7, 36], [0, 39], [7, 40]], q.beakCol || '#e8b020'); if (q.throat) oval(12, 41, 3.4, 2, q.throat);
+  poly([[12, 32], [20, 28], [18, 33]], A);
+  for (let i = 0; i < 3; i++) stroke([[40 + i * 6, 24 + i * 2], [52 + i * 5, 22 + i * 2]], .8, '#f4fbff', true);
+  k.eyes([[9, 36, 'fierce'], [13, 35.6, 'fierce']], 3.2, 3);
+};
+// hummingbird hover: tilted body, wings up in a blur, needle bill, fanned tail
+V.raptor_hover = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  poly([[34, 28], [22, 0], [30, 2], [38, 26]], shade(WC, .25)); poly([[36, 28], [56, 2], [60, 10], [40, 30]], WC); stroke([[37, 27], [56, 5]], .8, shade(WC, -.35));
+  for (let i = 0; i < 3; i++) k.ring(42, 16, 10 + i * 3, .7, '#f4fbff', 4.6, 5.6, true);
+  poly([[40, 44], [56, 56], [48, 62], [40, 60], [36, 50]], A); for (const [x, y] of [[50, 58], [44, 60]]) stroke([[40, 48], [x, y]], .8, shade(A, -.35));
+  oval(34, 38, 7, 12, B, .55); oval(31, 41, 4, 8, Be, .55);
+  stroke([[36, 50], [38, 56]], 1, '#3a3a44');
+  oval(24, 24, 6, 5.6, B); stroke([[19, 26], [2, 34]], 1.4, '#3a3a44');
+  if (q.throat) poly([[20, 28], [28, 27], [26, 33], [20, 32]], q.throat);
+  if (q.crest === 'crown') for (let i = 0; i < 4; i++) poly([[21 + i * 3, 19], [22 + i * 3, 12], [24 + i * 3, 19]], A2);
+  k.eyes([[22, 23.6, 'fierce'], [26, 23.4, 'fierce']], 3.2, 3);
+};
+// cloaked crow: tall, wings folded around like a ragged cloak, hunched head
+V.raptor_perch = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  poly([[34, 46], [48, 60], [40, 62], [30, 56]], A);
+  for (const x of [26, 34]) { stroke([[x, 50], [x, 59]], 2, '#4a4a54'); for (const d of [-3, 0, 3]) stroke([[x, 59], [x + d, 62]], 1, '#4a4a54'); }
+  oval(32, 36, 10, 16, B);
+  poly([[22, 22], [44, 22], [52, 40], [50, 56], [46, 52], [44, 58], [40, 52], [36, 56], [34, 48], [28, 36]], WC);
+  for (let i = 0; i < 4; i++) stroke([[34 + i * 3, 26], [38 + i * 4, 52 - (i % 2) * 4]], .8, shade(WC, -.4));
+  if (q.mask) for (let i = 0; i < 5; i++) poly([[20 + i * 4, 24], [22 + i * 4, 30 + (i % 2) * 2], [24 + i * 4, 24]], q.mask);
+  oval(26, 18, 7.6, 6.6, B); poly([[20, 15], [6, 20], [20, 23]], q.beakCol || '#2a2a36'); stroke([[7, 20], [19, 19.4]], .6, shade(B, -.6));
+  for (let i = 0; i < 4; i++) poly([[24 + i * 3, 12], [27 + i * 3, 2 + (i % 2) * 2], [29 + i * 3, 13]], A2 && q.crest === 'crown' ? WC : A);
+  k.eyes([[23, 16.6, 'glow'], [28, 16, 'glow']], 3.4, 3.2);
+};
+// phoenix rise: both wings swept straight up like a sun-burst, long trailing plumes
+V.raptor_rise = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  k.ring(32, 22, 20, 1.4, A2, 0, 7, true);
+  for (const s of [-1, 1]) { poly([[32 + s * 3, 34], [32 + s * 24, 0], [32 + s * 18, 2], [32 + s * 20, 10], [32 + s * 12, 10], [32 + s * 12, 20], [32 + s * 6, 22], [32 + s * 2, 30]], s < 0 ? WC : shade(WC, -.15)); if (q.tips) for (const [x, y] of [[24, 1], [19, 10], [12, 20]]) oval(32 + s * x, y, 1.5, 1.5, q.tips, 0, true); }
+  for (const [x1, c] of [[20, A], [32, A2], [44, A]]) stroke([[32, 46], [32 + (x1 - 32) * .5, 54], [x1, 62]], 2.4, c, true);
+  oval(32, 38, 7, 10, B); oval(31, 41, 4.4, 6.6, Be);
+  oval(30, 26, 6.6, 6, B); poly([[24, 25], [16, 28], [24, 30]], q.beakCol || '#e8b020');
+  if (q.crest === 'flame') { k.flame(32, 20, 13, 3.2, 3); k.flame(27, 20, 9, 2.2, 1); }
+  k.eyes([[27, 25, 'fierce'], [32, 24.6, 'fierce']], 3.4, 3.2);
+};
+// lark glide: wings flat out to both sides, banded tail fanned below
+V.raptor_glide = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  for (const s of [-1, 1]) { poly([[32 + s * 4, 30], [32 + s * 30, 26], [32 + s * 32, 30], [32 + s * 28, 33], [32 + s * 30, 36], [32 + s * 22, 37], [32 + s * 24, 41], [32 + s * 6, 40]], s < 0 ? WC : shade(WC, -.15)); for (let i = 0; i < 4; i++) stroke([[32 + s * 6, 34], [32 + s * (26 - i * 5), 30 + i * 2.6]], .7, shade(WC, -.35)); }
+  poly([[28, 42], [36, 42], [42, 54], [32, 50], [22, 54]], A);
+  oval(32, 36, 6, 8, B); oval(31, 38, 3.6, 5, Be);
+  oval(32, 26, 5.4, 5, B); poly([[29, 28], [32, 33], [35, 28]], q.beakCol || '#e8b020');
+  if (q.crest === 'bolt') { k.bolt(34, 13, 9, A2); k.bolt(30, 15, 7, A2); }
+  k.eyes([[29.6, 25, 'fierce'], [34.4, 25, 'fierce']], 3.2, 3);
+};
+// coiled upright: serpent rears straight up from a coil, hooded, ready to strike
+V.serpent_rear = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k;
+  oval(36, 54, 18, 7, shade(B, -.15)); oval(34, 52, 12, 4, B);
+  const path = [[50, 52], [56, 40, 36, 38, 38, 28], [40, 18, 28, 16, 24, 14]];
+  for (let i = 0; i < 4; i++) poly([[46 - i * 2, 44 - i * 7], [56 - i * 2, 40 - i * 8], [48 - i * 2, 48 - i * 7]], q.finCol || A);
+  stroke(path, 8.4, B); stroke(path.map(p => p.map((v, i) => v + (i % 2 ? 1 : -2.4))), 3.6, Be);
+  poly([[24, 6], [12, 10], [10, 20], [22, 24], [32, 18], [30, 8]], shade(B, -.08)); oval(22, 15, 5, 6, A2 === '#ffd23f' ? Be : Be);
+  oval(18, 11, 6, 5, B); poly([[13, 10], [4, 13], [12, 16]], B); poly([[5, 13], [12, 15], [11, 17]], MAW);
+  if (q.horns) { stroke([[20, 7], [26, 0]], 1.6, '#ece4d0'); stroke([[16, 7], [17, -1]], 1.4, '#ece4d0'); }
+  if (q.glow) for (const [x, y] of [[44, 34], [38, 26], [30, 20]]) oval(x, y, 1.3, 1.3, q.glow, 0, true);
+  k.bolt(6, 22, 12, '#ffe04a');
+  k.eyes([[15, 9.6, 'fierce'], [19.6, 9.4, 'fierce']], 3.4, 3.2);
+};
+// wind loop: the body curls into a full ring in the air, little wings, mane streaming
+V.serpent_ring = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k;
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; poly([[34 + Math.cos(a) * 20, 34 + Math.sin(a) * 20], [34 + Math.cos(a + .2) * 29, 34 + Math.sin(a + .2) * 29], [34 + Math.cos(a + .35) * 20, 34 + Math.sin(a + .35) * 20]], q.finCol || A); }
+  k.ring(34, 34, 20, 9, B, .6, 6.9); k.ring(34, 34, 17, 3, Be, .6, 6.9);
+  poly([[52, 40], [62, 50], [58, 54], [50, 46]], q.crest || A);
+  if (q.wingsSmall) { poly([[40, 14], [52, 0], [54, 10]], shade(q.finCol || A, .15)); poly([[22, 50], [10, 60], [20, 60]], shade(q.finCol || A, .15)); }
+  oval(16, 24, 7.6, 6.4, B); poly([[10, 22], [1, 26], [10, 28]], B); oval(5, 26, 1.1, 1, '#2a1a1a');
+  for (let i = 0; i < 3; i++) poly([[16 + i * 3, 19], [22 + i * 5, 10 - i], [20 + i * 3, 21]], q.crest || A);
+  stroke([[8, 28], [4, 36]], .8, A); for (let i = 0; i < 3; i++) stroke([[44 + i * 4, 58 - i * 2], [52 + i * 5, 62 - i * 2]], .8, '#f4fbff', true);
+  k.eyes([[13, 22.6, 'fierce'], [18, 22.4, 'fierce']], 3.6, 3.4);
+};
+// deep-sea swimmer: long horizontal wave of a body, enormous jaw and a glowing lure
+V.serpent_lure = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k;
+  const path = [[22, 30], [34, 20, 42, 44, 52, 34], [58, 28, 60, 36, 64, 34]];
+  for (let i = 0; i < 4; i++) poly([[28 + i * 8, 30 - Math.sin(i * 1.6) * 6], [32 + i * 8, 18 - Math.sin(i * 1.6) * 6], [36 + i * 8, 30 - Math.sin(i * 1.6) * 6]], q.finCol || A);
+  stroke(path, 9, B); stroke(path.map(p => p.map((v, i) => v + (i % 2 ? 2.4 : 0))), 3.6, Be);
+  poly([[60, 30], [64, 22], [64, 42]], q.finCol || A);
+  if (q.glow) for (let i = 0; i < 5; i++) oval(28 + i * 7, 34 + Math.sin(i * 1.4) * 4, 1.2, 1.2, q.glow, 0, true);
+  oval(14, 32, 12, 10, B); poly([[4, 30], [24, 34], [22, 48], [6, 46]], shade(B, -.15)); poly([[5, 33], [22, 36], [20, 44], [7, 42]], '#3a0a1a');
+  for (let i = 0; i < 5; i++) { poly([[6 + i * 3.4, 33], [7.6 + i * 3.4, 37], [9 + i * 3.4, 33]], '#ffffff'); poly([[7 + i * 3, 43], [8.4 + i * 3, 39.6], [10 + i * 3, 43]], '#ffffff'); }
+  stroke([[12, 23], [8, 10], [0, 8]], 1, A); oval(0, 9, 3, 3, q.glow || A2, 0, true); oval(0, 9, 1.4, 1.4, '#ffffff', 0, true);
+  k.eyes([[10, 27, 'glow'], [16, 26.4, 'glow']], 3.4, 3.2);
+};
+// airborne dragon: horizontal in flight, both wings high, legs tucked, long trailing tail
+V.wdragon_fly = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  poly([[30, 30], [24, 4], [34, 10], [40, 2], [44, 14], [52, 10], [46, 30]], shade(WC, -.18));
+  stroke([[44, 36], [56, 40], [64, 32]], 4, B); if (q.tailTip === 'flame') k.flame(63, 32, 9, 2.6, 2); else poly([[62, 30], [64, 24], [64, 36]], A);
+  oval(34, 36, 13, 7, B); oval(32, 39, 9, 3.4, Be);
+  stroke([[30, 42], [28, 50]], 3.4, shade(B, -.2)); stroke([[40, 42], [42, 50], [46, 52]], 3.8, B); for (const x of [26, 44]) poly([[x, 50], [x - 2, 53], [x + 2, 53]], CLAW);
+  poly([[34, 32], [40, 0], [48, 8], [56, 2], [56, 16], [62, 18], [44, 34]], WC); for (const [x, y] of [[40, 0], [56, 2], [62, 18]]) stroke([[38, 32], [x, y]], .9, shade(WC, -.35));
+  stroke([[24, 34], [14, 28]], 5, B);
+  oval(10, 26, 6.6, 5.4, B); poly([[5, 24], [-1, 28], [5, 30]], B);
+  for (const dx of [0, 4]) poly([[10 + dx, 21], [16 + dx, 13], [13 + dx, 22]], q.hornCol || '#ece4d0');
+  if (q.tailTip === 'flame') k.flame(0, 29, 5, 2, -3);
+  k.eyes([[7, 25, 'fierce'], [11, 24.6, 'fierce']], 3.4, 3.2);
+};
+// chameleon dragon: arched four-legged crawl, helmet casque, rolled spiral tail, leafy wing-frills
+V.wdragon_cham = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || A;
+  stroke([[46, 40], [56, 42], [60, 50], [54, 56], [50, 50], [54, 47]], 4, B);
+  for (let i = 0; i < 3; i++) k.leaf(30 + i * 6, 26, 10, -1.9 + i * .4, i % 2 ? WC : shade(WC, .2));
+  for (const [x0, x1] of [[24, 18], [44, 50]]) { stroke([[x0, 40], [x1, 52], [x1 - 1, 60]], 3, shade(B, -.2)); poly([[x1 - 4, 60], [x1 + 3, 60], [x1 + 3, 62], [x1 - 4, 62]], shade(B, -.35)); }
+  oval(34, 36, 14, 9.6, B, -.08); oval(32, 41, 10, 3.6, Be); for (let i = 0; i < 6; i++) poly([[24 + i * 4, 28 - Math.sin(i / 5 * 3.14) * 2], [26 + i * 4, 23 - Math.sin(i / 5 * 3.14) * 3], [28 + i * 4, 28 - Math.sin(i / 5 * 3.14) * 2]], A2);
+  for (const [x0, x1] of [[28, 22], [40, 40]]) { stroke([[x0, 42], [x1, 52], [x1 - 1, 61]], 3.4, B); poly([[x1 - 5, 60], [x1 + 3, 60], [x1 + 3, 62], [x1 - 5, 62]], shade(B, -.2)); }
+  oval(14, 34, 9, 8, B); poly([[8, 28], [18, 16], [26, 30]], B); poly([[12, 26], [18, 19], [22, 28]], A);
+  poly([[6, 34], [-1, 38], [7, 40]], B); stroke([[0, 39], [-1, 46]], 1.2, '#f08aa8'); oval(-.5, 47, 1.6, 1.6, '#f08aa8');
+  for (let i = 0; i < 3; i++) poly([[16, 38 + i * 2], [12, 44 + i * 2], [19, 39 + i * 2]], A2);
+  oval(12, 33, 4.4, 4.4, shade(B, .15));
+  k.eyes([[12, 33, 'fierce']], 3.6, 3.6);
+};
+// bee monarch: hovering, crowned, huge striped abdomen with stinger, four wings, rapier forelegs
+V.mantis_queen = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || '#eef6ff';
+  poly([[34, 22], [48, 0], [56, 4], [38, 24]], WC); poly([[36, 24], [62, 12], [62, 20], [40, 28]], shade(WC, -.08));
+  oval(38, 44, 11, 14, q.abdomen || A2, -.4); for (let i = 0; i < 4; i++) stroke([[30 + i * 4, 36 + i * 4.6], [40 + i * 4, 32 + i * 4.6]], 2.6, q.abdStripe || '#2a1a10');
+  poly([[44, 54], [50, 63], [42, 57]], '#2a2230');
+  oval(30, 26, 7, 7, B); for (let i = 0; i < 6; i++) oval(26 + (i % 3) * 4, 24 + Math.floor(i / 3) * 4, 2.4, 2, Be);
+  stroke([[26, 30], [18, 36], [10, 30]], 2, B); stroke([[10, 30], [0, 14]], 1.4, q.blade || '#fff0a0', true); stroke([[8, 32], [13, 28]], 1.6, '#ffd65a');
+  stroke([[30, 32], [26, 44], [28, 50]], 1.6, shade(B, -.2)); stroke([[34, 32], [34, 44], [36, 50]], 1.6, shade(B, -.2));
+  oval(22, 18, 6.4, 6, B); oval(19, 16, 3, 3.6, '#2a2230');
+  for (let i = 0; i < 4; i++) poly([[18 + i * 3, 12], [19.4 + i * 3, 5 - (i % 2) * 2], [21 + i * 3, 12]], '#ffd65a');
+  stroke([[19, 12], [12, 2]], .8, B); stroke([[23, 12], [24, 1]], .8, B);
+  k.eyes([[19, 17, 'glow'], [24, 17.6, 'glow']], 3.2, 3.2);
+};
+// dragonfly lance: long straight body across the frame, two pairs of long wings
+V.mantis_dart = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, WC = q.wingCol || '#d8f4ff';
+  for (const [y1, y2, sh] of [[6, 10, 0], [56, 52, -.1]]) { poly([[18, 32], [28, y1], [36, y1 + (y1 < 32 ? 2 : -2)], [24, 34]], shade(WC, sh)); poly([[26, 32], [44, y2], [50, y2 + (y2 < 32 ? 3 : -3)], [30, 34]], shade(WC, sh - .06)); }
+  for (const [a, b] of [[[20, 32], [30, 8]], [[28, 32], [46, 12]], [[20, 34], [30, 54]], [[28, 34], [46, 50]]]) stroke([a, b], .6, shade(WC, -.4));
+  stroke([[22, 33], [62, 33]], 3.6, B); for (let x = 30; x < 62; x += 4) stroke([[x, 31], [x, 35]], .9, shade(B, -.35));
+  poly([[58, 30], [64, 28], [64, 38], [58, 36]], q.blade || A2);
+  oval(18, 33, 6, 4.6, B); stroke([[16, 37], [12, 44]], 1, shade(B, -.2)); stroke([[19, 37], [18, 45]], 1, shade(B, -.2));
+  oval(9, 32, 5.4, 5, q.eyeCol || A2); oval(9, 32, 3, 3, shade(q.eyeCol || A2, .3)); poly([[4, 34], [-1, 33], [4, 36]], q.blade || '#bff4ff');
+  k.eyes([[8, 31, 'glow']], 3.4, 3.4);
+};
+// giant crab: wide shell, splayed walking legs, two huge raised pincers
+V.tank_crab = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, SH = q.shell || A;
+  for (let i = 0; i < 3; i++) { stroke([[22 - i * 2, 46], [10 - i * 4, 50 + i * 2], [6 - i * 3, 62]], 2.4, shade(B, -.2)); stroke([[42 + i * 2, 46], [54 + i * 4, 50 + i * 2], [58 + i * 3, 62]], 2.4, shade(B, -.2)); }
+  stroke([[24, 40], [14, 30], [10, 22]], 4.4, B); poly([[2, 22], [8, 4], [18, 10], [16, 22], [10, 26]], B); poly([[8, 12], [4, 0], [10, 6]], shade(B, .1)); stroke([[6, 16], [14, 14]], 1, shade(B, -.4));
+  stroke([[40, 40], [50, 32], [54, 26]], 4.4, B); poly([[48, 26], [52, 10], [62, 12], [62, 24], [56, 30]], B); poly([[54, 14], [58, 4], [60, 12]], shade(B, .1));
+  oval(32, 44, 18, 10, SH); oval(32, 48, 14, 4.4, Be);
+  if (q.feature === 'lava') for (let i = 0; i < 4; i++) stroke([[20 + i * 8, 38], [22 + i * 8, 44], [19 + i * 8, 49]], 1.2, '#ff9a3c', true);
+  for (const x of [26, 36]) { stroke([[x, 36], [x - 1, 28]], 1.2, B); oval(x - 1, 27, 2.6, 2.6, B); }
+  for (const [x, y] of [[8, 10], [56, 18]]) oval(x, y, 1.6, 1.6, '#ff9a3c', 0, true);
+  k.eyes([[25, 27, 'fierce'], [35, 27, 'fierce']], 3.2, 3.2);
+};
+// island turtle: towering domed shell carrying rocks and a palm, little head and flippers
+V.tank_dome = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, SH = q.shell || A;
+  stroke([[38, 24], [40, 10], [44, 2]], 2.4, '#7a5a3a'); for (const a of [-2.6, -1.9, -.9, -.3]) k.leaf(44, 2, 10, a, '#4a9a34');
+  oval(36, 40, 22, 18, SH); poly([[22, 26], [30, 20], [36, 24]], '#8a8478'); poly([[44, 24], [50, 20], [54, 28]], '#9a9488');
+  for (let i = 0; i < 4; i++) { const x = 22 + i * 9; poly([[x - 4, 34], [x, 30], [x + 4, 34], [x + 4, 44], [x, 48], [x - 4, 44]], shade(SH, i % 2 ? .14 : .04)); }
+  stroke([[14, 54], [58, 54]], 2.6, Be);
+  if (q.feature === 'cannons') for (const y of [36, 44]) { poly([[16, y - 1.6], [4, y - 1.6], [4, y + 1.6], [16, y + 1.6]], '#5a6070'); oval(3, y, 1.8, 2.2, q.glow || '#7fd8ff', 0, true); }
+  for (const x of [18, 50]) oval(x, 58, 6, 4, B);
+  stroke([[16, 52], [8, 54]], 5, B); oval(5, 54, 5.4, 4.4, B); oval(3, 56, 3, 1.6, Be);
+  k.eyes([[3, 52.6, 'fierce'], [7, 52.4, 'fierce']], 2.8, 2.8);
+};
+// beetle in take-off: wing cases flung open, flight wings spread, flowers on the shell
+V.tank_bug = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, SH = q.shell || A;
+  poly([[32, 32], [6, 6], [18, 4], [34, 26]], '#eef6ff'); poly([[34, 32], [60, 4], [62, 14], [38, 32]], shade('#eef6ff', -.08));
+  oval(22, 26, 12, 6.4, SH, -.75); oval(44, 26, 12, 6.4, SH, .75);
+  if (q.feature === 'dots') for (const [x, y] of [[18, 22], [24, 28], [44, 22], [48, 30], [40, 28]]) oval(x, y, 2.4, 2.4, A2);
+  if (q.feature === 'garden') for (const [x, y] of [[16, 18], [50, 18]]) { k.leaf(x, y, 5, -1.6, '#5aa83a'); oval(x, y - 3, 2, 2, '#f5a3c7', 0, true); }
+  for (let i = 0; i < 3; i++) { stroke([[26 + i * 6, 50], [20 + i * 8, 56], [18 + i * 9, 62]], 1.6, shade(B, -.3)); }
+  oval(33, 44, 12, 11, B); oval(33, 46, 8, 7, Be);
+  oval(18, 46, 7, 6, B); stroke([[14, 41], [8, 32]], .8, B); stroke([[16, 40], [14, 30]], .8, B); oval(8, 32, 1.4, 1.4, A2, 0, true);
+  k.eyes([[15, 45, 'fierce'], [20, 44.4, 'fierce']], 3.2, 3.2);
+};
+// rearing stag beetle: body tilted up, one enormous horn and crushing mandibles crackling with charge
+V.tank_stag = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, SH = q.shell || A;
+  for (let i = 0; i < 3; i++) stroke([[38 + i * 3, 46 + i * 2], [46 + i * 5, 54 + i], [44 + i * 6, 62]], 2, shade(B, -.3));
+  oval(40, 40, 11, 17, SH, .5); stroke([[34, 30], [48, 52]], 1, shade(SH, -.4));
+  if (q.feature === 'spikes') for (let i = 0; i < 4; i++) poly([[42 + i * 3, 30 + i * 5], [52 + i * 3, 26 + i * 5], [46 + i * 3, 34 + i * 5]], A2);
+  oval(24, 28, 8, 7, B); for (let i = 0; i < 2; i++) stroke([[22 + i * 6, 34], [16 + i * 8, 46], [12 + i * 10, 62]], 2, B);
+  stroke([[20, 24], [14, 10], [20, 0], [26, 2]], 3.6, B); poly([[24, 0], [28, -1], [26, 4]], B);
+  stroke([[17, 30], [6, 30], [4, 24]], 2.4, shade(B, -.1)); stroke([[17, 33], [6, 38], [4, 44]], 2.4, shade(B, -.1));
+  k.bolt(8, 4, 12, '#ffe04a'); k.bolt(2, 30, 10, '#ffe04a');
+  k.eyes([[18, 27, 'glow'], [23, 26.4, 'glow']], 3, 3);
+};
+// armadillo rolled into a spiked ball, only its head and feet peeking out
+V.tank_ball = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, SH = q.shell || A;
+  if (q.feature === 'crystals') for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + i / 8); k.shard(34 + Math.cos(a) * 19, 38 + Math.sin(a) * 19, 10, Math.cos(a) * 4, i % 2 ? A2 : shade(A2, -.2)); }
+  oval(34, 40, 21, 21, SH);
+  for (let i = 0; i < 6; i++) k.ring(34, 40, 6 + i * 3, 1.1, shade(SH, -.3), 3.6, 5.8);
+  for (let i = 0; i < 6; i++) k.ring(34, 40, 4 + i * 3.4, 1.4, shade(SH, .15), 4.2, 5.2);
+  for (const x of [22, 46]) oval(x, 60, 5, 3, B);
+  oval(16, 50, 7, 6, B); poly([[12, 48], [4, 52], [11, 55]], B); oval(14, 46, 2, 3, B);
+  k.eyes([[13, 49, 'fierce'], [17, 48.6, 'fierce']], 3, 3);
+};
+// upright pangolin: walking tall on hind legs, scale-plated, hefty tail sweeping behind
+V.tank_upright = (k, q) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, SH = q.shell || A;
+  const tail = [[40, 48], [54, 54], [62, 44], [60, 34]];
+  stroke(tail, 9, SH); for (let i = 0; i < 6; i++) { const t = i / 6, x = 42 + t * 18, y = 50 + Math.sin(t * 3) * 4 - t * 10; poly([[x - 3, y - 3], [x + 3, y], [x - 3, y + 3]], shade(SH, -.15)); }
+  stroke([[36, 50], [38, 61]], 5, shade(B, -.2)); stroke([[28, 50], [26, 61]], 5, B); for (const x of [24, 38]) poly([[x - 4, 60], [x + 4, 60], [x + 4, 62], [x - 4, 62]], shade(B, -.3));
+  oval(32, 36, 11, 16, SH);
+  for (let r = 0; r < 6; r++) for (let i = 0; i < 3; i++) { const x = 26 + i * 6 + (r % 2) * 3, y = 24 + r * 4.6; poly([[x - 3.4, y], [x, y + 4.4], [x + 3.4, y]], r % 2 ? shade(SH, .12) : shade(SH, -.05)); }
+  if (q.feature === 'spikes') for (let i = 0; i < 4; i++) poly([[40, 24 + i * 6], [48, 22 + i * 6], [41, 28 + i * 6]], A2);
+  oval(28, 40, 5, 9, Be); stroke([[24, 32], [16, 38], [14, 44]], 3.4, B); for (const d of [-2, 0, 2]) poly([[14 + d, 43], [12 + d, 49], [15 + d, 44]], CLAW);
+  oval(24, 18, 6, 5.4, SH); poly([[20, 18], [8, 22], [20, 23]], Be); oval(8.6, 22, 1.2, 1, '#2a1a1a');
+  k.eyes([[21, 18, 'fierce'], [25, 17.6, 'fierce']], 3, 2.8);
+};
+// stalking panther: low crouch on all fours, shoulder blades raised, long tail curling up
+V.prowl = (k, q, L) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, RB = shade(B, -.2), R = RIBBON[L.etype] || RIBBON.Plain;
+  stroke([[50, 42], [60, 36], [58, 20], [62, 14]], 3, B); oval(62, 13, 2.4, 2.4, R[0], 0, true);
+  for (const x of [20, 46]) { stroke([[x, 44], [x - 3, 52], [x + 1, 61]], 4, RB); }
+  oval(36, 44, 17, 8, B); oval(34, 49, 12, 3, Be);
+  for (let i = 0; i < 3; i++) poly([[22 + i * 5, 38], [30 + i * 6, 22 - i * 2], [28 + i * 5, 39]], R[i % 2], true);
+  for (const x of [16, 40]) { stroke([[x + 4, 46], [x, 54], [x + 2, 61]], 4.4, B); poly([[x - 4, 60], [x + 5, 60], [x + 5, 62], [x - 4, 62]], shade(B, -.3)); }
+  oval(12, 46, 7.6, 6.4, B); poly([[6, 46], [-1, 49], [6, 52]], B); poly([[0, 50], [7, 51], [6, 53]], MAW); poly([[1, 50.2], [2, 52], [3, 50.4]], '#ffffff');
+  poly([[10, 41], [10, 33], [15, 40]], B); poly([[15, 41], [19, 34], [19, 43]], B);
+  if (q.whiskers) stroke([[3, 48], [-1, 46]], .6, '#ffffff');
+  k.eyes([[9, 45, 'glow'], [14, 44.6, 'glow']], 3.6, 3.4);
+};
+// bandit king: upright, a wide tattered cape flaring out behind, crown, dagger drawn
+V.cloak = (k, q, L) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, RB = shade(B, -.2), cape = q.capeCol || '#4a2a5a';
+  poly([[26, 18], [40, 16], [56, 34], [62, 58], [54, 54], [50, 60], [44, 54], [38, 60], [34, 54], [30, 58]], cape); poly([[30, 20], [40, 18], [52, 34], [44, 34]], shade(cape, .2));
+  if (q.tail === 'ringed') { poly([[40, 50], [54, 56], [60, 50], [50, 46]], B); for (const x of [46, 52]) oval(x, 51, 2, 3.4, A); }
+  stroke([[34, 44], [36, 60]], 4.4, RB); stroke([[28, 44], [24, 60]], 4.6, B); for (const x of [22, 37]) poly([[x - 4, 59], [x + 4, 59], [x + 4, 62], [x - 4, 62]], shade(B, -.3));
+  poly([[24, 22], [38, 22], [38, 44], [24, 46]], B); poly([[26, 24], [34, 24], [32, 40], [27, 42]], Be);
+  stroke([[25, 26], [16, 32], [8, 30]], 3.4, B); oval(7, 30, 2.6, 2.4, Be); poly([[6, 28], [-1, 20], [0, 19], [8, 27]], '#d8dce8'); stroke([[5, 30], [9, 26]], 1.4, '#ffd65a');
+  oval(30, 14, 7, 6.4, B); poly([[25, 13], [15, 17], [25, 19]], B); oval(16, 16.8, 1.2, 1, '#2a1a1a');
+  if (q.ears === 'pointy' || q.ears === 'round') { poly([[26, 9], [24, 1], [30, 8]], B); poly([[32, 8], [36, 1], [37, 10]], B); }
+  if (q.mask === 'bandit') oval(28, 13, 6, 1.8, A);
+  for (let i = 0; i < 4; i++) poly([[25 + i * 3, 8], [26.4 + i * 3, 1 + (i % 2)], [28 + i * 3, 8]], '#ffd65a');
+  k.eyes([[26, 13, 'fierce'], [31, 12.6, 'fierce']], 3.4, 3.2);
+};
+// surfer: riding the crest of its own wave, low crouch, arms out for balance
+V.surf = (k, q, L) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, RB = shade(B, -.2);
+  poly([[0, 62], [4, 50], [16, 42], [34, 40], [52, 36], [60, 22], [64, 18], [64, 62]], '#4aa8e8'); poly([[52, 36], [60, 22], [64, 18], [56, 16], [50, 24]], '#bfe8ff'); for (let i = 0; i < 4; i++) oval(54 + i * 3, 16 + i * 2, 2, 1.6, '#ffffff');
+  stroke([[4, 54], [40, 48]], 1.2, '#bfe8ff');
+  poly([[10, 42], [46, 38], [44, 42], [12, 45]], q.boardCol || '#f0d8a0');
+  if (q.tail === 'flat') poly([[40, 30], [54, 34], [40, 36]], shade(B, -.3));
+  stroke([[30, 34], [38, 40]], 4, RB); stroke([[24, 34], [18, 40]], 4.4, B);
+  oval(28, 28, 7, 9, B, .3); oval(26, 30, 4, 6, Be, .3);
+  stroke([[26, 24], [16, 20], [8, 24]], 3, B); stroke([[30, 24], [40, 18], [46, 20]], 3, RB);
+  oval(22, 16, 6.4, 5.6, B); poly([[18, 16], [11, 18], [18, 21]], B); oval(14, 19, 3, 1.8, Be); oval(11.6, 17.6, 1.2, 1, '#2a1a1a');
+  oval(20, 11, 2, 2, B); oval(26, 10.6, 2, 2, B); if (q.whiskers !== false) stroke([[13, 19], [8, 20]], .6, '#ffffff');
+  k.eyes([[19, 15, 'fierce'], [24, 14.6, 'fierce']], 3.4, 3.2);
+};
+// leaping hare: stretched upward mid-jump, ears streaming, feet trailing below
+V.hop = (k, q, L) => {
+  const { poly, oval, stroke, B, Be, A, A2 } = k, RB = shade(B, -.2), R = RIBBON[L.etype] || RIBBON.Plain;
+  for (let i = 0; i < 3; i++) stroke([[40 + i * 4, 60], [46 + i * 4, 48]], 1, R[i % 2], true);
+  stroke([[36, 40], [42, 52], [48, 62]], 4.4, RB); poly([[44, 60], [54, 61], [52, 63], [44, 63]], shade(RB, -.2));
+  oval(44, 38, 3.6, 3.4, Be);
+  oval(32, 34, 8, 12, B, .45); oval(30, 37, 4.6, 8, Be, .45);
+  stroke([[30, 42], [30, 54], [34, 62]], 4.6, B); poly([[30, 60], [40, 61], [38, 63], [30, 63]], shade(B, -.2));
+  stroke([[26, 28], [16, 20], [10, 12]], 3, B); oval(10, 11, 2.6, 2.4, Be);
+  oval(22, 20, 6.6, 6, B); poly([[17, 20], [10, 23], [17, 25]], B); oval(10.6, 22.6, 1.1, .9, q.noseCol || '#f08a9a');
+  poly([[24, 15], [34, -1], [38, 1], [28, 17]], B); poly([[26, 15], [44, 4], [46, 8], [28, 18]], shade(B, -.1)); poly([[27, 13], [34, 2], [35, 3], [28, 15]], '#f5b8c4');
+  k.eyes([[18, 19, 'fierce'], [23, 18.6, 'fierce']], 3.4, 3.2);
 };
 const kithCache = {};
 function kithIcon(id) { // portrait trimmed to the creature and centered in a square, for lists
