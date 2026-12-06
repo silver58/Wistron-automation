@@ -302,7 +302,12 @@ const ITEMS = {
   tonic: { name: 'Tonic', price: 800, heal: 90, col: '#e05a5a', desc: 'Restores 90 HP.' },
   hypersalve: { name: 'Hyper Salve', price: 1200, heal: 160, col: '#a05ad0', desc: 'Restores 160 HP.' },
   fulltonic: { name: 'Full Tonic', price: 2000, heal: 9999, col: '#f2c23c', desc: 'Restores all HP.' },
-  clearwater: { name: 'Clear Water', price: 250, cure: true, col: '#8fe0ff', desc: 'Washes out any mood: Dazed, Mellow, Wired or Paranoid.' },
+  dustbag: { name: 'Rush Dust', price: 600, drug: { stat: 'spd', hook: 1.5 }, use: 'snorts the pink dust. Its pupils go wide and its tail won\'t stop twitching.', desc: 'Slink\'s pink dust. Raises a Kith\'s Speed for good. Very easy to get hooked on.' },
+  grit: { name: 'Grit Pills', price: 700, drug: { stat: 'atk', hook: 1 }, use: 'crunches the pills. It growls and starts tearing at the ground.', desc: 'Red-and-white capsules. Raise a Kith\'s Attack for good. Habit-forming.' },
+  ironleaf: { name: 'Ironleaf Roll', price: 650, drug: { stat: 'def', hook: 1 }, use: 'breathes in the thick grey smoke. Its hide seems to harden.', desc: 'A rolled, smouldering leaf. Raises a Kith\'s Defense for good. Habit-forming.' },
+  glowcap: { name: 'Glowcap', price: 650, drug: { stat: 'hp', hook: .8 }, use: 'chews the glowing mushroom. It glows faintly for a moment.', desc: 'A mushroom that glows in the dark. Raises a Kith\'s max HP for good. Mildly habit-forming.' },
+  velvet: { name: 'Velvet Syrup', price: 1500, drug: { stat: 'all', hook: 2.6 }, use: 'laps up the purple syrup. It sways, eyes half closed, purring.', desc: 'Purple syrup. Raises every stat for good. Almost nothing is more addictive.' },
+  clearwater: { name: 'Clear Water', price: 250, cure: true, col: '#8fe0ff', desc: 'Washes out any mood. Outside battle, it also eases a hooked Kith\'s craving.' },
   draught: { name: 'Ember Draught', price: 1500, revive: true, col: '#ff8a3a', desc: 'Once said to revive the fallen. It never did.' },
 };
 
@@ -371,6 +376,7 @@ function calc(m) {
   m.def = Math.floor((b[2] * 2 * L / 100 + 5) * h);
   m.spd = Math.floor((b[3] * 2 * L / 100 + 5) * h);
   if (m.zombie) { m.atk = Math.floor(m.atk * 1.2); m.spd = Math.floor(m.spd * .8); }
+  if (m.boost) { const k = s => 1 + .05 * (m.boost[s] || 0); m.maxHp = Math.floor(m.maxHp * k('hp')); m.atk = Math.floor(m.atk * k('atk')); m.def = Math.floor(m.def * k('def')); m.spd = Math.floor(m.spd * k('spd')); }
 }
 function makeKith(id, level, opts = {}) {
   const m = { id, name: SP[id].name, level, xp: lvXP(level), hushed: !!opts.hushed, moves: [], st: { atk: 0, def: 0 } };
@@ -1770,6 +1776,8 @@ const itemIconCache = {};
 function itemIcon(id) { // little bag icons: one shape per kind of item, recoloured for each tier
   if (itemIconCache[id]) return itemIconCache[id];
   const c = mk(72, 72), x = c.getContext('2d'), it = ITEMS[id]; x.scale(2, 2); x.lineJoin = 'round'; x.lineWidth = 2; x.strokeStyle = INK;
+  if (id.startsWith('food:')) { dishIcon(x, id.slice(5)); return (itemIconCache[id] = c); }
+  if (it.drug) { drugIcon(x, id); return (itemIconCache[id] = c); }
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v + (k > 0 ? (255 - v) * k : v * k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
   if (it.catch) {
@@ -1903,6 +1911,7 @@ const LOOKS = {
   vell: { hair: '#d8d2e8', shirt: '#24203a', pants: '#24203a', skin: '#d9a77c', hat: '#9d8fd6' },
   warden: { hair: '#3f7a3a', shirt: '#7aa84a', pants: '#4a3a2a', skin: '#c98d64' },
   towns: { hair: '#7a4a2a', shirt: '#4a78c9', pants: '#5a4a3a', skin: '#f2c79b' },
+  slink: { hair: '#4a4a32', shirt: '#55663a', pants: '#3a3a2a', skin: '#c9a07a', hat: '#2e3a24' },
   lilac: { hair: '#e8d8f8', shirt: '#8a4ac2', pants: '#3a2a4a', skin: '#e2b48c', hat: '#c2449a' },
   redline: { hair: '#2a1a1a', shirt: '#d03a3a', pants: '#2a2a2a', skin: '#c98d64', hat: '#2a2a2a' },
   marrow: { hair: '#f0e8ff', shirt: '#5a2a8a', pants: '#2a1a3a', skin: '#d9a77c' },
@@ -2102,6 +2111,8 @@ function buildNPCs() {
   add({ id: 'pilgrim', x: 11, y: 14, dir: 'right', look: LOOKS.follower, lines: P.flags.ending
     ? ['The Lanterns are all open now. I keep hearing Kith singing on the wind.']
     : ['Don\'t go in there. The Keeper hasn\'t slept in weeks.', 'Vell only wanted to protect them. We all did.'] });
+  // ---- Slink, hiding in a bush in every town ----
+  for (const [i, x, y, dir] of [[1, 2, 97, 'right'], [2, 2, 43, 'right'], [3, 24, 15, 'left']]) add({ id: 'slink' + i, x, y, dir, look: LOOKS.slink, bush: true, act: slink });
   // ---- the gang war in Brindlewick ----
   const atRoad = F.gwM && F.gwK && !F.gwDone;
   if (!F.gwDone && !atRoad) { add({ id: 'lookout1', x: 15, y: 42, look: LOOKS.lilac, act: gangBlock }); add({ id: 'lookout2', x: 16, y: 42, look: LOOKS.redline, act: gangBlock }); }
@@ -2257,6 +2268,7 @@ function onStep() {
   // story triggers
   if (!P.flags.partner && player.y <= 82) return run(introPartner);
   if (!P.flags.rival2 && player.y <= 22 && player.y >= 19 && player.x >= 12 && player.x <= 19) return run(rival2);
+  if (P.steps % 10 === 0 && P.party.some(m => m.addict)) { const iv = P.party.some(m => m.addict && ((P.steps - (m.lastDose || 0) >= CLEAN_AFTER) || (addictState(m) === 'irritable' && !m.irrNoted))); if (iv) return run(checkCravings); }
   // trainers spot you
   for (const n of NPCS) {
     if (!n.trainer || P.flags['t_' + n.id] || n.gone) continue;
@@ -2322,6 +2334,8 @@ async function talk(n) {
 async function partnerMood() {
   const m = partnerMon(), f = P.friend;
   partnerEnt.dir = OPP[player.dir];
+  if (addictState(m) === 'irritable') return msg(`${m.name} won't look at you. It paces in circles, snapping at nothing. It wants more of Slink's stuff.`);
+  if (addictState(m) === 'hooked' && rnd() < .5) return msg(`${m.name} keeps nosing at your bag. You know what it's looking for.`);
   if (player.y < 17 && !P.flags.ending) return msg(`${m.name} stares at the dark lighthouse. Its flame trembles, but it doesn't look away.`);
   if (m.hp < m.maxHp / 3) return msg(`${m.name} is tired. Its flame is small and blue.`);
   if (remainsCount() && rnd() < .6) return msg(`${m.name} keeps sniffing at the bundles you carry. Its flame burns low.`);
@@ -2427,7 +2441,7 @@ async function butcher() {
     }
     if (c === 1) {
       const menu = [...new Set([...KITCHEN_STAPLES, ...P.supplied])].filter(id => SP[id] && !SP[id].legend);
-      const i = await choose(menu.map(id => ({ label: dishName(id).slice(0, 22), icon: id, right: '$' + dishPrice(id) + trend(dishMul(id)) })), { layout: 'big', title: `HOLLIS'S KITCHEN   $${P.money}`, sub: j => `Cooked from ${SP[menu[j]].name}. Restores ${dishHeal(menu[j])} HP. A Kith will not eat its own kind.${dishMul(menu[j]) <= .88 ? ' Cheap: plenty of this meat about.' : dishMul(menu[j]) >= 1.12 ? ' Dear: this meat is scarce.' : ''}` });
+      const i = await choose(menu.map(id => ({ label: dishName(id).slice(0, 22), item: 'food:' + id, right: '$' + dishPrice(id) + trend(dishMul(id)) })), { layout: 'big', title: `HOLLIS'S KITCHEN   $${P.money}`, sub: j => `Cooked from ${SP[menu[j]].name}. Restores ${dishHeal(menu[j])} HP. A Kith will not eat its own kind.${dishMul(menu[j]) <= .88 ? ' Cheap: plenty of this meat about.' : dishMul(menu[j]) >= 1.12 ? ' Dear: this meat is scarce.' : ''}` });
       if (i < 0) continue;
       const id = menu[i]; if (P.money < dishPrice(id)) { await msg('HOLLIS: That\'s more than you\'ve got.'); continue; }
       P.money -= dishPrice(id); P.food[id] = (P.food[id] || 0) + 1; econPush('meat:' + id, .06); await msg(`You bought ${dishName(id)}. It\'s still warm.`);
@@ -2535,6 +2549,154 @@ async function introPartner() {
   P.flags.partner = true; P.flags.rival1 = true;
   buildNPCs(); save(true);
 }
+// ================= Slink: the man in the bush =================
+// He turns up in a bush in every town (don't ask how he gets there first). He sells stuff that makes a Kith
+// stronger for good, and he buys the bodies of dead Kith to grind into more of it. Too much, and a Kith gets hooked.
+const DRUGS = ['dustbag', 'grit', 'ironleaf', 'glowcap', 'velvet'];
+const STAT_NAME = { hp: 'max HP', atk: 'Attack', def: 'Defense', spd: 'Speed' };
+const BOOST_CAP = 5, TOL_DECAY = 120, CRAVE_AFTER = 250, CLEAN_AFTER = 1600;
+const curTol = m => Math.max(0, (m.tol || 0) - (P.steps - (m.tolAt || 0)) / TOL_DECAY);
+const addictState = m => !m || !m.addict ? null : P.steps - (m.lastDose || 0) >= CRAVE_AFTER ? 'irritable' : 'hooked';
+const addictTag = m => ({ hooked: ' · hooked', irritable: ' · irritable' }[addictState(m)] || '');
+async function dose(m, it) {
+  const d = ITEMS[it].drug, b = m.boost = m.boost || { hp: 0, atk: 0, def: 0, spd: 0 };
+  const tol = curTol(m) + d.hook; m.tol = tol; m.tolAt = P.steps; m.lastDose = P.steps; m.irrNoted = false;
+  await msg(`${m.name} ${ITEMS[it].use}`);
+  const up = []; for (const s of d.stat === 'all' ? ['hp', 'atk', 'def', 'spd'] : [d.stat]) if (b[s] < BOOST_CAP) { b[s]++; up.push(STAT_NAME[s]); }
+  const oldMax = m.maxHp; calc(m); m.hp = Math.min(m.maxHp, m.hp + Math.max(0, m.maxHp - oldMax)); m.dispHp = m.hp;
+  if (up.length) await msg(`${m.name}'s ${up.join(', ')} went up for good!`);
+  else await msg(`It doesn't do anything for ${m.name} anymore. It just wants more.`);
+  if (tol >= 6) { m.hp = Math.max(1, Math.floor(m.hp * .6)); m.dispHp = m.hp; await msg(`That was too much! ${m.name} is shaking all over and can barely stand.`); }
+  if (!m.addict && tol >= 3) { m.addict = true; await msg(`${m.name} keeps sniffing at your bag for more. It's hooked.`); await msg('A hooked Kith gets irritable when it goes too long without a fix, and an irritable Kith won\'t always listen to you.'); }
+  if (m.partner) { P.friend = Math.max(0, P.friend - 6); await msg(`${m.name} looks at you strangely afterwards. Its flame burns a sickly colour.`); }
+}
+async function checkCravings() { // called every few steps: cravings start, and habits finally break
+  for (const m of P.party) {
+    if (!m.addict) continue;
+    if (P.steps - (m.lastDose || 0) >= CLEAN_AFTER) { m.addict = false; m.tol = 0; await msg(`${m.name} seems like itself again. It finally kicked the habit.`); if (m.partner) P.friend = Math.min(255, P.friend + 10); return true; }
+    if (addictState(m) === 'irritable' && !m.irrNoted) { m.irrNoted = true; await msg(`${m.name} is pacing and snapping at the air. It's irritable. It wants more of Slink's stuff.`); return true; }
+  }
+  return false;
+}
+async function slink() {
+  const F = P.flags, town = regionOf(player.y);
+  if (!F.slinkMet) {
+    F.slinkMet = town;
+    await msg('The bush rustles. A pair of eyes blinks out at you.');
+    await msg('SLINK: Psst. Over here. No, the bush. Keep your voice down.');
+    await msg('SLINK: Name\'s Slink. I sell a little something that makes a Kith tougher. Faster. Stronger. For good.');
+    await msg('SLINK: And I buy bodies. Hollis takes the meat, I take the rest. Bones and glands grind down into the best dust.');
+  } else if (F.slinkMet !== town && !F['slink_' + town]) {
+    F['slink_' + town] = true;
+    await msg('SLINK: Psst. Don\'t ask how I got here before you. Trade secret.');
+  } else await msg(pick(['SLINK: Psst. You buying or selling?', 'SLINK: Keep walking like you didn\'t see me... kidding. What do you need?', 'SLINK: Quick, before someone looks over here.']));
+  while (true) {
+    const c = await choose(['BUY', 'SELL BODIES', 'TALK', 'LEAVE'], { layout: 'box' });
+    if (c < 0 || c === 3) break;
+    if (c === 0) {
+      const i = await choose(DRUGS.map(id => ({ label: ITEMS[id].name, item: id, right: '$' + ITEMS[id].price })), { layout: 'big', title: `SLINK'S STASH   $${P.money}`, sub: j => ITEMS[DRUGS[j]].desc });
+      if (i < 0) continue;
+      const id = DRUGS[i]; if (P.money < ITEMS[id].price) { await msg('SLINK: No money, no stash. That\'s the rule.'); continue; }
+      P.money -= ITEMS[id].price; P.bag[id] = (P.bag[id] || 0) + 1;
+      await msg(`You bought ${ITEMS[id].name}. Slink presses it into your hand without looking.`);
+      continue;
+    }
+    if (c === 1) {
+      const ids = Object.keys(P.remains || {}).filter(id => P.remains[id] > 0);
+      if (!ids.length) { await msg('SLINK: You\'re not carrying anything dead. Come back when you are.'); continue; }
+      const val = id => { const v = remainsValue(id); return Math.round((v.meat + v.hide) * (SP[id].type === 'Haze' ? 1.6 : .9)); };
+      const i = await choose(ids.map(id => ({ label: SP[id].name, icon: id, faint: true, right: `x${P.remains[id]} $${val(id)}` })), { layout: 'big', title: `SELL BODIES   $${P.money}`, sub: j => SP[ids[j]].type === 'Haze' ? 'Haze Kith. Slink pays extra: the good stuff is already in them.' : 'Slink grinds what Hollis won\'t take into dust.' });
+      if (i < 0) continue;
+      const id = ids[i], pay = val(id); P.remains[id]--; P.money += pay; P.slinkSold = (P.slinkSold || 0) + 1;
+      await msg(`Slink tucks the ${SP[id].name} into a sack. "Bones make the best dust." You got $${pay}.`);
+      const own = (P.fallen || []).find(f => f.id === id && f.kept && !f.sold);
+      if (own) { own.sold = true; await msg('SLINK: ...Huh. This one had a name tag on it. Business is business, I guess.'); P.friend = Math.max(0, P.friend - 12); }
+      if (rnd() < .3) { const fr = pick(DRUGS.slice(0, 4)); P.bag[fr] = (P.bag[fr] || 0) + 1; await msg(`SLINK: Here, a sample from the last batch. On the house. You got ${ITEMS[fr].name}!`); }
+      continue;
+    }
+    await msg(pick(['SLINK: Little advice? Don\'t give one Kith too much. They get hooked. Then they get mean. Then they stop listening to you.',
+      'SLINK: A hooked Kith calms down if you keep it fed. Or you wait it out. Takes a long while. Clear Water takes the edge off. You didn\'t hear that from me.',
+      P.flags.gwDone ? 'SLINK: That truce in Brindlewick? Terrible for business. The Wake and the Redline were my best customers.' : 'SLINK: The Wake and the Redline both buy from me. Don\'t tell either of them.',
+      'SLINK: Velvet Syrup does everything at once. Everything. Including the part where they can\'t stop.']));
+  }
+  await msg('SLINK: You didn\'t see me.');
+}
+// the bush he hides in, and him peeking out of it
+let _bushImg;
+function bushImg() {
+  if (_bushImg) return _bushImg;
+  const c = mk(144, 112), x = c.getContext('2d'); x.scale(2, 2);
+  const lobes = [[14, 36, 13], [30, 28, 16], [48, 33, 14], [60, 40, 10], [22, 44, 13], [42, 45, 14], [8, 46, 8]];
+  x.fillStyle = INK; for (const [a, b, r] of lobes) { x.beginPath(); x.arc(a + 2, b, r + 2, 0, 7); x.fill(); }
+  for (const [a, b, r] of lobes) { const gr = x.createRadialGradient(a - r * .3, b - r * .4, 1, a, b, r); gr.addColorStop(0, '#6cc060'); gr.addColorStop(1, '#2f7d3a'); x.fillStyle = gr; x.beginPath(); x.arc(a + 2, b, r, 0, 7); x.fill(); }
+  x.fillStyle = '#9ad87a'; for (const [a, b] of [[24, 20], [38, 22], [14, 30], [52, 28]]) { x.beginPath(); x.ellipse(a, b, 3, 1.6, -.4, 0, 7); x.fill(); }
+  x.fillStyle = '#d9534f'; for (const [a, b] of [[20, 40], [46, 38], [34, 48], [56, 46]]) { x.beginPath(); x.arc(a, b, 2, 0, 7); x.fill(); }
+  return (_bushImg = c);
+}
+function drawBushNpc(o, sx, sy, now) {
+  const n = o.e, near = player && Math.abs(player.x - n.x) + Math.abs(player.y - n.y) <= 3;
+  const want = near ? 1 : Math.sin(now / 1100 + (o.seed || 0)) > .8 ? .45 : 0;
+  n.peek = (n.peek || 0) + (want - (n.peek || 0)) * .12;
+  g.drawImage(o.img, sx, sy - 6 + (1 - n.peek) * 30, 64, 64);
+  g.drawImage(bushImg(), sx - 4, sy + 6, 72, 56);
+  if (n.peek < .2 && Math.floor(now / 1700 + (o.seed || 0)) % 3) { g.fillStyle = '#fff6c0'; g.fillRect(sx + 24, sy + 24, 4, 4); g.fillRect(sx + 36, sy + 24, 4, 4); }
+}
+// ---- icons: Slink's stash, and every dish Hollis's kitchen cooks ----
+function drugIcon(x, id) {
+  const ell = (a, b, rx, ry, col, rot = 0) => { x.beginPath(); x.ellipse(a, b, rx, ry, rot, 0, 7); x.fillStyle = col; x.fill(); x.stroke(); };
+  if (id === 'dustbag') { // a little sealed baggie of pink glittering dust
+    x.beginPath(); x.moveTo(9, 8); x.lineTo(27, 8); x.lineTo(28, 30); x.quadraticCurveTo(18, 33, 8, 30); x.closePath(); x.fillStyle = 'rgba(235,245,255,.85)'; x.fill(); x.stroke();
+    x.save(); x.clip(); x.fillStyle = '#ff7ab0'; x.beginPath(); x.moveTo(6, 22); x.quadraticCurveTo(18, 17, 30, 22); x.lineTo(30, 34); x.lineTo(6, 34); x.fill(); x.restore();
+    x.fillStyle = '#e8386a'; x.fillRect(9, 8, 18, 3); x.strokeRect(9, 8, 18, 3);
+    x.fillStyle = '#ffffff'; for (const [a, b] of [[13, 25], [21, 23], [24, 28], [16, 29]]) x.fillRect(a, b, 1.6, 1.6);
+    x.fillStyle = '#fff27a'; x.beginPath(); x.moveTo(30, 4); x.lineTo(31, 7); x.lineTo(34, 8); x.lineTo(31, 9); x.lineTo(30, 12); x.lineTo(29, 9); x.lineTo(26, 8); x.lineTo(29, 7); x.fill();
+  } else if (id === 'grit') { // two red-and-white capsules
+    for (const [a, b, rot] of [[14, 15, -.6], [22, 23, .5]]) { x.save(); x.translate(a, b); x.rotate(rot); x.beginPath(); x.roundRect(-10, -4.5, 20, 9, 4.5); x.fillStyle = '#ffffff'; x.fill(); x.save(); x.clip(); x.fillStyle = '#e04a4a'; x.fillRect(-10, -5, 10, 10); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(-7, -3, 12, 1.6); x.restore(); x.stroke(); x.beginPath(); x.moveTo(0, -4.5); x.lineTo(0, 4.5); x.stroke(); x.restore(); }
+  } else if (id === 'ironleaf') { // a rolled leaf with a glowing tip and a curl of grey smoke
+    x.save(); x.translate(17, 21); x.rotate(-.55); x.beginPath(); x.roundRect(-13, -4, 24, 8, 3); x.fillStyle = '#6a8a3a'; x.fill(); x.stroke();
+    x.strokeStyle = '#4a6a2a'; x.lineWidth = 1; for (const v of [-7, -1, 5]) { x.beginPath(); x.moveTo(v, -4); x.lineTo(v + 2, 4); x.stroke(); }
+    x.lineWidth = 2; x.strokeStyle = INK; x.beginPath(); x.roundRect(9, -4, 4, 8, 1.5); x.fillStyle = '#ff7a24'; x.fill(); x.stroke(); x.restore();
+    x.strokeStyle = 'rgba(160,160,170,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(29, 11); x.quadraticCurveTo(25, 7, 29, 4); x.quadraticCurveTo(33, 1, 30, -1); x.stroke(); x.strokeStyle = INK;
+  } else if (id === 'glowcap') { // a glowing little mushroom
+    const gr = x.createRadialGradient(18, 16, 0, 18, 16, 17); gr.addColorStop(0, 'rgba(200,255,120,.65)'); gr.addColorStop(1, 'rgba(200,255,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 36, 36);
+    x.beginPath(); x.roundRect(14, 17, 8, 14, 3); x.fillStyle = '#f4ecdc'; x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(5, 19); x.quadraticCurveTo(6, 5, 18, 5); x.quadraticCurveTo(30, 5, 31, 19); x.closePath(); x.fillStyle = '#7ac83a'; x.fill(); x.stroke();
+    x.fillStyle = '#eaff8a'; for (const [a, b, r] of [[12, 12, 2.4], [21, 9, 2], [25, 15, 2.2], [16, 17, 1.4]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
+  } else if (id === 'velvet') { // a purple syrup vial with a dropper
+    x.beginPath(); x.roundRect(13, 3, 10, 7, 3); x.fillStyle = '#2a2230'; x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(13, 10); x.lineTo(23, 10); x.lineTo(23, 14); x.quadraticCurveTo(29, 17, 29, 24); x.quadraticCurveTo(29, 32, 18, 32); x.quadraticCurveTo(7, 32, 7, 24); x.quadraticCurveTo(7, 17, 13, 14); x.closePath(); x.fillStyle = 'rgba(230,220,250,.9)'; x.fill();
+    x.save(); x.clip(); x.fillStyle = '#7a2ac2'; x.fillRect(0, 18, 36, 20); x.fillStyle = '#b06ae8'; x.fillRect(0, 18, 36, 2); x.restore(); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.roundRect(10, 19, 3, 9, 1.5); x.fill();
+    ell(31, 30, 2.2, 3, '#9a4ae0');
+  }
+}
+const DISH_ART = {
+  bowl(x, liquid, rim, bits) { x.beginPath(); x.ellipse(18, 17, 14, 5, 0, 0, 7); x.fillStyle = liquid; x.fill(); for (const [a, b, r, c] of bits || []) { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
+    x.beginPath(); x.moveTo(4, 17); x.quadraticCurveTo(5, 32, 18, 32); x.quadraticCurveTo(31, 32, 32, 17); x.quadraticCurveTo(18, 23, 4, 17); x.fillStyle = rim; x.fill(); x.stroke(); x.beginPath(); x.ellipse(18, 17, 14, 5, 0, 0, 7); x.stroke(); },
+  steam(x, pts) { x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 1.6; for (const a of pts) { x.beginPath(); x.moveTo(a, 11); x.quadraticCurveTo(a - 3, 7, a, 4); x.quadraticCurveTo(a + 3, 1, a, -1); x.stroke(); } x.strokeStyle = INK; x.lineWidth = 2; },
+  plate(x, rim) { x.beginPath(); x.ellipse(18, 26, 16, 6.5, 0, 0, 7); x.fillStyle = '#fbf8f2'; x.fill(); x.stroke(); x.beginPath(); x.ellipse(18, 26, 11, 4, 0, 0, 7); x.strokeStyle = rim; x.lineWidth = 1.4; x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; },
+};
+const DISH_ICON = {
+  Stew: (x, t) => { DISH_ART.bowl(x, '#9a5a2a', t, [[11, 16, 2.4, '#e07a2a'], [19, 15, 2.6, '#7a3a1a'], [25, 17, 2, '#e07a2a'], [15, 18, 1.6, '#5a9a3a']]); DISH_ART.steam(x, [12, 22]); },
+  Soup: (x, t) => { DISH_ART.bowl(x, '#e8b84a', t, [[13, 16, 1.4, '#5a9a3a'], [22, 17, 1.4, '#5a9a3a']]); x.beginPath(); x.moveTo(24, 15); x.lineTo(33, 4); x.lineWidth = 3; x.strokeStyle = '#b8b8c8'; x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; DISH_ART.steam(x, [12]); },
+  Broth: (x, t) => { x.beginPath(); x.roundRect(8, 12, 18, 20, 4); x.fillStyle = t; x.fill(); x.stroke(); x.beginPath(); x.arc(28, 21, 4.5, -1.4, 1.4); x.stroke(); x.beginPath(); x.ellipse(17, 13, 8, 2.6, 0, 0, 7); x.fillStyle = '#f2c860'; x.fill(); x.stroke(); DISH_ART.steam(x, [13, 21]); },
+  Chowder: (x, t) => { DISH_ART.bowl(x, '#f4ecd8', t, [[11, 16, 2, '#e8c07a'], [20, 15, 2.2, '#f2a0a0'], [25, 17, 1.8, '#e8c07a'], [16, 18, 1.2, '#5a9a3a']]); DISH_ART.steam(x, [14, 22]); },
+  Salad: (x, t) => { DISH_ART.bowl(x, '#5aa83a', t, [[10, 14, 3.4, '#7ac85a'], [18, 12, 3.8, '#4f9a3a'], [26, 14, 3.2, '#8fd86a'], [15, 16, 2.4, '#e04a4a'], [23, 16, 2.2, '#f2c23c']]); },
+  Roast: (x, t) => { DISH_ART.plate(x, t); x.beginPath(); x.ellipse(18, 20, 11, 7.5, 0, 0, 7); x.fillStyle = '#a8582a'; x.fill(); x.stroke(); x.strokeStyle = '#7a3a1a'; x.lineWidth = 1.2; for (const a of [12, 17, 22]) { x.beginPath(); x.moveTo(a, 14); x.lineTo(a + 3, 25); x.stroke(); } x.strokeStyle = INK; x.lineWidth = 2; x.fillStyle = '#5a9a3a'; x.beginPath(); x.ellipse(25, 14, 3, 1.4, -.6, 0, 7); x.fill(); },
+  Haunch: (x, t) => { x.save(); x.translate(18, 18); x.rotate(-.7); x.beginPath(); x.roundRect(4, -2.5, 12, 5, 2); x.fillStyle = '#f4eee0'; x.fill(); x.stroke(); for (const s of [-1, 1]) { x.beginPath(); x.arc(17, s * 2.6, 2.6, 0, 7); x.fill(); x.stroke(); } x.beginPath(); x.ellipse(-4, 0, 11, 8.5, 0, 0, 7); x.fillStyle = '#b0602e'; x.fill(); x.stroke(); x.fillStyle = 'rgba(255,220,160,.5)'; x.beginPath(); x.ellipse(-6, -3, 5, 2.4, 0, 0, 7); x.fill(); x.restore(); x.fillStyle = t; x.beginPath(); x.arc(30, 8, 2.4, 0, 7); x.fill(); },
+  Steak: (x, t) => { DISH_ART.plate(x, t); x.beginPath(); x.moveTo(8, 20); x.quadraticCurveTo(10, 12, 20, 13); x.quadraticCurveTo(29, 13, 28, 20); x.quadraticCurveTo(27, 27, 17, 26); x.quadraticCurveTo(8, 26, 8, 20); x.fillStyle = '#8a3a22'; x.fill(); x.stroke(); x.strokeStyle = '#4a1a10'; x.lineWidth = 1.6; for (const a of [12, 17, 22]) { x.beginPath(); x.moveTo(a, 15); x.lineTo(a + 4, 24); x.stroke(); } x.strokeStyle = INK; x.lineWidth = 2; },
+  Fillet: (x, t) => { DISH_ART.plate(x, t); x.beginPath(); x.moveTo(6, 22); x.quadraticCurveTo(14, 13, 26, 17); x.lineTo(30, 14); x.lineTo(29, 22); x.quadraticCurveTo(16, 28, 6, 22); x.fillStyle = '#f2967a'; x.fill(); x.stroke(); x.strokeStyle = '#ffffff'; x.lineWidth = 1; for (const a of [12, 17, 22]) { x.beginPath(); x.moveTo(a, 18); x.quadraticCurveTo(a + 2, 21, a, 24); x.stroke(); } x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(24, 26); x.arc(24, 26, 5, Math.PI, 0); x.closePath(); x.fillStyle = '#f2d23c'; x.fill(); x.stroke(); },
+  'Smoked Eel': (x, t) => { x.beginPath(); x.roundRect(3, 22, 30, 9, 2); x.fillStyle = '#b88a5a'; x.fill(); x.stroke(); for (let i = 0; i < 3; i++) { x.beginPath(); x.ellipse(10 + i * 8, 19, 4, 4.4, 0, 0, 7); x.fillStyle = '#5a3a2a'; x.fill(); x.stroke(); x.beginPath(); x.ellipse(10 + i * 8, 19, 2.2, 2.4, 0, 0, 7); x.fillStyle = '#e8b07a'; x.fill(); } x.strokeStyle = 'rgba(200,200,210,.9)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(18, 12); x.quadraticCurveTo(14, 7, 18, 3); x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; x.fillStyle = t; x.fillRect(28, 25, 3, 3); },
+  Skewers: (x, t) => { for (const [o, rot] of [[-5, -.5], [5, -.35]]) { x.save(); x.translate(18 + o, 19); x.rotate(rot); x.beginPath(); x.moveTo(-16, 0); x.lineTo(16, 0); x.lineWidth = 1.6; x.strokeStyle = '#a8804a'; x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; [['#9a4a2a', -9], [t, -2], ['#9a4a2a', 5], ['#5a9a3a', 11]].forEach(([c, a]) => { x.beginPath(); x.roundRect(a - 3, -3.5, 6, 7, 2); x.fillStyle = c; x.fill(); x.stroke(); }); x.restore(); } },
+  Grill: (x, t) => { x.strokeStyle = '#3a3a44'; x.lineWidth = 2; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(4, 12 + i * 5); x.lineTo(32, 12 + i * 5); x.stroke(); } x.strokeStyle = INK; for (const [a, b] of [[8, 14], [10, 22]]) { x.beginPath(); x.roundRect(a, b, 18, 6, 3); x.fillStyle = '#b0502a'; x.fill(); x.stroke(); x.strokeStyle = '#5a2010'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(a + 6, b); x.lineTo(a + 8, b + 6); x.moveTo(a + 12, b); x.lineTo(a + 14, b + 6); x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; } x.fillStyle = '#ff9a3c'; x.beginPath(); x.arc(29, 30, 2, 0, 7); x.fill(); },
+  Platter: (x, t) => { x.beginPath(); x.ellipse(18, 24, 17, 8, 0, 0, 7); x.fillStyle = '#e8e0d0'; x.fill(); x.stroke(); x.beginPath(); x.ellipse(18, 24, 13, 5.5, 0, 0, 7); x.strokeStyle = t; x.lineWidth = 1.4; x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; for (const [a, b, c, w] of [[10, 20, '#a8582a', 5], [19, 18, '#f2967a', 5.5], [27, 21, '#9a4a2a', 4.5]]) { x.beginPath(); x.ellipse(a, b, w, 4, 0, 0, 7); x.fillStyle = c; x.fill(); x.stroke(); } x.fillStyle = '#5a9a3a'; x.beginPath(); x.arc(15, 25, 2, 0, 7); x.arc(23, 25, 1.8, 0, 7); x.fill(); },
+  Legs: (x, t) => { for (const [s, c] of [[-1, '#e8c09a'], [1, '#d8b08a']]) { x.save(); x.translate(18 + s * 5, 18); x.rotate(s * .45); x.beginPath(); x.moveTo(-2, -14); x.lineTo(2, -14); x.lineTo(3, 2); x.quadraticCurveTo(7, 10, 2, 14); x.lineTo(-2, 14); x.quadraticCurveTo(-7, 10, -3, 2); x.closePath(); x.fillStyle = c; x.fill(); x.stroke(); x.restore(); } x.fillStyle = t; x.beginPath(); x.arc(18, 31, 2.4, 0, 7); x.fill(); },
+  Fritters: (x, t) => { for (const [a, b] of [[12, 24], [24, 24], [18, 15]]) { x.beginPath(); x.arc(a, b, 7, 0, 7); x.fillStyle = '#e8a83a'; x.fill(); x.stroke(); x.fillStyle = '#c8802a'; for (const [p, q] of [[-2, -2], [2, 1], [-1, 3]]) { x.beginPath(); x.arc(a + p, b + q, 1.2, 0, 7); x.fill(); } } x.fillStyle = t; x.beginPath(); x.arc(30, 10, 2.2, 0, 7); x.fill(); },
+  Crisps: (x, t) => { x.beginPath(); x.moveTo(8, 12); x.lineTo(28, 12); x.lineTo(18, 34); x.closePath(); x.fillStyle = t; x.fill(); x.stroke(); for (const [a, b, r] of [[12, 9, 4], [19, 7, 4.4], [25, 9, 3.6], [16, 12, 3]]) { x.beginPath(); x.ellipse(a, b, r, r * .7, a * .3, 0, 7); x.fillStyle = '#f2d06a'; x.fill(); x.stroke(); } },
+  Pie: (x, t) => { x.beginPath(); x.ellipse(18, 22, 15, 9, 0, 0, 7); x.fillStyle = '#d8a050'; x.fill(); x.stroke(); x.beginPath(); x.ellipse(18, 20, 12, 6.5, 0, 0, 7); x.fillStyle = t; x.fill(); x.strokeStyle = '#e8b868'; x.lineWidth = 2; for (const a of [-6, 0, 6]) { x.beginPath(); x.moveTo(18 + a - 3, 14.5); x.lineTo(18 + a + 3, 25.5); x.moveTo(18 + a + 3, 14.5); x.lineTo(18 + a - 3, 25.5); x.stroke(); } x.strokeStyle = INK; x.beginPath(); x.ellipse(18, 20, 12, 6.5, 0, 0, 7); x.stroke(); DISH_ART.steam(x, [14, 22]); },
+};
+function dishWord(id) { return (DISH_WORDS[dishTpl(id)] || DISH_WORDS.quad)[SP[id].stage ?? 2]; }
+function dishIcon(x, id) { const L = SP[id].look; (DISH_ICON[dishWord(id)] || DISH_ICON.Stew)(x, L.acc || L.body || '#c79a5b'); }
 // ================= the gang war =================
 // Two crews fight over Brindlewick and the Haze Kith they farm. Their lookouts block the north road
 // until you have beaten both crews and stood between their bosses.
@@ -2766,6 +2928,7 @@ async function chooseAction() {
       const it = await bagMenu(true); if (!it) continue;
       if (it.startsWith('rem:')) { await msg('The remains are no use in a fight.'); continue; }
       if (it.startsWith('food:')) { const tgt = await pickKith(`Feed ${dishName(it.slice(5))} to which Kith?`); if (!tgt) continue; if (!canUse(it, tgt)) { await msg('It won\'t have any effect.'); continue; } return { kind: 'item', item: it, target: tgt }; }
+      if (ITEMS[it].drug) { await msg('Slink\'s stuff takes too long to kick in. Use it outside of battle.'); continue; }
       if (ITEMS[it].catch) {
         if (B.trainer) { await msg('You can\'t offer a Lantern to someone else\'s Kith!'); continue; }
         return { kind: 'catch', item: it };
@@ -2894,6 +3057,11 @@ function hesitateChance(a, d) {
   return Math.max(0, c);
 }
 async function attack(a, d, id) {
+  if (a === B.me && addictState(a) === 'irritable') {
+    const r = rnd();
+    if (r < .3) { B.lunge = { side: 'me', t0: NOW(), dur: 200 }; await msg(pick(['{A} is irritable and ignores you!', '{A} snaps at you instead of listening.', '{A} won\'t take orders. It wants its fix.']).replace('{A}', a.name)); return; }
+    if (r < .45 && a.moves.length > 1) { id = pick(a.moves.filter(m => m !== id)); await msg(`${a.name} is too irritable to listen. It does whatever it wants!`); }
+  }
   if (a.mood) { const r = await moodAct(a, d, id); if (r === 'skip') return; if (r) id = r; }
   const mv = MV[id], mine = a === B.me;
   if (mv.pow && rnd() < hesitateChance(a, d)) {
@@ -3089,7 +3257,7 @@ async function offerLantern(id) {
   await msg(['It turned away from the glow!', 'It hesitated... then backed off!', 'So close! It almost stepped in!'][shakes]);
   return false;
 }
-const canUse = (it, m) => it.startsWith('food:') ? (m.hp > 0 && m.hp < m.maxHp) : ITEMS[it].cure ? !!(m.hp > 0 && m.mood) : ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
+const canUse = (it, m) => it.startsWith('food:') ? (m.hp > 0 && m.hp < m.maxHp) : ITEMS[it].drug ? m.hp > 0 : ITEMS[it].cure ? !!(m.hp > 0 && (m.mood || (!B && m.addict))) : ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
 async function useItem(it, m) {
   if (it.startsWith('food:')) {
     const fid = it.slice(5);
@@ -3100,6 +3268,8 @@ async function useItem(it, m) {
     return;
   }
   P.bag[it]--;
+  if (ITEMS[it].drug) return dose(m, it);
+  if (ITEMS[it].cure && !B && m.addict) { m.lastDose = P.steps; m.irrNoted = false; m.tol = Math.max(0, curTol(m) - 1); m.tolAt = P.steps; await msg(`${m.name} gulps down the Clear Water. The craving eases off, for now.`); return; }
   if (ITEMS[it].cure) { m.mood = null; if (B) washFx(sideOf(m)); await msg(`${m.name} drinks the Clear Water. Its head clears!`); return; }
   if (ITEMS[it].revive) { m.hp = Math.floor(m.maxHp / 2); m.dispHp = m.hp; await msg(`${m.name} was revived!`); return; }
   const before = m.hp; m.hp = Math.min(m.maxHp, m.hp + ITEMS[it].heal); if (B) { if (m === B.me) healFx('me'); await tweenHp(m); } else m.dispHp = m.hp;
@@ -3113,20 +3283,23 @@ const DISH_WORDS = { quad: ['Stew', 'Roast', 'Haunch'], bird: ['Broth', 'Skewers
   whale: ['Steak', 'Steak', 'Steak'], jelly: ['Salad', 'Salad', 'Salad'], octo: ['Salad', 'Grill', 'Platter'], crab: ['Soup', 'Grill', 'Platter'], turtle: ['Soup', 'Soup', 'Soup'], snail: ['Soup', 'Grill', 'Platter'],
   lizard: ['Skewers', 'Stew', 'Roast'], frog: ['Legs', 'Legs', 'Legs'], tadpole: ['Broth', 'Broth', 'Broth'], wings: ['Fritters', 'Crisps', 'Pie'], caterpillar: ['Fritters', 'Fritters', 'Fritters'],
   chrysalis: ['Crisps', 'Crisps', 'Crisps'], grub: ['Fritters', 'Fritters', 'Fritters'], beetle: ['Crisps', 'Crisps', 'Pie'], spider: ['Crisps', 'Crisps', 'Pie'], bat: ['Stew', 'Roast', 'Roast'], sloth: ['Stew', 'Roast', 'Haunch'] };
-function dishName(id) { const tpl = SP[id].look.v ? SP[id].look.v.tpl : 'quad', st = SP[id].stage ?? 2; return SP[id].name + ' ' + (DISH_WORDS[tpl] || DISH_WORDS.quad)[st]; }
+const CAT_TPL = { game: 'quad', fowl: 'bird', sea: 'fish', bug: 'beetle', reptile: 'lizard' };
+const KEY_TPL = { serpent: 'eel', ray: 'ray', jelly: 'jelly', frog: 'frog', moth: 'grub', shroom: 'jelly', puffer: 'fish', axolotl: 'tadpole', armadillo: 'turtle', centipede: 'snail', beetle: 'crab', dragonfly: 'wings', bat: 'bat', sloth: 'sloth', oarfish: 'eel', whale: 'whale', tortoise: 'turtle' };
+function dishTpl(id) { const L = SP[id].look, f = FAMILIES[SP[id].fam]; return (L.v && L.v.tpl) || KEY_TPL[L.rk] || (f && CAT_TPL[f.cat]) || 'quad'; }
+function dishName(id) { return SP[id].name + ' ' + (DISH_WORDS[dishTpl(id)] || DISH_WORDS.quad)[SP[id].stage ?? 2]; }
 const dishHeal = id => 20 + (SP[id].stage ?? 2) * 25, dishPrice = id => Math.round((60 + (SP[id].stage ?? 2) * 60) * dishMul(id) / 5) * 5;
 const KITCHEN_STAPLES = ['burrowbun', 'acornlet', 'cindling']; // always on the menu: the coast has always eaten these
 async function bagMenu(inBattle) {
   const ids = [...Object.keys(ITEMS).filter(id => P.bag[id] > 0), ...Object.keys(P.food || {}).filter(id => P.food[id] > 0).map(id => 'food:' + id), ...Object.keys(P.remains || {}).filter(id => P.remains[id] > 0).map(id => 'rem:' + id)];
   if (!ids.length) { await msg('Your bag is empty.'); return null; }
-  const row = k => k.startsWith('food:') ? { label: dishName(k.slice(5)).slice(0, 22), icon: k.slice(5), right: 'x' + P.food[k.slice(5)] } : k.startsWith('rem:') ? { label: 'Remains: ' + SP[k.slice(4)].name, icon: k.slice(4), faint: true, right: 'x' + P.remains[k.slice(4)] } : { label: ITEMS[k].name, item: k, right: 'x' + P.bag[k] };
+  const row = k => k.startsWith('food:') ? { label: dishName(k.slice(5)).slice(0, 22), item: k, right: 'x' + P.food[k.slice(5)] } : k.startsWith('rem:') ? { label: 'Remains: ' + SP[k.slice(4)].name, icon: k.slice(4), faint: true, right: 'x' + P.remains[k.slice(4)] } : { label: ITEMS[k].name, item: k, right: 'x' + P.bag[k] };
   const sub = k => k.startsWith('food:') ? `Cooked from a ${SP[k.slice(5)].name}. Restores ${dishHeal(k.slice(5))} HP. A Kith will not eat its own kind.` : k.startsWith('rem:') ? `The body of a ${SP[k.slice(4)].name}, wrapped in cloth. Hollis in Brindlewick buys meat and hides.` : ITEMS[k].desc;
   const i = await choose(ids.map(row), { layout: 'big', title: 'BAG', sub: j => sub(ids[j]) });
   return i < 0 ? null : ids[i];
 }
 async function pickKith(title, force) {
   const opts = P.party.map(m => ({ label: m.name, icon: m.id, variant: variantOf(m), right: `Lv${m.level} ${m.hp}/${m.maxHp}`, faint: m.hp <= 0 }));
-  const i = await choose(opts, { layout: 'big', title, cancel: !force, sub: j => { const m = P.party[j]; return `${SP[m.id].type} type${m.partner ? ' · your partner' : ''}${m.hushed ? ' · hushed' : ''}`; } });
+  const i = await choose(opts, { layout: 'big', title, cancel: !force, sub: j => { const m = P.party[j]; return `${SP[m.id].type} type${m.partner ? ' · your partner' : ''}${m.hushed ? ' · hushed' : ''}${addictTag(m)}`; } });
   return i < 0 ? null : P.party[i];
 }
 async function startMenu() {
@@ -3182,7 +3355,7 @@ async function partyMenu() {
     const a = await choose(acts, { layout: 'box' });
     if (a === 0) {
       const sp = SP[m.id];
-      await msg(`${m.name}  Lv ${m.level}  ${sp.type}${m.hushed ? ' (hushed)' : ''}\nHP ${m.hp}/${m.maxHp}  ATK ${m.atk}\nDEF ${m.def}  SPD ${m.spd}`);
+      await msg(`${m.name}  Lv ${m.level}  ${sp.type}${m.hushed ? ' (hushed)' : ''}${addictState(m) ? ' (' + addictState(m) + ')' : ''}\nHP ${m.hp}/${m.maxHp}  ATK ${m.atk}\nDEF ${m.def}  SPD ${m.spd}`);
       await msg(`Moves: ${m.moves.map(id => MV[id].name).join(', ')}.`);
       await msg(m.level >= 50 ? 'Max level.' : `${lvXP(m.level + 1) - m.xp} XP to level ${m.level + 1}.`);
       if (m.partner) { await msg(`Bond Lv ${bondLv()}  ${bondHearts()}`); const perks = BOND_PERK.slice(1, bondLv() + 1); await msg(perks.length ? `${m.name} ${perks.join(', ')}.` : `Spend time with ${m.name} to grow your bond: walk together, camp, and win battles side by side.`); }
@@ -4241,7 +4414,7 @@ function drawWorld(now) {
         g.drawImage(kithSmall(player.surf, player.dir === 'right'), sx - 6, sy - 2 + bob, 76, 76);
         g.save(); g.beginPath(); g.rect(sx, sy - 40, 64, 76); g.clip(); g.drawImage(o.img, sx, sy - 26 + bob, 64, 64); g.restore();
         g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.beginPath(); g.ellipse(sx + 32, sy + 58, 30 + Math.sin(now / 200) * 3, 7, 0, 0, 7); g.stroke();
-      } else g.drawImage(o.img, sx, sy - 8 - hop * 6 + idle, 64, 64);
+      } else if (o.e.bush) drawBushNpc(o, sx, sy, now); else g.drawImage(o.img, sx, sy - 8 - hop * 6 + idle, 64, 64);
       if (o.me) lights.push({ x: sx + 32, y: sy + 24, r: 150, i: .85 });
     }
     // tall grass hides the legs of anyone standing in it
