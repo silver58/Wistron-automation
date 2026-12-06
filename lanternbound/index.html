@@ -2603,6 +2603,7 @@ async function attack(a, d, id) {
     if (B.surrender === 'foe') await msg(`${B.trainer.name}: Stop! I yield! Please don't kill it!`);
     if (B.surrender === 'me') await msg(`${B.trainer.name}: Enough! I won't kill your ${d.name}. Call it back.`);
   } else {
+    if (STATUS_FX[id]) await STATUS_FX[id](a, d);
     if (mv.heal) {
       if (a.hp >= a.maxHp) { await msg(`${lab(a)} is already at full health!`); return; }
       healFx(sideOf(a)); await sleep(300);
@@ -4121,6 +4122,7 @@ function drawBattle(now) {
   }
   if (B.meShow && B.me) drawMon(B.me, 'me', now);
   drawParts('screen');
+  drawMoveFx(now);
   if (B.bolts) for (const bt of B.bolts) {
     g.globalCompositeOperation = 'lighter';
     for (const [w, c] of [[14, 'rgba(255,240,140,.35)'], [6, 'rgba(255,250,200,.9)'], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); bt.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); }
@@ -4162,10 +4164,122 @@ const FXCOL = { Ember: ['#ff9a3c', '#ffd23f', '#e8622c', '#fff1a0'], Tide: ['#7f
   Stone: ['#a8957a', '#857a6b', '#d8cbb0'], Gale: ['#e9fbf7', '#9fd8d0', '#ffffff'], Hush: ['#b7a6f0', '#6b5b9a', '#e6e2f5'], Plain: ['#ffffff', '#ffe9a8', '#f3d9b0'] };
 function shot(from, to, o) { return new Promise(r => { setTimeout(r, (o.delay || 0) + o.dur + 600); spawnP(Object.assign({ x: from[0], y: from[1], life: 1e9, path: { from, to, arc: o.arc || 0, dur: o.dur, delay: o.delay || 0, wave: o.wave || 0, onEnd: () => { if (o.onEnd) o.onEnd(); r(); } } }, o)); }); }
 function bolt(to) { const pts = []; let x = to[0] + rnd() * 80 - 40, y = -10; while (y < to[1]) { pts.push([x, y]); y += 24 + rnd() * 20; x += rnd() * 50 - 25 + (to[0] - x) * .25; } pts.push(to); return pts; }
+// ================= per-move animations =================
+// Every move has its own look. Custom shapes (fists, waves, tornadoes, jaws...) live on a battle effects layer
+// drawn over the Kith; particles fill in sparks, dust and spray.
+function fxLayer(dur, draw) { if (!B) return sleep(dur); B.mfx = B.mfx || []; B.mfx.push({ t0: NOW(), dur, draw }); return sleep(dur); }
+function drawMoveFx(now) {
+  if (!B || !B.mfx) return;
+  for (let i = B.mfx.length - 1; i >= 0; i--) { const f = B.mfx[i], k = (now - f.t0) / f.dur; if (k >= 1) { B.mfx.splice(i, 1); continue; } if (k < 0) continue; g.save(); try { f.draw(k, now); } catch (e) { reportErr("movefx", e); B.mfx.splice(i, 1); } g.restore(); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+const ease = k => 1 - Math.pow(1 - k, 3), lerp = (a, b, k) => a + (b - a) * k;
+function glowStroke(pts, cols, widths) { for (let j = 0; j < cols.length; j++) { g.strokeStyle = cols[j]; g.lineWidth = widths[j]; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } }
+function zig(a, b, n, amp) { const pts = [a]; for (let i = 1; i < n; i++) { const t = i / n; pts.push([lerp(a[0], b[0], t) + (rnd() * 2 - 1) * amp, lerp(a[1], b[1], t) + (rnd() * 2 - 1) * amp]); } pts.push(b); return pts; }
+function ringAt(x, y, col, size, grow, life, lw = 5, glow = true) { spawnP({ x, y, shape: 'ring', size, grow, life, col, lw, glow }); }
+function noteGlyph(x, y, s, col, a) { g.globalAlpha = a; g.fillStyle = col; g.font = `bold ${s}px serif`; g.textAlign = 'center'; g.fillText('♪', x, y); g.textAlign = 'left'; }
+
+const MOVE_FX = {
+  // ---- Plain ----
+  async headlong(f, t) { B.lunge = { side: f === ME_C ? 'me' : 'foe', t0: NOW(), dur: 520 };
+    for (let i = 0; i < 16; i++) spawnP({ x: f[0] + rnd() * 60 - 30, y: f[1] + rnd() * 100 - 50, vx: (t[0] - f[0]) * 3, vy: (t[1] - f[1]) * 3, shape: 'line', size: 7, lw: 3, col: '#ffffff', life: 300, a: .8 });
+    await sleep(260); ringAt(t[0], t[1], '#ffffff', 16, 420, 380, 7, false); burst(t[0], t[1], FXCOL.Plain, 22, 360, { shape: 'star', size: 7, spin: 8 }); shake(10, 300); await sleep(200); },
+  async quickjab(f, t) { for (let i = 0; i < 3; i++) { const oy = (i - 1) * 34; await fxLayer(90, k => { glowStroke([[t[0] - 90 + k * 40, t[1] + oy - 10], [t[0] - 10 + k * 40, t[1] + oy + 6]], ['rgba(255,255,255,.35)', '#ffffff'], [12, 3]); }); burst(t[0], t[1] + oy, '#ffffff', 5, 180, { shape: 'star', size: 4 }); } },
+  async haymaker(f, t) {
+    await fxLayer(380, k => { const s = .3 + ease(k) * 1.1, x = lerp(f[0], t[0], ease(k)), y = lerp(f[1], t[1], ease(k)) - Math.sin(Math.PI * k) * 60;
+      g.translate(x, y); g.scale(s, s); g.fillStyle = '#ffe2c4'; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.roundRect(-36, -30, 72, 60, 22); g.fill(); g.stroke();
+      g.beginPath(); for (let i = 0; i < 3; i++) { g.moveTo(-14 + i * 16, -30); g.lineTo(-14 + i * 16, -6); } g.stroke(); g.fillStyle = '#d9534f'; g.fillRect(-38, 22, 76, 16); g.strokeRect(-38, 22, 76, 16); });
+    flash('#ffffff', 120, .5); shake(16, 380); for (let i = 0; i < 3; i++) setTimeout(() => ringAt(t[0], t[1], '#ffe9a8', 20, 520, 420, 8, false), i * 90); burst(t[0], t[1], FXCOL.Plain, 30, 420, { shape: 'star', size: 8, spin: 8 }); await sleep(260); },
+  // ---- Ember ----
+  async wickflick(f, t) { await fxLayer(320, k => { const e = ease(k), mx = lerp(f[0], t[0], .5), my = Math.min(f[1], t[1]) - 120, ex = lerp(f[0], t[0], e), ey = lerp(f[1], t[1], e);
+      g.globalCompositeOperation = 'lighter'; for (const [c, w] of [['rgba(255,140,40,.35)', 22], ['rgba(255,200,80,.8)', 9], ['#fff4c4', 3]]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(f[0], f[1] - 40); g.quadraticCurveTo(mx, my, ex, ey); g.stroke(); } });
+    burst(t[0], t[1], FXCOL.Ember, 20, 300, { glow: true, shape: 'circ', ay: -300 }); await sleep(120); },
+  async cinderpounce(f, t) { B.lunge = { side: f === ME_C ? 'me' : 'foe', t0: NOW(), dur: 480 }; await sleep(240);
+    ringAt(t[0], t[1] + 40, '#ffb347', 20, 380, 420, 8); for (let i = 0; i < 26; i++) spawnP({ x: t[0] + rnd() * 160 - 80, y: t[1] - 140 - rnd() * 60, vy: 120 + rnd() * 200, ay: 300, shape: 'circ', size: 2 + rnd() * 3, col: pickc(FXCOL.Ember), glow: true, life: 800 }); shake(8, 260); await sleep(300); },
+  async hearthglow(f, t) {
+    await fxLayer(520, k => { g.globalCompositeOperation = 'lighter'; const r = 20 + k * 70, gr = g.createRadialGradient(f[0], f[1] - 30, 0, f[0], f[1] - 30, r); gr.addColorStop(0, 'rgba(255,250,210,.95)'); gr.addColorStop(.5, 'rgba(255,170,60,.6)'); gr.addColorStop(1, 'rgba(255,110,30,0)'); g.fillStyle = gr; g.fillRect(f[0] - r, f[1] - 30 - r, r * 2, r * 2); });
+    await fxLayer(300, k => { g.globalCompositeOperation = 'lighter'; const w = 50 * (1 - k * .6); glowStroke([[f[0], f[1] - 30], [t[0], t[1]]], ['rgba(255,140,40,.4)', 'rgba(255,210,100,.9)', '#ffffff'], [w * 1.6, w * .7, w * .25]); });
+    flash('#fff1c0', 200, .5); burst(t[0], t[1], FXCOL.Ember, 40, 420, { glow: true, ay: -260, shape: 'circ' }); shake(10, 300); },
+  async flaredash(f, t) { const L = f === ME_C ? 'me' : 'foe'; B.lunge = { side: L, t0: NOW(), dur: 560 };
+    for (let i = 0; i < 24; i++) setTimeout(() => { const k = i / 24; spawnP({ x: lerp(f[0], t[0], k) + rnd() * 20 - 10, y: lerp(f[1], t[1], k) + 30 + rnd() * 20, vy: -40 - rnd() * 60, shape: 'soft', size: 20 + rnd() * 14, col: pickc(['rgba(255,150,50,.9)', 'rgba(255,210,90,.9)']), glow: true, life: 600, wob: 10 }); }, i * 12);
+    await sleep(320); burst(t[0], t[1], FXCOL.Ember, 30, 380, { glow: true, ay: -300, shape: 'circ' }); shake(9, 280); await sleep(160); },
+  async sunforge(f, t) {
+    await fxLayer(700, k => { const y = lerp(-140, t[1] - 20, ease(k)), r = 70 + Math.sin(k * 20) * 4; g.globalCompositeOperation = 'lighter';
+      const gr = g.createRadialGradient(t[0], y, 0, t[0], y, r * 2.2); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(.35, 'rgba(255,200,80,.85)'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = gr; g.fillRect(t[0] - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
+      g.strokeStyle = 'rgba(255,230,140,.6)'; g.lineWidth = 6; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + k * 2; g.beginPath(); g.moveTo(t[0] + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1); g.lineTo(t[0] + Math.cos(a) * r * 1.8, y + Math.sin(a) * r * 1.8); g.stroke(); } });
+    flash('#ffffff', 300, .85); shake(16, 420); burst(t[0], t[1], FXCOL.Ember, 60, 520, { glow: true, ay: -200, shape: 'circ' }); ringAt(t[0], t[1], '#fff1a0', 30, 600, 500, 10); await sleep(260); },
+  // ---- Tide ----
+  async splashback(f, t) { for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (rnd() - .5) * 1.4; spawnP({ x: t[0], y: t[1] + 40, vx: Math.cos(a) * (200 + rnd() * 200), vy: Math.sin(a) * (300 + rnd() * 250), ay: 1300, shape: 'circ', size: 3 + rnd() * 4, col: pickc(FXCOL.Tide), life: 700 }); } ringAt(t[0], t[1] + 50, '#d8f0ff', 10, 260, 450, 4, false); await sleep(450); },
+  async undertow(f, t) { await fxLayer(640, k => { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + k * 9, r = 120 * (1 - k) + 10; g.fillStyle = pickc(FXCOL.Tide); g.globalAlpha = .8; g.beginPath(); g.arc(t[0] + Math.cos(a) * r, t[1] + Math.sin(a) * r * .55, 5 + (i % 3) * 2, 0, 7); g.fill(); }
+      g.globalAlpha = .5 * (1 - k); g.strokeStyle = '#7fc7ff'; g.lineWidth = 5; g.beginPath(); g.ellipse(t[0], t[1], 130 * (1 - k) + 20, 70 * (1 - k) + 10, 0, 0, 7); g.stroke(); });
+    burst(t[0], t[1], FXCOL.Tide, 22, 300, { shape: 'circ', ay: 800 }); shake(7, 220); },
+  async brinelash(f, t) { for (let s of [1, -1]) { await fxLayer(220, k => { const e = ease(k); g.strokeStyle = '#7fc7ff'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(t[0] - 90 * s, t[1] - 90); g.quadraticCurveTo(t[0] + 40 * s, t[1] - 40, lerp(t[0] - 90 * s, t[0] + 90 * s, e), lerp(t[1] - 90, t[1] + 70, e)); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke(); }); burst(t[0], t[1], FXCOL.Tide, 12, 260, { shape: 'circ', ay: 900 }); } },
+  async riptidecrash(f, t) {
+    await fxLayer(720, k => { const x = lerp(-260, 820, ease(k)), base = t[1] + 110; g.fillStyle = 'rgba(59,127,214,.85)'; g.beginPath(); g.moveTo(x - 400, base); for (let i = 0; i <= 20; i++) { const xx = x - 400 + i * 20, hh = Math.sin(i / 20 * Math.PI) * 220 * (1 - Math.abs(i - 14) / 20); g.lineTo(xx, base - hh); } g.lineTo(x, base); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(216,240,255,.9)'; for (let i = 0; i < 10; i++) { g.beginPath(); g.arc(x - 120 + i * 12, base - 170 + Math.sin(i + k * 20) * 10, 9, 0, 7); g.fill(); } });
+    shake(16, 420); burst(t[0], t[1], FXCOL.Tide, 50, 460, { shape: 'circ', ay: 900 }); },
+  // ---- Bloom ----
+  async seedspit(f, t) { const ps = []; for (let i = 0; i < 9; i++) ps.push(shot(f, t, { delay: i * 45, dur: 260, arc: 10, shape: 'circ', size: 5, col: '#c9a25a', onEnd: () => burst(t[0] + rnd() * 30 - 15, t[1] + rnd() * 30 - 15, ['#7ccf5a', '#c9a25a'], 3, 150, { shape: 'circ', size: 3 }) })); await Promise.all(ps); },
+  async thornlash(f, t) { for (const s of [1, -1]) { await fxLayer(240, k => { const e = ease(k), a = [t[0] - 110 * s, t[1] - 100], b = [lerp(a[0], t[0] + 110 * s, e), lerp(a[1], t[1] + 100, e)]; glowStroke([a, b], ['#2f6a28', '#7ccf5a'], [12, 5]);
+      g.fillStyle = '#f3e7cf'; for (let i = 1; i < 6; i++) { const q = i / 6 * e, px = lerp(a[0], t[0] + 110 * s, q), py = lerp(a[1], t[1] + 100, q); g.beginPath(); g.moveTo(px, py - 10); g.lineTo(px + 5, py); g.lineTo(px - 5, py); g.fill(); } }); burst(t[0], t[1], FXCOL.Bloom, 10, 260, { shape: 'leaf', spin: 10 }); } },
+  async vinesnare(f, t) { await fxLayer(700, k => { const e = ease(Math.min(1, k * 1.4)); for (let v = 0; v < 4; v++) { const ox = t[0] - 90 + v * 60, pts = []; for (let i = 0; i <= 12; i++) { const q = i / 12 * e; pts.push([ox + Math.sin(q * 9 + v) * 30, t[1] + 110 - q * 220]); } glowStroke(pts, ['#2f6a28', '#7ccf5a'], [11, 5]); if (e > .6) { g.fillStyle = '#9ce07a'; const [lx, ly] = pts[6]; g.beginPath(); g.ellipse(lx + 8, ly, 10, 5, .6, 0, 7); g.fill(); } } }); shake(6, 200); },
+  async petalgale(f, t) { for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, r = 40 + rnd() * 120; spawnP({ x: t[0] + Math.cos(a) * r, y: t[1] + Math.sin(a) * r * .6, vx: -Math.sin(a) * 420, vy: Math.cos(a) * 250 - 60, drag: 1.2, shape: 'leaf', size: 6 + rnd() * 4, spin: 14, col: pickc(['#f5a3c7', '#ffd1e0', '#ffffff', '#f7b8d2']), life: 900 + rnd() * 400 }); }
+    await fxLayer(700, k => { g.strokeStyle = `rgba(245,163,199,${.5 * (1 - k)})`; g.lineWidth = 4; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(t[0], t[1], 60 + i * 40 + k * 30, (60 + i * 40) * .5, k * 4 + i, 0, 4.5); g.stroke(); } }); shake(8, 260); },
+  // ---- Spark ----
+  async staticnip(f, t) { for (let i = 0; i < 4; i++) { await fxLayer(70, () => { const a = [t[0] + rnd() * 100 - 50, t[1] + rnd() * 80 - 40]; glowStroke(zig(a, [a[0] + rnd() * 60 - 30, a[1] + rnd() * 60 - 30], 4, 10), ['rgba(255,240,120,.5)', '#ffffff'], [6, 2]); }); burst(t[0], t[1], FXCOL.Spark, 4, 200, { shape: 'line', glow: true, size: 2, lw: 2 }); } },
+  async arcbolt(f, t) { for (let i = 0; i < 3; i++) { const pts = zig([f[0] + 30, f[1] - 30], t, 9, 26); await fxLayer(90, () => { g.globalCompositeOperation = 'lighter'; glowStroke(pts, ['rgba(255,240,140,.35)', 'rgba(255,250,200,.9)', '#ffffff'], [16, 6, 2]); }); flash('#fffbe0', 60, .35); await sleep(40); } burst(t[0], t[1], FXCOL.Spark, 26, 420, { shape: 'line', glow: true, size: 3, lw: 3 }); shake(8, 240); },
+  async joltring(f, t) { for (let i = 0; i < 4; i++) { setTimeout(() => ringAt(t[0], t[1], '#fff27a', 12, 360, 420, 5), i * 110); }
+    await fxLayer(520, k => { g.globalCompositeOperation = 'lighter'; const r = 20 + k * 150; const pts = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283; pts.push([t[0] + Math.cos(a) * (r + rnd() * 14), t[1] + Math.sin(a) * (r + rnd() * 14) * .6]); } glowStroke(pts, [`rgba(255,240,120,${.6 * (1 - k)})`, `rgba(255,255,255,${1 - k})`], [8, 2]); }); },
+  async stormclap(f, t) { await fxLayer(250, k => { g.fillStyle = `rgba(20,20,40,${.45 * Math.sin(Math.PI * k)})`; g.fillRect(-200, -200, 1040, 976); });
+    for (let i = 0; i < 5; i++) { B.bolts = [bolt(t), bolt([t[0] + rnd() * 120 - 60, t[1]])]; flash('#fffbe0', 90, .6); await sleep(70); B.bolts = null; await sleep(40); }
+    shake(16, 420); burst(t[0], t[1], FXCOL.Spark, 40, 520, { shape: 'line', glow: true, size: 3, lw: 3 }); },
+  // ---- Stone ----
+  async pebbletoss(f, t) { const ps = []; for (let i = 0; i < 4; i++) ps.push(shot(f, t, { delay: i * 90, dur: 380, arc: 120, shape: 'sq', size: 9, col: pickc(FXCOL.Stone), spin: 10, onEnd: () => burst(t[0], t[1], FXCOL.Stone, 5, 200, { shape: 'sq', size: 3, ay: 600 }) })); await Promise.all(ps); },
+  async boulderroll(f, t) { await fxLayer(560, k => { const e = k, x = lerp(f[0], t[0], e), y = lerp(f[1] + 50, t[1] + 40, e) - Math.abs(Math.sin(k * 9)) * 16, r = 46;
+      g.translate(x, y); g.rotate(k * 14); g.fillStyle = '#8a7a64'; g.strokeStyle = '#3e3a48'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-20, -30); g.lineTo(0, -4); g.lineTo(18, -22); g.moveTo(0, -4); g.lineTo(6, 30); g.stroke(); g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(-14, -16, 12, 0, 7); g.fill();
+      if (rnd() < .5) spawnP({ x: x, y: y + r, vx: rnd() * 80 - 40, vy: -40, shape: 'soft', size: 18, col: 'rgba(200,180,140,.5)', life: 500 }); });
+    shake(14, 360); burst(t[0], t[1] + 30, FXCOL.Stone, 26, 360, { shape: 'sq', size: 6, ay: 900, spin: 8 }); },
+  async shalespike(f, t) { await fxLayer(560, k => { const e = ease(Math.min(1, k * 2)); for (let i = 0; i < 5; i++) { const x = t[0] - 100 + i * 50, h = (60 + (i % 2) * 40) * e, base = t[1] + 110; g.fillStyle = i % 2 ? '#a8957a' : '#857a6b'; g.strokeStyle = '#3e3a48'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 18, base); g.lineTo(x, base - h - 30); g.lineTo(x + 18, base); g.closePath(); g.fill(); g.stroke(); } }); shake(10, 300); burst(t[0], t[1] + 90, FXCOL.Stone, 18, 320, { shape: 'sq', size: 5, ay: 900 }); },
+  async landslide(f, t) { for (let i = 0; i < 12; i++) spawnP({ x: t[0] + rnd() * 220 - 110, y: -60 - i * 40, vy: 300, ay: 2600, shape: 'sq', size: 18 + rnd() * 18, col: pickc(FXCOL.Stone), life: 560 + i * 35, spin: 6 });
+    await sleep(520); shake(18, 520); for (let i = 0; i < 3; i++) burst(t[0] + (i - 1) * 80, t[1] + 80, ['rgba(200,180,140,.8)', 'rgba(160,140,110,.8)'], 14, 260, { shape: 'soft', size: 22, ay: -60 }); await sleep(250); },
+  // ---- Gale ----
+  async gustsnip(f, t) { for (let i = 0; i < 2; i++) { await fxLayer(200, k => { const x = lerp(f[0], t[0], ease(k)), y = lerp(f[1], t[1], ease(k)) + (i ? 20 : -20); g.strokeStyle = 'rgba(233,251,247,.95)'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, 34, -1.2, 1.2); g.stroke(); g.strokeStyle = '#9fd8d0'; g.lineWidth = 3; g.beginPath(); g.arc(x - 6, y, 26, -1, 1); g.stroke(); }); burst(t[0], t[1], FXCOL.Gale, 8, 260, { shape: 'leaf', size: 4, spin: 10 }); } },
+  async feathercut(f, t) { const ps = []; for (let i = 0; i < 8; i++) ps.push(shot(f, [t[0] + rnd() * 60 - 30, t[1] + rnd() * 60 - 30], { delay: i * 40, dur: 320, arc: 30 + rnd() * 60, wave: 8, shape: 'leaf', size: 10, spin: 4, col: '#ffffff' })); await Promise.all(ps);
+    await fxLayer(160, k => glowStroke([[t[0] - 80, t[1] - 70], [lerp(t[0] - 80, t[0] + 80, k), lerp(t[1] - 70, t[1] + 70, k)]], ['rgba(159,216,208,.5)', '#ffffff'], [10, 3])); },
+  async cyclone(f, t) { await fxLayer(900, k => { const h = 260, base = t[1] + 110; for (let i = 0; i < 14; i++) { const q = i / 14, y = base - q * h, w = 20 + q * 110, off = Math.sin(k * 14 + q * 6) * 16; g.strokeStyle = `rgba(233,251,247,${.75 - q * .3})`; g.lineWidth = 5; g.beginPath(); g.ellipse(t[0] + off, y, w * (.6 + .4 * Math.min(1, k * 3)), w * .22, 0, 0, 7); g.stroke(); }
+      if (rnd() < .6) spawnP({ x: t[0] + rnd() * 80 - 40, y: base - rnd() * h, vx: rnd() * 600 - 300, vy: -100, shape: 'leaf', size: 5, col: pickc(['#ffffff', '#9fd8d0', '#7ccf5a']), life: 500, spin: 14 }); }); shake(10, 320); },
+  // ---- Hush ----
+  async hollowwhisper(f, t) { const ps = []; for (let i = 0; i < 5; i++) ps.push(shot(f, t, { delay: i * 90, dur: 560, arc: 40 + i * 12, wave: 26, shape: 'soft', size: 22, col: 'rgba(183,166,240,.9)', glow: true })); await Promise.all(ps); ringAt(t[0], t[1], '#b7a6f0', 10, 240, 500, 5); },
+  async gloombite(f, t) { B.dark = NOW(); await fxLayer(380, k => { const c = k < .6 ? 90 - ease(k / .6) * 82 : 8; for (const s of [-1, 1]) { g.fillStyle = '#2a1e40'; g.strokeStyle = '#b7a6f0'; g.lineWidth = 3; g.beginPath(); g.ellipse(t[0], t[1] + s * (c + 30), 110, 40, 0, s < 0 ? Math.PI : 0, s < 0 ? 2 * Math.PI : Math.PI); g.fill(); g.stroke();
+      g.fillStyle = '#f3eefc'; for (let i = 0; i < 6; i++) { const x = t[0] - 75 + i * 30, y = t[1] + s * c; g.beginPath(); g.moveTo(x - 9, y + s * 6); g.lineTo(x, y - s * 22); g.lineTo(x + 9, y + s * 6); g.fill(); } } }); shake(10, 260); burst(t[0], t[1], FXCOL.Hush, 14, 260, { shape: 'soft', size: 14 }); },
+  async silencefall(f, t) { B.dark = NOW(); await fxLayer(760, k => { const e = ease(Math.min(1, k * 1.6)), h = e * 360; const gr = g.createLinearGradient(0, t[1] - 220, 0, t[1] - 220 + h); gr.addColorStop(0, 'rgba(40,28,80,.0)'); gr.addColorStop(1, 'rgba(107,91,154,.75)'); g.fillStyle = gr; g.fillRect(t[0] - 130, t[1] - 220, 260, h);
+      g.strokeStyle = 'rgba(230,226,245,.5)'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { const x = t[0] - 120 + i * 30; g.beginPath(); g.moveTo(x, t[1] - 220); g.lineTo(x + Math.sin(k * 6 + i) * 6, t[1] - 220 + h); g.stroke(); } }); shake(12, 360); },
+  async voidhymn(f, t) { B.dark = NOW(); await fxLayer(900, k => { const r = 14 + Math.min(1, k * 2) * 46; g.fillStyle = '#0c0814'; g.beginPath(); g.arc(t[0], t[1], r, 0, 7); g.fill(); g.strokeStyle = `rgba(183,166,240,${.9})`; g.lineWidth = 4; g.beginPath(); g.arc(t[0], t[1], r + 4, 0, 7); g.stroke();
+      for (let i = 0; i < 3; i++) { g.strokeStyle = `rgba(183,166,240,${.4 - i * .1})`; g.lineWidth = 3; g.beginPath(); g.ellipse(t[0], t[1], r * (2 + i) + Math.sin(k * 10) * 6, r * (.8 + i * .4), k * 3, 0, 7); g.stroke(); }
+      if (rnd() < .9) { const a = rnd() * 6.283, d = 200; spawnP({ x: t[0] + Math.cos(a) * d, y: t[1] + Math.sin(a) * d * .6, vx: -Math.cos(a) * 420, vy: -Math.sin(a) * 250, shape: 'circ', size: 3, col: pickc(FXCOL.Hush), glow: true, life: 470 }); } });
+    flash('#2a1e40', 260, .6); shake(14, 420); },
+};
+// status moves: a little show on top of the stat arrows
+const STATUS_FX = {
+  async bristle(a) { const c = ctr(sideOf(a)); await fxLayer(420, k => { g.strokeStyle = '#e05a3a'; g.lineWidth = 4; g.lineCap = 'round'; for (let i = 0; i < 12; i++) { const an = i / 12 * 6.283, r0 = 60, r1 = 60 + ease(k) * 40; g.beginPath(); g.moveTo(c[0] + Math.cos(an) * r0, c[1] + Math.sin(an) * r0 * .8); g.lineTo(c[0] + Math.cos(an) * r1, c[1] + Math.sin(an) * r1 * .8); g.stroke(); } }); },
+  async glare(a, d) { const f = ctr(sideOf(a)), t = ctr(sideOf(d)); await fxLayer(420, k => { g.globalCompositeOperation = 'lighter'; for (const o of [-14, 14]) glowStroke([[f[0] + o, f[1] - 50], [lerp(f[0], t[0], ease(k)) + o, lerp(f[1] - 50, t[1], ease(k))]], ['rgba(255,60,60,.35)', '#ff8a7a'], [10, 3]); }); B.hit[sideOf(d)] = NOW(); },
+  async lullaby(a, d) { const f = ctr(sideOf(a)), t = ctr(sideOf(d)); await fxLayer(900, k => { for (let i = 0; i < 5; i++) { const q = Math.min(1, Math.max(0, k * 1.6 - i * .12)), x = lerp(f[0], t[0], q) + Math.sin(q * 10 + i) * 20, y = lerp(f[1] - 60, t[1] - 40, q) - Math.sin(Math.PI * q) * 60; noteGlyph(x, y, 30, i % 2 ? '#b7a6f0' : '#f3eefc', q > 0 && q < 1 ? 1 : 0); } }); },
+  async catnap(a) { const c = ctr(sideOf(a)); await fxLayer(1000, k => { for (let i = 0; i < 3; i++) { const q = (k * 1.5 - i * .25); if (q < 0 || q > 1) continue; g.globalAlpha = 1 - q; g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 3; g.font = fontOf(22 + i * 8); const x = c[0] + 40 + i * 22 + Math.sin(q * 6) * 8, y = c[1] - 80 - q * 60 - i * 10; g.strokeText('Z', x, y); g.fillText('Z', x, y); } }); },
+  async emberward(a) { const c = ctr(sideOf(a)); await fxLayer(700, k => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283 + k * 8, x = c[0] + Math.cos(an) * 90, y = c[1] + 30 + Math.sin(an) * 30; const gr = g.createRadialGradient(x, y, 0, x, y, 18); gr.addColorStop(0, 'rgba(255,200,90,.9)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(x - 18, y - 18, 36, 36); } }); },
+  async mistshell(a) { const c = ctr(sideOf(a)); await fxLayer(800, k => { const e = ease(Math.min(1, k * 2)); g.globalAlpha = .6 * (1 - Math.max(0, k - .7) / .3); const gr = g.createRadialGradient(c[0] - 30, c[1] - 40, 10, c[0], c[1], 110 * e); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(.8, 'rgba(127,199,255,.25)'); gr.addColorStop(1, 'rgba(127,199,255,.6)'); g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], 110 * e, 0, 7); g.fill(); g.strokeStyle = 'rgba(216,240,255,.9)'; g.lineWidth = 3; g.stroke(); }); },
+  async rootdown(a) { const c = ctr(sideOf(a)); await fxLayer(700, k => { const e = ease(k); for (let i = 0; i < 6; i++) { const x0 = c[0] - 50 + i * 20, pts = []; for (let j = 0; j <= 8; j++) { const q = j / 8 * e; pts.push([x0 + Math.sin(q * 8 + i) * 14 + (i - 2.5) * q * 30, c[1] + 70 + q * 60]); } glowStroke(pts, ['#5a3a20', '#8a5a30'], [7, 3]); } if (rnd() < .5) spawnP({ x: c[0] + rnd() * 120 - 60, y: c[1] + 80, vy: -90, shape: 'plus', size: 5, col: '#9ce07a', glow: true, life: 700 }); }); },
+  async overcharge(a) { const c = ctr(sideOf(a)); await fxLayer(700, () => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const an = rnd() * 6.283, p0 = [c[0] + Math.cos(an) * 30, c[1] + Math.sin(an) * 30], p1 = [c[0] + Math.cos(an) * 110, c[1] + Math.sin(an) * 90]; glowStroke(zig(p0, p1, 5, 12), ['rgba(255,240,120,.4)', '#ffffff'], [7, 2]); } }); flash('#fffbe0', 120, .3); },
+  async stoneskin(a) { const c = ctr(sideOf(a)); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283; spawnP({ x: c[0] + Math.cos(an) * 200, y: c[1] + Math.sin(an) * 150, vx: -Math.cos(an) * 560, vy: -Math.sin(an) * 420, drag: 3, shape: 'sq', size: 16, col: pickc(FXCOL.Stone), life: 520, spin: 6 }); } await sleep(420); shake(6, 200); },
+  async updraft(a) { const c = ctr(sideOf(a)); await fxLayer(700, k => { for (let i = 0; i < 8; i++) { const y = c[1] + 100 - ((k * 260 + i * 34) % 260), w = 40 + i * 6; g.strokeStyle = 'rgba(233,251,247,.7)'; g.lineWidth = 3; g.beginPath(); g.ellipse(c[0], y, w, w * .25, 0, 0, 3.6); g.stroke(); } }); },
+  async muffle(a, d) { const t = ctr(sideOf(d)); B.dark = NOW(); for (let i = 0; i < 16; i++) spawnP({ x: t[0] + rnd() * 160 - 80, y: t[1] + rnd() * 120 - 40, vx: rnd() * 40 - 20, vy: -20, shape: 'soft', size: 40 + rnd() * 30, col: 'rgba(107,91,154,.55)', life: 1000, fadeIn: 200, wob: 10 }); await sleep(500); },
+};
+for (const k in MV) MV[k].id = k;
+
 async function playMove(a, d, mv) {
   const sa = sideOf(a), sd = sideOf(d), from = ctr(sa), to = ctr(sd), C = FXCOL[mv.type], big = mv.pow >= 85, T = mv.type;
   B.lunge = { side: sa, t0: NOW(), dur: T === 'Plain' ? 380 : 300 };
   await sleep(T === 'Plain' ? 190 : 150);
+  if (MOVE_FX[mv.id]) return MOVE_FX[mv.id](from, to);
   if (T === 'Ember') {
     const ps = []; for (let i = 0; i < (big ? 7 : 4); i++) ps.push(shot(from, to, { delay: i * 60, dur: 340, arc: (i % 2 ? 1 : -1) * (30 + i * 10), shape: 'soft', size: big ? 30 : 22, col: 'rgba(255,170,60,1)', glow: true, trail: C, onEnd: () => burst(to[0], to[1], C, 8, 240, { glow: true, shape: 'circ', ay: -320 }) }));
     await Promise.all(ps); burst(to[0], to[1], C, big ? 44 : 26, 340, { glow: true, ay: -280, shape: 'circ' });
