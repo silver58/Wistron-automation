@@ -70,8 +70,9 @@ const INK = '#2a2230';
 
 // ================= data: types, moves, kith =================
 const STRONG = { Ember: ['Bloom', 'Hush'], Tide: ['Ember', 'Stone'], Bloom: ['Tide', 'Stone'], Spark: ['Tide', 'Gale'],
-  Stone: ['Ember', 'Spark', 'Gale'], Gale: ['Bloom', 'Hush'], Hush: ['Spark', 'Plain'], Plain: [] };
-const TYPE_COL = { Ember: '#d9542a', Tide: '#3b7fd6', Bloom: '#3f8f35', Spark: '#c79400', Stone: '#85735c', Gale: '#2e9a92', Hush: '#6b5b9a', Plain: '#8a7f76' };
+  Stone: ['Ember', 'Spark', 'Gale'], Gale: ['Bloom', 'Hush', 'Haze'], Hush: ['Spark', 'Plain'], Plain: [], Haze: ['Plain', 'Spark', 'Bloom'] };
+STRONG.Tide.push('Haze');
+const TYPE_COL = { Ember: '#d9542a', Tide: '#3b7fd6', Bloom: '#3f8f35', Spark: '#c79400', Stone: '#85735c', Gale: '#2e9a92', Hush: '#6b5b9a', Plain: '#8a7f76', Haze: '#c2449a' };
 const eff = (a, d) => STRONG[a].includes(d) ? 2 : STRONG[d].includes(a) ? .5 : 1;
 
 const MV = {
@@ -120,6 +121,16 @@ const MV = {
   gloombite: { name: 'Gloom Bite', type: 'Hush', pow: 60, acc: 100 },
   muffle: { name: 'Muffle', type: 'Hush', pow: 0, acc: 100, foe: 'atk', amt: -2 },
   voidhymn: { name: 'Void Hymn', type: 'Hush', pow: 95, acc: 85 },
+  // ---- Haze: moves that change how a Kith feels, and so how it behaves ----
+  smokepuff: { name: 'Smoke Puff', type: 'Haze', pow: 40, acc: 100, mood: 'mellow', mc: .2 },
+  sporeshot: { name: 'Spore Shot', type: 'Haze', pow: 60, acc: 100, mood: 'dazed', mc: .25 },
+  feverrush: { name: 'Fever Rush', type: 'Haze', pow: 75, acc: 95, mood: 'wired', mc: .2 },
+  comedown: { name: 'Comedown', type: 'Haze', pow: 95, acc: 85, mood: 'paranoid', mc: .25 },
+  clearhead: { name: 'Clear Head', type: 'Haze', pow: 0, acc: 100, self: 'def', amt: 1, cure: true, note: 'Shakes off any mood and raises its Defense.' },
+  dizzyspores: { name: 'Dizzy Spores', type: 'Haze', pow: 0, acc: 90, mood: 'dazed', note: 'Makes the foe DAZED: it may stumble and hurt itself.' },
+  mellowsmoke: { name: 'Mellow Smoke', type: 'Haze', pow: 0, acc: 90, mood: 'mellow', note: 'Makes the foe MELLOW: weaker hits, and it may just lie back and do nothing.' },
+  rushdust: { name: 'Rush Dust', type: 'Haze', pow: 0, acc: 90, mood: 'wired', note: 'Makes the foe WIRED: fast but reckless, it may use the wrong move, then it crashes.' },
+  creepingdread: { name: 'Creeping Dread', type: 'Haze', pow: 0, acc: 90, mood: 'paranoid', note: 'Makes the foe PARANOID: it may cower instead of attacking, and its aim gets shaky.' },
 };
 
 // ---- 32 Kith families, three stages each. key: which drawing in RD · cat: meat/hide market category ----
@@ -198,6 +209,15 @@ const FAMILIES = [
     prof: [1, .95, 1, 1], evo: [14, 30], also: 'Hush', dex: ['A puffball owlet. It falls asleep halfway through hooting.', 'An owl that watches the village pond every morning. It never forgets a face.', 'A great horned owl with spectacle markings. Scholars come from afar to ask it questions.'] },
   { key: 'bear', t: 'Plain', cat: 'game', n: ['Cubbit', 'Bruin', 'Grizzlord'], look: { body: '#8a6a4a', belly: '#d8bc98', acc: '#5a4030', acc2: '#ffcf4a' }, ov: [0, { body: '#7a5a3e' }, { body: '#6a4a32' }],
     prof: [1.25, 1.2, 1.05, .6], evo: [16, 32], also: 'Stone', dex: ['A round bear cub that tumbles more than it walks.', 'Wrestles trees for fun. The trees usually win.', 'A grizzly that rears taller than a house. It is gentle, until it isn\'t.'] },
+  // ===== Haze: bred by the gangs of Brindlewick for their smoke, spores and dust =====
+  { key: 'shroom', t: 'Haze', cat: 'bug', n: ['Sporelet', 'Fungrin', 'Mycelord'], look: { body: '#ece0cc', belly: '#fff8ea', acc: '#c2449a', acc2: '#ffe36a' }, ov: [0, { acc: '#b03a8e' }, { acc: '#8e2a7a', body: '#e0d2bc' }], sig: 'dizzyspores',
+    prof: [1.1, .95, 1.1, .75], evo: [15, 31], also: 'Bloom', dex: ['A toadstool sprout. Anyone who sniffs its cap walks into walls for an hour.', 'It waves its cap and the air fills with glittering spores. The Lilac Wake farms them in cellars.', 'A towering mushroom lord. Its spores make whole fields of Kith forget which way is up.'] },
+  { key: 'sloth', t: 'Haze', cat: 'game', n: ['Puffloth', 'Hazesloth', 'Nimbuloth'], look: { body: '#a8927c', belly: '#e6d8c4', acc: '#5a4636', acc2: '#e4f4ea' }, ov: [0, { body: '#9a8470' }, { body: '#8c7662', acc2: '#d8eee4' }], sig: 'mellowsmoke',
+    prof: [1.3, .85, 1.1, .6], evo: [16, 32], also: 'Hush', dex: ['A baby sloth curled up on its own puff of smoke. It has never once been in a hurry.', 'Breathes out sweet smoke rings. Anything that breathes them in forgets it was angry.', 'Lounges on a cloud it made itself. Gangs used to keep one in every back room to calm the fighters down.'] },
+  { key: 'hummer', t: 'Haze', cat: 'fowl', n: ['Buzzbill', 'Jitterwing', 'Rushcomet'], look: { body: '#2fb89a', belly: '#f8f0e8', acc: '#ff4a7a', acc2: '#fff27a' }, ov: [0, { body: '#27a88c' }, { body: '#1f9880', acc: '#ff3a6a' }], sig: 'rushdust',
+    prof: [.85, 1.05, .75, 1.4], evo: [14, 30], also: 'Gale', dex: ['A hummingbird chick that has never stopped moving. Its heart beats a thousand times a minute.', 'Sheds a glittering dust as it zips about. The Redline Crew sells it by the pinch.', 'A comet of a bird with a streaming tail. It burns so fast it is always one crash away from falling.'] },
+  { key: 'tarsier', t: 'Haze', cat: 'game', n: ['Peepit', 'Skittersier', 'Vigilurk'], look: { body: '#b08a62', belly: '#ecd6b4', acc: '#6a4a32', acc2: '#9affd0' }, ov: [0, { body: '#a07c56' }, { body: '#8a6a4a' }], sig: 'creepingdread',
+    prof: [.9, 1.05, .95, 1.15], evo: [15, 31], also: 'Spark', dex: ['A tiny tarsier with enormous eyes. It never blinks, in case it misses something.', 'Clings to branches and stares. Kith that meet its eyes start checking over their shoulders.', 'The spots on its ears and tail look like eyes. It is never sure it isn\'t being watched.'] },
 ];
 // ---- legendaries: one of each exists. Quietus is part of the story; the rest sleep in shrines ----
 const LEGENDS = [
@@ -214,7 +234,8 @@ const LEGENDS = [
 const POOL = { Ember: ['wickflick', 'cinderpounce', 'flaredash', 'sunforge', 'emberward'], Tide: ['splashback', 'brinelash', 'undertow', 'riptidecrash', 'mistshell'],
   Bloom: ['seedspit', 'vinesnare', 'thornlash', 'petalgale', 'rootdown'], Spark: ['staticnip', 'joltring', 'arcbolt', 'stormclap', 'overcharge'],
   Stone: ['pebbletoss', 'shalespike', 'boulderroll', 'landslide', 'stoneskin'], Gale: ['gustsnip', 'feathercut', 'squall', 'cyclone', 'updraft'],
-  Hush: ['hollowwhisper', 'gloombite', 'silencefall', 'voidhymn', 'muffle'], Plain: ['bump', 'quickjab', 'headlong', 'haymaker', 'catnap'] };
+  Hush: ['hollowwhisper', 'gloombite', 'silencefall', 'voidhymn', 'muffle'], Plain: ['bump', 'quickjab', 'headlong', 'haymaker', 'catnap'],
+  Haze: ['smokepuff', 'sporeshot', 'feverrush', 'comedown', 'clearhead'] };
 const genLearn = (t, also) => { const p = POOL[t], a = POOL[also || 'Plain']; return [[1, 'bump'], [4, 'glare'], [7, p[0]], [11, p[4]], [15, p[1]], [21, a[1]], [26, p[2]], [33, 'quickjab'], [40, p[3]]]; };
 const PARTNER_LEARN = [[[1, 'bump'], [1, 'wickflick'], [7, 'bristle'], [11, 'cinderpounce'], [15, 'glare'], [19, 'hearthglow']], [[1, 'bump'], [1, 'wickflick'], [1, 'cinderpounce'], [17, 'hearthglow'], [24, 'flaredash'], [30, 'emberward']], [[1, 'wickflick'], [1, 'cinderpounce'], [1, 'hearthglow'], [33, 'sunforge'], [40, 'quickjab']]];
 const STAGE_TOTAL = [185, 300, 430], STAGE_RATE = [190, 90, 35], STAGE_XP = [60, 150, 240], STAGE_TINT = [.08, 0, -.1], STAGE_UNSCALE = [1 / .8, 1 / .91, 1];
@@ -225,6 +246,7 @@ FAMILIES.forEach((f, fi) => f.n.forEach((name, s) => {
   const sum = f.prof.reduce((x, y) => x + y);
   SP[id] = { name, type: f.t, base: f.prof.map(v => Math.round(STAGE_TOTAL[s] * v / sum * (f.partner ? 1.3 : 1))), xp: STAGE_XP[s], rate: f.partner ? 0 : STAGE_RATE[s],
     learn: f.partner ? PARTNER_LEARN[s].slice() : genLearn(f.t, f.also), look, dex: f.dex[s], fam: fi, stage: s };
+  if (f.sig) { SP[id].learn.push([9, f.sig]); SP[id].learn.sort((a, b) => a[0] - b[0]); }
   if (s < 2) SP[id].evo = [f.n[s + 1].toLowerCase(), f.evo[s]];
   ALSO[id] = [f.also || 'Plain'];
 }));
@@ -233,7 +255,7 @@ LEGENDS.forEach(L => {
   SP[L.id] = { name: L.name, type: L.t, base: L.base, xp: L.story ? 250 : 300, rate: L.story ? 45 : 12, legend: true,
     learn: L.learn || [[1, POOL[L.t][1]], [1, POOL[L.t][2]], [1, 'glare'], [1, POOL[L.t][3]], [50, 'haymaker']],
     look: Object.assign({}, L.look, { plan: 'roster', rk: L.key, stage: 2, big: true, etype: L.t, v: { scale: 1 } }), dex: L.dex };
-  ALSO[L.id] = L.also || ['Plain', 'Ember', 'Tide', 'Bloom', 'Spark', 'Stone', 'Gale', 'Hush'];
+  ALSO[L.id] = L.also || ['Plain', 'Ember', 'Tide', 'Bloom', 'Spark', 'Stone', 'Gale', 'Hush', 'Haze'];
 });
 const DEX_ORDER = Object.keys(SP);
 const wildForm = (id, lv) => { while (SP[id].evo && lv >= SP[id].evo[1]) id = SP[id].evo[0]; return id; };
@@ -280,6 +302,7 @@ const ITEMS = {
   tonic: { name: 'Tonic', price: 800, heal: 90, col: '#e05a5a', desc: 'Restores 90 HP.' },
   hypersalve: { name: 'Hyper Salve', price: 1200, heal: 160, col: '#a05ad0', desc: 'Restores 160 HP.' },
   fulltonic: { name: 'Full Tonic', price: 2000, heal: 9999, col: '#f2c23c', desc: 'Restores all HP.' },
+  clearwater: { name: 'Clear Water', price: 250, cure: true, col: '#8fe0ff', desc: 'Washes out any mood: Dazed, Mellow, Wired or Paranoid.' },
   draught: { name: 'Ember Draught', price: 1500, revive: true, col: '#ff8a3a', desc: 'Once said to revive the fallen. It never did.' },
 };
 
@@ -1384,6 +1407,151 @@ RD.bear = (k, st) => { // a round cub that grows into a towering rearing bear
   }
 };
 // ---------- LEGENDARIES ----------
+// ===== Haze: the Kith the gangs breed for their smoke, spores and dust =====
+RD.shroom = (k, st) => { // a toadstool sprout that grows into a towering, spore-crowned mushroom lord
+  const { poly, oval, cap, tube, blob, ring, eyes, mouth, B, Be, A, A2, Dk } = k, gill = shade(A, -.35);
+  const spots = list => list.forEach(([x, y, r]) => oval(x, y, r, r * .8, A2, 0, true));
+  const spores = list => list.forEach(([x, y, r]) => { oval(x, y, r, r, A2, 0, true); });
+  if (st === 0) {
+    oval(26, 60, 4.4, 2.4, Dk); oval(38, 60, 4.4, 2.4, Dk);
+    blob(32, 50, 10, 10, 14, .08, B, 2); oval(31, 53, 6, 5, Be);
+    poly([[11, 41], [20, 44, 32, 44], [44, 44, 53, 41], [32, 47, 11, 41]], gill);
+    poly([[11, 41], [12, 21, 32, 19], [52, 21, 53, 41], [32, 45, 11, 41]], A);
+    oval(24, 27, 6, 3, shade(A, .25), -.4);
+    spots([[22, 31, 3.4], [35, 25, 2.6], [44, 33, 2.4], [31, 37, 2]]);
+    spores([[9, 28, 1.3], [5, 36, 1], [56, 26, 1.2], [58, 34, .9]]);
+    eyes([[27, 51, 'cute'], [35, 51, 'cute']], 4.6, 5.2); mouth(29, 57, 'smile');
+  } else if (st === 1) {
+    tube([[27, 50], [25, 56], [24, 61]], 3, 2.6, Dk); tube([[37, 50], [39, 56], [40, 61]], 3, 2.6, Dk);
+    oval(24, 61, 4, 1.8, Dk); oval(40, 61, 4, 1.8, Dk);
+    cap(40, 42, 47, 49, 2.4, 2, shade(B, -.15)); oval(47, 50, 2.4, 2.2, shade(B, -.15));
+    oval(32, 45, 10, 12, B); oval(30, 48, 6, 8, Be);
+    cap(24, 42, 16, 47, 2.4, 2, B); oval(15, 48, 2.6, 2.4, B);
+    poly([[6, 30], [20, 34, 32, 33], [46, 34, 58, 30], [32, 37, 6, 30]], gill);
+    for (let i = 0; i < 7; i++) k.stroke([[12 + i * 6.6, 31.5], [14 + i * 5.8, 34]], .7, shade(gill, -.2));
+    poly([[6, 30], [5, 18, 18, 11], [30, 4, 44, 9], [58, 15, 58, 30], [46, 26, 40, 30], [32, 27, 24, 30], [14, 26, 6, 30]], A);
+    oval(22, 14, 7, 2.6, shade(A, .25), -.35);
+    spots([[16, 21, 3], [28, 13, 2.6], [40, 15, 3.2], [50, 22, 2.2], [33, 23, 2]]);
+    ring(10, 8, 3, 1, A2, 0, 5, true); ring(54, 6, 2.4, .9, A2, 1, 6, true); spores([[3, 22, 1], [61, 26, 1.1], [58, 40, .9]]);
+    eyes([[27, 42, 'glow'], [35, 42, 'glow']], 4, 4.6); mouth(29, 48, 'smile');
+  } else {
+    tube([[26, 46], [22, 54], [16, 62]], 4, 1.6, Dk); tube([[38, 46], [43, 54], [49, 62]], 4, 1.6, Dk); tube([[32, 50], [32, 62]], 3.4, 1.6, shade(Dk, -.1));
+    for (const [x, d] of [[16, -1], [49, 1], [32, 0]]) { k.stroke([[x, 62], [x + d * 4 - 3, 63]], 1, Dk); k.stroke([[x, 62], [x + d * 4 + 3, 63]], 1, Dk); }
+    tube([[42, 30], [50, 38], [56, 48]], 3, 1.2, shade(B, -.18)); oval(56, 49, 2.2, 2.2, A2, 0, true);
+    oval(32, 36, 11, 15, B); oval(30, 40, 6, 9, Be);
+    oval(43, 40, 6, 2.2, A, -.2); oval(43, 41, 5, 1, gill, -.2); oval(21, 46, 4.6, 1.8, A, .2); oval(21, 47, 4, .8, gill, .2);
+    tube([[23, 30], [14, 38], [9, 48]], 3, 1.2, B); oval(9, 49, 2.2, 2.2, A2, 0, true);
+    poly([[2, 23], [20, 28, 32, 28], [44, 28, 62, 23], [32, 31, 2, 23]], gill);
+    for (let i = 0; i < 9; i++) k.stroke([[7 + i * 6.2, 24.5], [10 + i * 5.5, 28.5]], .7, shade(gill, -.2));
+    poly([[2, 23], [3, 9, 18, 5], [32, 0, 46, 5], [61, 9, 62, 23], [52, 19, 46, 23], [39, 20, 32, 23], [25, 20, 18, 23], [10, 19, 2, 23]], A);
+    oval(18, 8, 8, 2.6, shade(A, .25), -.3);
+    poly([[26, 4], [28, -2, 33, -2], [38, -2, 38, 4]], shade(A, -.15)); oval(32, -1, 2, 1.4, A2, 0, true);
+    spots([[10, 15, 3.2], [22, 9, 2.8], [36, 7, 3.4], [49, 11, 2.8], [56, 18, 2.2], [29, 17, 2.4], [42, 17, 2]]);
+    ring(6, 34, 3.4, 1, A2, 0, 5, true); ring(58, 32, 2.8, 1, A2, 2, 7, true); spores([[62, 40, 1], [2, 42, 1.1], [52, 56, .9]]);
+    eyes([[26, 33, 'glow'], [35, 33, 'glow']], 3.8, 4.4); mouth(28, 40, 'line');
+  }
+};
+RD.sloth = (k, st) => { // a sleepy sloth on a puff of smoke; its final form lounges on a whole cloud with a smoke mane
+  const { poly, oval, cap, tube, smoke, eyes, mouth, B, Be, A, A2 } = k, far = shade(B, -.18), claw = '#f0e6d0', moss = '#7aa86a';
+  const halo = (x, y, rx, ry, w) => k.shape(c => { c.lineWidth = w; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.stroke(); }, A2, true);
+  const head = (x, y, r) => { oval(x, y, r, r * .9, B); oval(x - r * .15, y + r * .1, r * .8, r * .7, Be); oval(x - r * .5, y, r * .36, r * .17, A, -.25); oval(x + r * .25, y, r * .36, r * .17, A, .25); oval(x - r * .15, y + r * .42, r * .16, r * .11, SKIN.NOSE); };
+  if (st === 0) {
+    smoke(32, 57, 14, A2, 2); smoke(18, 58, 8, shade(A2, -.06), 5); smoke(46, 58, 9, shade(A2, -.06), 7);
+    oval(34, 47, 12, 9.5, B); for (let i = 0; i < 4; i++) k.spike(38 + i * 3, 39, 3, -1.2, 1.2, far);
+    head(24, 39, 10);
+    cap(27, 49, 38, 51, 2.6, 2.4, shade(B, -.08)); k.claws(37, 52, 3, claw, .5);
+    halo(42, 24, 4.6, 1.8, 1.4); halo(48, 15, 3, 1.2, 1.1);
+    eyes([[18.5, 39, 'sleepy'], [26.5, 39, 'sleepy']], 4.4, 4.8); mouth(21, 45, 'smile');
+  } else if (st === 1) {
+    smoke(32, 59, 16, A2, 3); smoke(16, 60, 8, shade(A2, -.06), 6); smoke(48, 60, 9, shade(A2, -.06), 8);
+    tube([[42, 34], [48, 44], [49, 53]], 3, 2.4, far); k.claws(47, 55, 3, claw, 1.6);
+    oval(26, 54, 6, 3.8, shade(B, -.1)); oval(40, 54, 6, 3.8, far);
+    oval(33, 42, 12, 14, B); oval(31, 45, 7, 9, Be); oval(41, 35, 4, 2.6, moss, .3); oval(38, 50, 3, 2, moss);
+    tube([[24, 36], [16, 44], [14, 53]], 3, 2.4, B); k.claws(11, 55, 3, claw, 1.9);
+    head(26, 26, 10);
+    halo(27, 12, 8, 2.4, 1.6);
+    eyes([[20.5, 26, 'sleepy'], [28.5, 26, 'sleepy']], 4.2, 4.6); mouth(23, 32, 'smile');
+  } else {
+    smoke(32, 56, 21, A2, 4); smoke(10, 57, 11, shade(A2, -.06), 9); smoke(54, 57, 11, shade(A2, -.06), 11);
+    tube([[44, 36], [52, 26], [48, 16]], 3.4, 2.8, far); k.claws(47, 14, 3, claw, -1.2);
+    oval(38, 42, 17, 12, B, -.2); oval(34, 46, 10, 7, Be, -.2); oval(48, 38, 5, 3, moss, -.3); oval(44, 50, 4, 2, moss);
+    for (let i = 0; i < 5; i++) k.spike(36 + i * 4, 31 - i * .5, 4, -1.3 + i * .1, 1.4, shade(B, -.1));
+    smoke(20, 22, 15, shade(A2, -.12), 13);
+    tube([[28, 44], [18, 49], [11, 55]], 3.4, 2.8, B); k.claws(8, 57, 3, claw, 1.9);
+    head(20, 26, 11);
+    halo(52, 12, 5, 2, 1.4); halo(58, 4, 3.4, 1.4, 1.1);
+    eyes([[13.5, 26, 'sleepy'], [22.5, 26, 'sleepy']], 4.6, 5); mouth(16, 33, 'smile');
+  }
+};
+RD.hummer = (k, st) => { // a buzzing hummingbird chick that becomes a jittering hoverer, then a streaking comet
+  const { poly, oval, spike, tube, blob, eyes, mouth, B, Be, A, A2 } = k, bill = '#3a2a32', blur = shade(B, .62), blur2 = shade(B, .78);
+  const buzz = (x, y, len, list) => list.forEach((a, i) => oval(x + Math.cos(a) * len * .5, y + Math.sin(a) * len * .5, len * .55, len * .16, i % 2 ? blur : blur2, a));
+  const jit = list => list.forEach(([x, y, a]) => k.stroke([[x, y], [x + Math.cos(a) * 4, y + Math.sin(a) * 4]], 1.2, A2, true));
+  if (st === 0) {
+    buzz(40, 38, 22, [-1.1, -.8, -.5, -.2]);
+    k.stroke([[29, 56], [28, 61]], 1.4, bill); k.stroke([[36, 56], [36, 61]], 1.4, bill);
+    blob(33, 46, 12, 12, 14, .12, B, 3); oval(31, 50, 7, 6, Be); oval(26, 47, 5, 3, A);
+    poly([[22, 44], [5, 45.5], [22, 47.5]], bill);
+    for (const [a, l] of [[-1.9, 7], [-1.6, 8], [-1.3, 6]]) spike(32, 36, l, a, 1.4, A);
+    jit([[10, 34, -2.4], [50, 54, .6], [14, 56, 2.6]]);
+    eyes([[26, 41, 'cute'], [34, 41, 'cute']], 5, 5.8);
+  } else if (st === 1) {
+    for (const [x, y] of [[50, 36], [54, 42], [50, 48]]) k.stroke([[x, y], [x + 9, y]], 1.2, A2, true);
+    poly([[40, 48], [48, 60], [45, 51], [53, 57], [43, 46]], shade(B, -.25));
+    buzz(40, 30, 26, [-1.4, -1.1, -.8, -.5, -.2]);
+    oval(35, 40, 9, 13, B, .55); oval(31, 44, 5, 8, Be, .55);
+    oval(25, 30, 8, 7.6, B); oval(25, 37, 6.4, 3.4, A); oval(23, 37.5, 2, 1, A2, 0, true);
+    poly([[19, 30], [1, 29], [19, 32.5]], bill);
+    for (const [a, l] of [[-2.2, 7], [-1.7, 9], [-1.2, 8], [-.8, 6]]) spike(27, 24, l, a, 1.3, A);
+    jit([[8, 20, -2.6], [44, 12, -1], [12, 44, 2.4]]);
+    eyes([[22, 29, 'fierce'], [29, 29, 'fierce']], 4, 4.6);
+  } else {
+    tube([[40, 40], [50, 34], [63, 22]], 7, 1, A); tube([[42, 42], [54, 44], [63, 42]], 5, .8, A2, true); tube([[40, 46], [52, 52], [62, 58]], 4, .8, shade(A, .3), true);
+    buzz(38, 28, 30, [-1.6, -1.3, -1, -.7, -.4, -.1]);
+    oval(34, 38, 11, 14, B, .55); oval(30, 42, 6, 9, Be, .55);
+    oval(23, 26, 9, 8.6, B); poly([[16, 30], [32, 30], [30, 40], [18, 38]], A); oval(21, 33, 3, 1.4, A2, 0, true);
+    poly([[16, 26], [-1, 25], [16, 28.5]], bill);
+    spike(26, 19, 16, -.55, 1.8, A); spike(24, 19, 13, -.85, 1.6, A2, true); spike(22, 20, 10, -1.2, 1.4, A);
+    jit([[6, 14, -2.5], [10, 44, 2.5], [30, 6, -1.6]]);
+    eyes([[19, 25, 'fierce'], [26, 25, 'fierce']], 4, 4.4);
+  }
+};
+RD.tarsier = (k, st) => { // a wide-eyed tarsier that can't stop watching; its final form grows eye-spots that watch for it
+  const { poly, oval, cap, tube, blob, spike, eyes, mouth, B, Be, A, A2 } = k, far = shade(B, -.18), ear = '#e8a8a0', wood = '#6a4a2a';
+  const ears = (x1, y1, x2, y2, r) => { oval(x1, y1, r, r * 1.25, B, -.4); oval(x1, y1, r * .6, r * .85, ear, -.4); oval(x2, y2, r, r * 1.25, far, .4); oval(x2, y2, r * .6, r * .85, ear, .4); };
+  const eyespot = (x, y, r) => { oval(x, y, r, r, A2, 0, true); oval(x, y, r * .45, r * .45, INK); };
+  if (st === 0) {
+    tube([[2, 58], [62, 56]], 2, 1.6, wood); poly([[50, 56], [56, 50], [58, 56]], '#5a9a4a');
+    tube([[40, 52], [48, 58], [55, 50], [57, 40]], 1.1, 1.5, B); oval(57, 38, 2.4, 3.6, far);
+    blob(32, 47, 11, 9.5, 14, .12, B, 4); oval(30, 50, 6, 4.6, Be);
+    oval(25, 56, 3, 2, A); oval(38, 56, 3, 2, A);
+    ears(19, 24, 42, 24, 5.4);
+    oval(30, 35, 11.5, 10, B); oval(29, 39, 7, 5, Be);
+    eyes([[25, 35, 'cute'], [35, 35, 'cute']], 8, 8.6); mouth(29, 43, 'smile');
+  } else if (st === 1) {
+    tube([[48, 0], [46, 63]], 3.6, 3.4, wood); for (let i = 0; i < 4; i++) k.stroke([[46, 8 + i * 14], [47, 12 + i * 14]], .8, shade(wood, -.3));
+    tube([[42, 48], [52, 56], [60, 60]], 1.2, 1.6, far); oval(61, 60, 2.2, 3, far, 1);
+    oval(40, 50, 4.4, 8, far, -.3); cap(38, 57, 45, 60, 1.8, 1.4, A);
+    oval(35, 40, 9, 12, B, .2); oval(32, 43, 5, 8, Be, .2);
+    oval(30, 52, 4.4, 8, B, .3); cap(28, 59, 44, 61, 1.8, 1.4, A);
+    tube([[32, 36], [38, 30], [44, 28]], 2, 1.6, B); oval(45, 28, 2, 1.6, A); oval(45, 31, 1.8, 1.4, A);
+    ears(17, 11, 38, 10, 5.6);
+    oval(28, 24, 11, 10, B); oval(27, 28, 7, 4.6, Be);
+    oval(14, 18, 1.4, 2.4, '#a8e0ff');
+    eyes([[23, 23, 'cute'], [33, 23, 'cute']], 8, 8.4); mouth(27, 31, 'line');
+  } else {
+    tube([[40, 50], [52, 54], [60, 44], [58, 32]], 1.8, 2.4, B); eyespot(58, 30, 3);
+    oval(41, 50, 7, 10, far, -.3); cap(38, 59, 50, 61, 2, 1.6, A);
+    oval(34, 38, 11, 14, B, .3); oval(31, 42, 6, 9, Be, .3);
+    for (let i = 0; i < 3; i++) eyespot(40 + i * 4, 34 + i * 5, 1.8);
+    oval(28, 51, 6, 9, B, .3); cap(20, 60, 33, 61, 2, 1.6, A);
+    tube([[30, 34], [22, 40], [16, 33]], 2, 1.4, B); for (const a of [-2.2, -1.8, -1.4]) spike(16, 32, 6, a, .8, A);
+    ears(13, 9, 40, 8, 6);
+    eyespot(13, 8, 2.4); eyespot(40, 7, 2.4);
+    oval(26, 22, 12, 11, B); oval(25, 27, 8, 5, Be);
+    eyes([[21, 22, 'glow'], [31, 22, 'glow']], 7.4, 7.8); mouth(25, 31, 'line');
+  }
+};
 RD.oarfish = (k) => { // Quietus: a vast pale oarfish with a crimson crest running its whole length
   const { poly, oval, tube, stroke, eyes, B, Be, A, A2 } = k;
   const spine = [[14, 22], [24, 28], [36, 26], [48, 30], [56, 40], [48, 50], [32, 50], [18, 55], [6, 60]];
@@ -1704,8 +1872,9 @@ const ENC = {
   hushpoint: [['ripplet', 15, 17, 6], ['mallet', 15, 17, 5], ['blowlet', 15, 17, 6], ['gillsby', 15, 17, 5], ['sparkskate', 15, 17, 5], ['zapjoey', 15, 17, 5],
     ['glowgrub', 15, 17, 6, 'n'], ['zipgecko', 15, 17, 5], ['kidcliff', 15, 17, 5], ['grittipede', 15, 17, 5], ['cragpup', 15, 17, 5], ['armadig', 15, 17, 4],
     ['skylet', 15, 17, 5, 'd'], ['dartling', 15, 17, 5], ['glidlet', 15, 17, 5], ['wisket', 15, 17, 4], ['kilnkin', 15, 17, 4], ['sootling', 15, 17, 4],
-    ['cindling', 15, 17, 4], ['duskjack', 15, 17, 4, 'n'], ['mutebat', 15, 17, 4, 'n'], ['wispjelly', 15, 17, 4, 'n']],
-  cave: [['kidcliff', 18, 22, 6], ['grittipede', 18, 22, 6], ['cragpup', 18, 22, 6], ['armadig', 18, 22, 5], ['glowgrub', 18, 22, 5], ['zipgecko', 18, 22, 4], ['mutebat', 18, 22, 5], ['wispjelly', 18, 22, 3]],
+    ['cindling', 15, 17, 4], ['duskjack', 15, 17, 4, 'n'], ['mutebat', 15, 17, 4, 'n'], ['wispjelly', 15, 17, 4, 'n'],
+    ['sporelet', 15, 17, 4], ['puffloth', 15, 17, 3, 'n'], ['buzzbill', 15, 17, 4, 'd'], ['peepit', 15, 17, 3, 'n']],
+  cave: [['kidcliff', 18, 22, 6], ['grittipede', 18, 22, 6], ['cragpup', 18, 22, 6], ['armadig', 18, 22, 5], ['glowgrub', 18, 22, 5], ['zipgecko', 18, 22, 4], ['mutebat', 18, 22, 5], ['wispjelly', 18, 22, 3], ['sporelet', 18, 22, 5], ['peepit', 18, 22, 3]],
 };
 const shrineAt = (x, y) => LEGENDS.find(L => L.at && L.at[0] === x && L.at[1] === y);
 const bgFor = hushed => (hushed || player.y < 17) ? 'hush' : player.y < 42 ? 'forest' : 'meadow';
@@ -1720,7 +1889,7 @@ const partnerMon = () => P.party.find(m => m.partner);
 const T = s => s.replace(/\{P\}/g, P ? P.name : '').replace(/\{K\}/g, (partnerMon() || { name: 'Wickit' }).name);
 const markSeen = id => { if (!P.seen.includes(id)) P.seen.push(id); };
 const markCaught = id => { markSeen(id); if (!P.caught.includes(id)) P.caught.push(id); };
-const healAll = () => P.party.forEach(m => { m.hp = m.maxHp; m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; });
+const healAll = () => P.party.forEach(m => { m.hp = m.maxHp; m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; m.mood = null; });
 
 const LOOKS = {
   player: { hair: '#5a3a22', shirt: '#e05a3a', pants: '#3b4f8a', skin: '#f2c79b', hat: '#f2c23c' },
@@ -1734,6 +1903,10 @@ const LOOKS = {
   vell: { hair: '#d8d2e8', shirt: '#24203a', pants: '#24203a', skin: '#d9a77c', hat: '#9d8fd6' },
   warden: { hair: '#3f7a3a', shirt: '#7aa84a', pants: '#4a3a2a', skin: '#c98d64' },
   towns: { hair: '#7a4a2a', shirt: '#4a78c9', pants: '#5a4a3a', skin: '#f2c79b' },
+  lilac: { hair: '#e8d8f8', shirt: '#8a4ac2', pants: '#3a2a4a', skin: '#e2b48c', hat: '#c2449a' },
+  redline: { hair: '#2a1a1a', shirt: '#d03a3a', pants: '#2a2a2a', skin: '#c98d64', hat: '#2a2a2a' },
+  marrow: { hair: '#f0e8ff', shirt: '#5a2a8a', pants: '#2a1a3a', skin: '#d9a77c' },
+  kip: { hair: '#ff6a3a', shirt: '#a01a2a', pants: '#1e1e24', skin: '#f2c79b' },
   witch: { hair: '#1e1a24', shirt: '#4a2a6a', pants: '#2a1a3a', skin: '#b8c8a0', hat: '#2e1a3e' },
   fisher: { hair: '#6a5a4a', shirt: '#3a7aa8', pants: '#4a4a3a', skin: '#d9a77c', hat: '#e8c84a' },
   mom: { hair: '#8a4a2a', shirt: '#e8a8b8', pants: '#6a5a8a', skin: '#f2c79b' },
@@ -1918,9 +2091,9 @@ function buildNPCs() {
   add({ id: 'scholar', x: 25, y: 51, look: LOOKS.elder, lines: ['Echo Scrolls remember moves. Any Kith can learn a Plain move from one.', 'Other scrolls only work on Kith of the same type... though some Kith have a knack for a second type. Try it and see!'] });
   add({ id: 'tip', x: 22, y: 78, look: LOOKS.towns, lines: ['Tip: a tired Kith is more willing to step into a Lantern. Knock its HP down first!', 'But careful. Knock it out, and it wanders off.'] });
   add({ id: 'aster', x: 14, y: 45, dir: 'left', look: LOOKS.elder, lines: ['ASTER: I sat by this pond with my Plumowl every morning for nine years.', 'ASTER: A hunter came through in the spring. Hollis had Plumowl pie in the window the next day.', 'ASTER: I can\'t walk past that shop. I can\'t stop walking past it either.'] });
-  add({ id: 'gossip', x: 12, y: 49, look: LOOKS.elder, lines: ['Warden Moss tends the Verdant Chord, one of the old songs.', 'Moss buries every Kith that dies in Brindlewick under the old oak. Won\'t let Hollis have a single one.'] });
+  add({ id: 'gossip', x: 12, y: 49, look: LOOKS.elder, lines: () => !F.gwDone ? ['Two crews are fighting over this town: the Lilac Wake and the Redline Crew.', 'The Wake sell smoke and spores. The Redline sell dust. All of it comes off Haze Kith they breed in their cellars.', 'Mother Marrow runs the Wake from the west side. Kip Redline holds the east. Nobody crosses the square after dark.'] : ['Warden Moss tends the Verdant Chord, one of the old songs.', 'Moss buries every Kith that dies in Brindlewick under the old oak. Won\'t let Hollis have a single one.'] });
   add({ id: 'merchant', x: 20, y: 47, look: LOOKS.towns, lines: () => ['Keeper Vell used to come to market for lamp oil. Kind soul. Never ate meat, not once.', 'Hide prices have tripled since the Hush. Hushed Kith don\'t run, so the hunters bring them in by the cartload.', 'Prices? Buy a thing and it gets dearer. Flood me with it and it gets cheap. That\'s all a market is.', 'Latest news: ' + econNews().text, ...(P.sold ? [`You\'ve been selling to Hollis. ${P.sold} so far, people say. Word gets around in a small town.`] : [])] });
-  add({ id: 'nurse', x: 8, y: 52, look: LOOKS.picnic, lines: ['Hurt Kith can rest at the Hearth, just up the path. We mend wounds there.', 'We can mend wounds. We can\'t mend death. Nobody can.'] });
+  add({ id: 'nurse', x: 8, y: 52, look: LOOKS.picnic, lines: () => !F.gwDone ? ['We had six Kith on the table last night. Gang fights. The Haze makes them keep going long after they should stop.', 'A dazed Kith hits itself. A wired one forgets which move it meant to use. A paranoid one just cowers. Clear Water washes it out.', 'Haze Kith don\'t even like fighting. The crews just want what they shed.'] : ['Hurt Kith can rest at the Hearth, just up the path. We mend wounds there.', 'We can mend wounds. We can\'t mend death. Nobody can.'] });
   add({ id: 'ilse', x: 5, y: 27, look: LOOKS.ranger, trainer: { name: 'RANGER ILSE', team: [['armadig', 11], ['zipgecko', 11], ['gillsby', 12]], sight: 3,
     pre: 'Ranger\'s orders: no one goes deeper without being tested!', post: 'You\'ll do. Mind the grey grass. And if you hunt: take only what you need. The Kith remember who hunts them.' } });
   add({ id: 'vane', x: 21, y: 21, dir: 'left', look: LOOKS.follower, trainer: { name: 'LAMPLIGHTER VANE', team: [['corvlet', 12], ['glowgrub', 12], ['sootling', 12]], sight: 4,
@@ -1929,6 +2102,19 @@ function buildNPCs() {
   add({ id: 'pilgrim', x: 11, y: 14, dir: 'right', look: LOOKS.follower, lines: P.flags.ending
     ? ['The Lanterns are all open now. I keep hearing Kith singing on the wind.']
     : ['Don\'t go in there. The Keeper hasn\'t slept in weeks.', 'Vell only wanted to protect them. We all did.'] });
+  // ---- the gang war in Brindlewick ----
+  const atRoad = F.gwM && F.gwK && !F.gwDone;
+  if (!F.gwDone && !atRoad) { add({ id: 'lookout1', x: 15, y: 42, look: LOOKS.lilac, act: gangBlock }); add({ id: 'lookout2', x: 16, y: 42, look: LOOKS.redline, act: gangBlock }); }
+  add({ id: 'marrow', x: atRoad ? 15 : 10, y: atRoad ? 42 : 54, look: LOOKS.marrow, act: atRoad ? gangFinale : marrowTalk });
+  add({ id: 'kip', x: atRoad ? 16 : 19, y: atRoad ? 42 : 54, look: LOOKS.kip, act: atRoad ? gangFinale : kipTalk });
+  add({ id: 'lilac1', x: 9, y: 57, dir: 'right', look: LOOKS.lilac, trainer: { name: 'WAKE RUNNER', team: [['sporelet', 11], ['puffloth', 12]], sight: 3,
+    pre: 'Lilac Wake turf. Nobody walks this street without paying the toll.', post: F.gwDone ? 'We poured our whole stock into the sea. Mother Marrow made us watch.' : 'Fine. Go. Mother Marrow will hear about you.' } });
+  add({ id: 'lilac2', x: 3, y: 47, look: LOOKS.lilac, trainer: { name: 'WAKE DEALER', team: [['puffloth', 12], ['sporelet', 12], ['fungrin', 15]], sight: 3,
+    pre: 'Breathe in, kid. Everything is easier when you\'re mellow.', post: 'Whoa... my Puffloth is still smiling. Even after all that.' } });
+  add({ id: 'red1', x: 26, y: 44, dir: 'left', look: LOOKS.redline, trainer: { name: 'REDLINE RUNNER', team: [['buzzbill', 11], ['peepit', 12]], sight: 3,
+    pre: 'Redline Crew! You\'re on our street, you\'re in our fight!', post: F.gwDone ? 'No more dust. My Buzzbill sleeps now. Did you know they sleep?' : 'Tch. Kip is going to want to meet you.' } });
+  add({ id: 'red2', x: 27, y: 52, dir: 'left', look: LOOKS.redline, trainer: { name: 'REDLINE ENFORCER', team: [['peepit', 12], ['buzzbill', 13], ['jitterwing', 14]], sight: 3,
+    pre: 'My Kith haven\'t slept in four days. Nothing can stop them!', post: '...They\'re shaking. Were they always shaking?' } });
   add({ id: 'fisher', x: 9, y: 95, dir: 'left', look: LOOKS.fisher, act: fisherTalk });
   add({ id: 'witch1', x: 28, y: 94, dir: 'left', look: LOOKS.witch, act: witchTalk });
   add({ id: 'witch2', x: 3, y: 58, dir: 'right', look: LOOKS.witch, act: witchTalk });
@@ -2259,7 +2445,7 @@ async function shop() {
   if (P.flags.fog) await msg('MARKET: Fresh from the capital: Grand Lanterns and Full Tonics. Only the best for the one who cleared the fog!');
   await msg(`MARKET BOARD: Today is ${WEATHERS[weatherFor(dayOf())].name.toLowerCase()}. Tomorrow: ${WEATHERS[weatherFor(dayOf() + 1)].name.toLowerCase()}.`);
   await msg('MARKET BOARD: ' + econNews().text + (marketReport() ? ' (' + marketReport() + ')' : ''));
-  const stock = ['lantern', ...(P.flags.chord ? ['bright', 'super'] : []), ...(P.flags.fog ? ['grand'] : []), 'salve', 'supersalve', 'tonic', ...(P.flags.chord ? ['hypersalve'] : []), ...(P.flags.fog ? ['fulltonic'] : [])];
+  const stock = ['lantern', ...(P.flags.chord ? ['bright', 'super'] : []), ...(P.flags.fog ? ['grand'] : []), 'salve', 'supersalve', 'tonic', ...(P.flags.chord ? ['hypersalve'] : []), ...(P.flags.fog ? ['fulltonic'] : []), 'clearwater'];
   while (true) {
     const scrolls = [...SCROLL_SHOP, ...(P.flags.chord ? SCROLL_SHOP2 : [])];
     const n = stock.length + scrolls.length;
@@ -2349,8 +2535,89 @@ async function introPartner() {
   P.flags.partner = true; P.flags.rival1 = true;
   buildNPCs(); save(true);
 }
+// ================= the gang war =================
+// Two crews fight over Brindlewick and the Haze Kith they farm. Their lookouts block the north road
+// until you have beaten both crews and stood between their bosses.
+const WAR_NOTE = 'WARDEN MOSS: But the north road is choked with gang lookouts. The Wake and the Redline won\'t let anyone through while their war is on. End it, and the way north opens.';
+async function gangBlock() {
+  await msg('WAKE LOOKOUT: Road\'s closed. The Lilac Wake and the Redline Crew are settling who owns Brindlewick.');
+  await msg('REDLINE LOOKOUT: Nobody goes north till this war is over. Take it up with Kip on the east side. Or Marrow in the west, if you like your head foggy.');
+  const left = ['lilac1', 'lilac2', 'red1', 'red2'].filter(id => !P.flags['t_' + id]).length;
+  if (left) await msg(`Their crews are all over town. You count ${left} gang member${left > 1 ? 's' : ''} still out on the streets.`);
+}
+const crewBeaten = ids => ids.every(id => P.flags['t_' + id]);
+async function gangBoss(o) {
+  const F = P.flags;
+  if (F.gwDone) { for (const l of o.after()) await msg(l); return; }
+  if (F[o.flag]) return msg(o.wait);
+  if (!crewBeaten(o.crew)) return msg(o.gate);
+  for (const l of o.intro) await msg(l);
+  if (!await yes(o.ask)) return msg(o.no);
+  const res = await battle({ foes: o.team.map(([id, lv]) => makeKith(id, lv)), trainer: { name: o.name, yields: true }, spareMe: true });
+  if (res !== 'win') return outcome(res === 'lose' || res === 'partnerdead' ? res : 'yielded');
+  F[o.flag] = true; P.money += 1800;
+  for (const l of o.win) await msg(l);
+  await msg('You got $1800 for winning!');
+  await giveScroll(o.scroll);
+  await msg(F.gwM && F.gwK ? o.name + ': Both crews beaten by one kid. Fine. Meet us at the north road. We end this war tonight, one way or another.' : o.name + ': This isn\'t over. The other crew still holds half the town.');
+  buildNPCs(); await afterBattle(); save(true);
+}
+const marrowTalk = () => gangBoss({ name: 'MOTHER MARROW', flag: 'gwM', crew: ['lilac1', 'lilac2'], scroll: 'mellowsmoke',
+  team: [['puffloth', 14], ['fungrin', 15], ['hazesloth', 16]],
+  gate: 'MOTHER MARROW: My people speak for me, sweetheart. Get past my Wake Runner and my Dealer first.',
+  intro: ['MOTHER MARROW: You walked through my crew without breaking a sweat. And you didn\'t even take a breath of the smoke.', 'MOTHER MARROW: The Redline want this town wired and screaming. I want it calm. Calm sells.'],
+  ask: 'MOTHER MARROW: Let\'s see how calm you stay. Ready?', no: 'MOTHER MARROW: Take your time, love. Everyone does around here.',
+  win: ['MOTHER MARROW: ...My Hazesloth hasn\'t stopped smiling all fight. It smiled the whole way down.', 'MOTHER MARROW: Take this. It\'s the smoke recipe. Not that it\'ll do you much good.'],
+  wait: 'MOTHER MARROW: Go and see Kip Redline. If the Redline still hold the east side, this war isn\'t over.',
+  after: () => ['MOTHER MARROW: We poured it all into the sea. The gulls acted strange for a week.', 'MOTHER MARROW: My Hazesloth sleeps through the night now. First time since it hatched.'] });
+const kipTalk = () => gangBoss({ name: 'KIP REDLINE', flag: 'gwK', crew: ['red1', 'red2'], scroll: 'rushdust',
+  team: [['buzzbill', 14], ['skittersier', 16], ['jitterwing', 16]],
+  gate: 'KIP REDLINE: You want me? Go through my Runner and my Enforcer first. If you can catch them.',
+  intro: ['KIP REDLINE: So you\'re the kid knocking my people over. Fast. I like fast.', 'KIP REDLINE: The Wake would put this whole coast to sleep. Me? I keep it awake. Awake people pay.'],
+  ask: 'KIP REDLINE: Let\'s see if you can keep up. Ready?', no: 'KIP REDLINE: Too slow. Come back when you\'re wired.',
+  win: ['KIP REDLINE: ...They didn\'t even feel it. They never feel anything anymore.', 'KIP REDLINE: Here. Rush Dust, the scroll version. Keep it. I\'m sick of looking at it.'],
+  wait: 'KIP REDLINE: Marrow still holds the west side. Go put her to sleep, if you\'re so good.',
+  after: () => ['KIP REDLINE: Turns out a Buzzbill just likes to fly fast. No dust needed.', ...(P.flags.gwDead ? ['KIP REDLINE: I buried Rattle under the Warden\'s oak. Moss didn\'t ask any questions.'] : ['KIP REDLINE: My Skittersier hides in my hood again. It hasn\'t done that in a year.'])] });
+async function gangFinale() {
+  await msg('MOTHER MARROW: So the kid who beat both crews comes to watch us finish it.');
+  await msg('KIP REDLINE: One last fight, Marrow. Winner takes Brindlewick. Loser leaves the coast.');
+  await msg('Their Kith stagger forward: a Hazesloth with glassy, spinning eyes, and a Skittersier so wired its teeth chatter.');
+  const c = await ask('What will you do?', ['STEP BETWEEN THEM', 'LET THEM FIGHT'], { cancel: false });
+  if (c === 1) {
+    await msg('The two Kith crash together. Neither of them hesitates. Neither of them can.');
+    await msg('The Skittersier falls, and doesn\'t get up.');
+    await msg('KIP REDLINE: ...Rattle? Hey. Rattle, get up. Come on.');
+    await msg('KIP REDLINE: I raised him from a Peepit. He used to sleep in my hood.');
+    await msg('Nobody cheers. {K} walks out between the two crews anyway, its little flame burning steady.');
+    P.flags.gwDead = true;
+  } else await msg('You step out between the two crews. {K} plants itself beside you, its little flame burning steady.');
+  await msg('You tell them what you\'ve seen tonight: Kith dosed until they can\'t say no, dying for a street corner.');
+  await msg('MOTHER MARROW: Pretty words. Words don\'t end wars.');
+  await msg('KIP REDLINE: Then let the kid back them up. Both of us, Marrow. Right now.');
+  const team = [['hazesloth', 17], ['fungrin', 17], ['jitterwing', 17], ...(P.flags.gwDead ? [] : [['skittersier', 18]])];
+  const res = await battle({ foes: team.map(([id, lv]) => makeKith(id, lv)), trainer: { name: 'MARROW & KIP', yields: true }, spareMe: true });
+  if (res !== 'win') return outcome(res === 'lose' || res === 'partnerdead' ? res : 'yielded');
+  P.money += 4000; P.flags.gwDone = true;
+  await msg('KIP REDLINE: ...A kid with a candle-cat just walked through both crews. In one night.');
+  await msg('MOTHER MARROW: Look at them, Kip. Ours, I mean. Look how they\'re shaking.');
+  await msg('MOTHER MARROW: The Haze was supposed to make them brave. It just took away the part of them that says no.');
+  await msg('KIP REDLINE: Same as the Hush, then. Huh.');
+  await msg('KIP REDLINE: Fine. Truce. No more dosing, no more street fights. The north road is open.');
+  await msg('MOTHER MARROW: And every crate of spores and dust we own goes into the sea tonight.');
+  await msg('You got $4000!');
+  P.bag.clearwater = (P.bag.clearwater || 0) + 3;
+  await msg('MOTHER MARROW: Here. Clear Water washes the Haze right out of a Kith. You received 3 Clear Water!');
+  await giveScroll('clearhead');
+  await msg('KIP REDLINE: And... take this one. He deserves somebody who won\'t dose him.');
+  const gift = makeKith('buzzbill', 14); markCaught('buzzbill');
+  if (P.party.length < 6) P.party.push(gift); else P.archive.push(gift);
+  await msg(`You received a Buzzbill!${P.party.includes(gift) ? '' : ' It was sent to Odile\'s Archive.'}`);
+  P.friend = Math.min(255, P.friend + 10);
+  await msg('The crews scatter into the night. For the first time in months, Brindlewick sleeps.');
+  buildNPCs(); await afterBattle(); save(true);
+}
 async function warden() {
-  if (P.flags.chord) return msg('WARDEN MOSS: Murkwood is north of town. Hum the Verdant Chord at the fog, and keep that flame lit.');
+  if (P.flags.chord) { await msg('WARDEN MOSS: Murkwood is north of town. Hum the Verdant Chord at the fog, and keep that flame lit.'); if (!P.flags.gwDone) await msg(WAR_NOTE); return; }
   await msg('WARDEN MOSS: So you\'re the one walking with an unbonded Wickit. Word travels fast in a quiet world.');
   await msg('WARDEN MOSS: The Verdant Chord is one of the old songs. It was sung to calm the first Hush, long ago.');
   if (!await yes('WARDEN MOSS: I\'ll teach it to your Wickit, if you show me your bond is real. Ready?')) return msg('WARDEN MOSS: Then come back when you are.');
@@ -2364,6 +2631,7 @@ async function warden() {
   await msg('{K} learned the VERDANT CHORD! Hum it at the Hush, and the fog will part.');
   await msg('You received $1200. The Market will now sell Bright Lanterns, Super Lanterns and Hyper Salves.');
   await msg('WARDEN MOSS: The Hush is thickest in Murkwood, north of town. Whatever is at the bottom of it, I think it\'s waiting for you.');
+  if (!P.flags.gwDone) await msg(WAR_NOTE);
   await afterBattle();
 }
 async function fog() {
@@ -2466,7 +2734,7 @@ async function battleInner(o) {
   if (prev === 'world') { await sleep(Math.max(0, 950 - (NOW() - tPrep))); transFx = null; }
   mode = 'battle'; B.openT = NOW(); B.enter.foe = NOW();
   for (let i = PARTS.length - 1; i >= 0; i--) if (PARTS[i].sp !== 'screen' || !PARTS[i].path) PARTS.splice(i, 1);
-  for (const f of o.foes) { f.st = { atk: 0, def: 0 }; f.dispHp = f.hp; }
+  for (const f of o.foes) { f.st = { atk: 0, def: 0 }; f.mood = null; f.dispHp = f.hp; }
   markSeen(B.foe.id);
   B.foeShow = true;
   if (o.trainer) { await msg(`${o.trainer.name} wants to battle!`); await msg(`${o.trainer.name} sent out ${B.foe.name}!`); }
@@ -2475,12 +2743,12 @@ async function battleInner(o) {
   if (B.foe.radiant) { burst(FOE_C[0], FOE_C[1], ['#fff6c0', '#ffd65a', '#ffffff'], 40, 320, { glow: true, shape: 'star', size: 6, spin: 6 }); await msg(`It's shimmering with a strange light... A RADIANT ${B.foe.name}!`); }
   if (B.cond && P.lastCond !== B.cond) { P.lastCond = B.cond; await msg(WEATHERS[B.cond].note); }
   const pm = partnerMon(); if (!o.trainer && !o.legend && pm && bondLv() >= 4 && (B.foe.level >= pm.level + 5 || B.foe.hushed || B.foe.radiant)) await msg(`${pm.name}'s flame flares up. It's warning you: this one is ${B.foe.radiant ? 'special' : 'dangerous'}!`);
-  B.me = P.party.find(alive); B.me.st = { atk: 0, def: 0 }; B.me.dispHp = B.me.hp; B.meShow = true;
+  B.me = P.party.find(alive); B.me.st = { atk: 0, def: 0 }; B.me.mood = null; B.me.dispHp = B.me.hp; B.meShow = true;
   B.part = new Set([B.me]);
   enterFx('me'); await msg(`Go, ${B.me.name}!`);
   let res = null;
   while (!res) { const act = await chooseAction(); res = await doTurn(act); }
-  for (const m of P.party) m.st = { atk: 0, def: 0 };
+  for (const m of P.party) { m.st = { atk: 0, def: 0 }; m.mood = null; }
   mode = prev === 'battle' ? 'world' : prev; B = null;
   return res;
 }
@@ -2521,7 +2789,7 @@ async function chooseAction() {
   }
 }
 function aiPick(f) {
-  const scored = f.moves.map(id => { const mv = MV[id]; let s = mv.pow ? mv.pow * (mv.acc / 100) * eff(mv.type, SP[B.me.id].type) * (SP[f.id].type === mv.type ? 1.5 : 1) : mv.heal ? (f.hp < f.maxHp * .4 ? 90 : 0) : 30 - Math.abs(mv.self ? f.st[mv.self] : B.me.st[mv.foe]) * 15; return [id, s]; });
+  const scored = f.moves.map(id => { const mv = MV[id]; let s = mv.pow ? mv.pow * (mv.acc / 100) * eff(mv.type, SP[B.me.id].type) * (SP[f.id].type === mv.type ? 1.5 : 1) : mv.mood ? (B.me.mood ? 0 : 55) : mv.cure && f.mood ? 80 : mv.heal ? (f.hp < f.maxHp * .4 ? 90 : 0) : 30 - Math.abs(mv.self ? f.st[mv.self] : B.me.st[mv.foe]) * 15; return [id, s]; });
   scored.sort((a, b) => b[1] - a[1]);
   if (!B.trainer && !B.legend) return f.moves[ri(0, f.moves.length - 1)];
   return rnd() < .65 ? scored[0][0] : scored[ri(0, scored.length - 1)][0];
@@ -2547,7 +2815,7 @@ async function doTurnInner(act) {
     }
     if (act.kind === 'switch') {
       await msg(`${B.me.name}, come back!`); burst(ME_C[0], ME_C[1], ['#fff6c0', '#ffd65a'], 20, 260, { glow: true, shape: 'star', size: 5 }); B.meShow = false; await sleep(300);
-      B.me = act.mon; B.me.st = { atk: 0, def: 0 }; B.me.dispHp = B.me.hp; B.meShow = true; B.part.add(B.me);
+      B.me = act.mon; B.me.st = { atk: 0, def: 0 }; B.me.mood = null; B.me.dispHp = B.me.hp; B.meShow = true; B.part.add(B.me);
       enterFx('me'); await msg(`Go, ${B.me.name}!`);
     }
     if (act.kind === 'item') await useItem(act.item, act.target);
@@ -2555,7 +2823,7 @@ async function doTurnInner(act) {
     await attack(B.foe, B.me, foeMv);
     return handleFaints();
   }
-  const pr = (m, mv) => (MV[mv].prio || 0) * 1000 + m.spd, mp = pr(B.me, act.mv), fp = pr(B.foe, foeMv);
+  const pr = (m, mv) => (MV[mv].prio || 0) * 1000 + m.spd * (m.mood && m.mood.k === 'wired' ? 1.6 : 1), mp = pr(B.me, act.mv), fp = pr(B.foe, foeMv);
   const meFirst = mp > fp || (mp === fp && rnd() < .5);
   const order = meFirst ? [[B.me, B.foe, act.mv], [B.foe, B.me, foeMv]] : [[B.foe, B.me, foeMv], [B.me, B.foe, act.mv]];
   const snap = [B.me, B.foe];
@@ -2566,16 +2834,67 @@ async function doTurnInner(act) {
   }
   return null;
 }
+// ================= moods =================
+// Haze moves change how a Kith feels, and that changes how it behaves. A mood lasts a few of its turns,
+// and wears off when it is called back. Haze Kith grew up around the stuff and often shrug it off.
+const MOODS = {
+  dazed: { word: 'dazed', col: '#d89a20', fx: ['#ffe36a', '#fff6b0', '#c2449a'], on: '{A} is DAZED! Its eyes are spinning.', end: '{A} snapped out of its daze.' },
+  mellow: { word: 'mellow', col: '#4fa888', fx: ['#e4f4ea', '#bfe8d4', '#f3c6e4'], on: '{A} went MELLOW. It\'s smiling at nothing.', end: '{A} sobered up. It remembers it\'s in a fight.',
+    act: ['{A} is too mellow to bother. It lies back and watches the clouds.', '{A} forgot it was in a fight. It\'s humming to itself.', '{A} just smiles at {D}. It doesn\'t want any trouble.'] },
+  wired: { word: 'wired', col: '#e8386a', fx: ['#ff4a7a', '#fff27a', '#ffffff'], on: '{A} is WIRED! It can\'t stop twitching.', end: '' },
+  paranoid: { word: 'paranoid', col: '#7a5ad0', fx: ['#9affd0', '#7a5ad0', '#2a2040'], on: '{A} turned PARANOID! It keeps looking over its shoulder.', end: '{A} calmed down. Nobody was out to get it after all.',
+    act: ['{A} is sure it\'s a trap! It cowers and won\'t attack.', '{A} spins around to check behind it... nothing there.', '{A} won\'t take its eyes off the shadows. It doesn\'t move.'] },
+};
+const moodMul = (m, key) => !m.mood ? 1 : key === 'atk' ? ({ mellow: .7, wired: 1.15 }[m.mood.k] || 1) : ({ paranoid: 1.3, wired: .85 }[m.mood.k] || 1);
+async function applyMood(t, k, side) {
+  if (!B || !t || t.hp <= 0) return;
+  const md = MOODS[k], nm = lab(t);
+  if (t.mood) { if (!side) await msg(t.mood.k === k ? `${nm} is already ${md.word}!` : `${nm} is too ${MOODS[t.mood.k].word} to feel anything else!`); return; }
+  if (SP[t.id].type === 'Haze' && rnd() < .5) { if (!side) await msg(`${nm} grew up around the stuff. It shrugs it off!`); return; }
+  if (t.partner && bondLv() >= 2 && rnd() < .35) { await msg(`${t.name} glances back at you and shakes it off!`); return; }
+  t.mood = { k, t: ri(3, 5) }; moodFx(sideOf(t), k); await sleep(350);
+  await msg(md.on.replace('{A}', nm));
+}
+// called when a Kith with a mood is about to act: 'skip' loses the turn, a move id swaps the move
+async function moodAct(a, d, id) {
+  const M = a.mood, md = MOODS[M.k], nm = lab(a), side = sideOf(a);
+  if (--M.t <= 0) {
+    a.mood = null;
+    if (M.k === 'wired') {
+      moodFx(side, 'crash'); await msg(`${nm} crashed hard! It's shaking all over and can't move.`);
+      if (a.st.def > -4) { a.st.def--; statFx(side, 'def', false); await sleep(400); await msg(`${nm}'s Defense fell!`); }
+      return 'skip';
+    }
+    await msg(md.end.replace('{A}', nm)); return null;
+  }
+  if (M.k === 'dazed' && rnd() < .33) {
+    await msg(`${nm} stumbles around in a daze...`);
+    let dmg = Math.max(1, Math.floor((2 * a.level / 5 + 2) * 40 * a.atk / a.def / 50 + 2));
+    dmg = Math.min(dmg, a.hp - 1); // a daze never finishes anyone off
+    if (dmg > 0) { B.hit[side] = NOW(); a.hp -= dmg; hitFx(side, dmg, false, 1); await sleep(420); await tweenHp(a); }
+    await msg('It hurt itself in confusion!'); return 'skip';
+  }
+  if (M.k === 'mellow' && rnd() < .35) {
+    await msg(pick(md.act).replace('{A}', nm).replace('{D}', lab(d)));
+    if (a.hp < a.maxHp) { a.hp = Math.min(a.maxHp, a.hp + Math.max(1, Math.floor(a.maxHp / 16))); healFx(side); await tweenHp(a); }
+    return 'skip';
+  }
+  if (M.k === 'paranoid' && rnd() < .3) { B.lunge = { side, t0: NOW(), dur: 200 }; await msg(pick(md.act).replace('{A}', nm)); return 'skip'; }
+  if (M.k === 'wired' && rnd() < .4 && a.moves.length > 1) { const r = pick(a.moves.filter(m => m !== id)); await msg(`${nm} is too wired to focus! It lashes out wildly!`); return r; }
+  return null;
+}
 const HESITATE = ['{A} hesitates... it can\'t bring itself to strike.', '{A} lowers its head and refuses to attack.', '{A} looks at {D} and holds back.', '{A} trembles. It won\'t do it.'];
 function hesitateChance(a, d) {
   if (a.hushed || SP[a.id].legend || a.zombie || B.spar) return 0; // the Hush (and death) take away the part of them that says no
-  let c = .08;
+  if (a.mood && (a.mood.k === 'wired' || a.mood.k === 'dazed')) return 0; // neither does the Haze
+  let c = a.mood && a.mood.k === 'mellow' ? .2 : .08;
   if (SP[a.id].fam !== undefined && SP[a.id].fam === SP[d.id].fam) c += .35; // refusing to kill its own kind
   if (d.hp <= d.maxHp * .25) c += .15; // the final blow is the hardest
   if (a === B.me && a.partner && P.friend >= 150) c -= .05;
   return Math.max(0, c);
 }
 async function attack(a, d, id) {
+  if (a.mood) { const r = await moodAct(a, d, id); if (r === 'skip') return; if (r) id = r; }
   const mv = MV[id], mine = a === B.me;
   if (mv.pow && rnd() < hesitateChance(a, d)) {
     B.lunge = { side: sideOf(a), t0: NOW(), dur: 200 };
@@ -2583,11 +2902,11 @@ async function attack(a, d, id) {
     return;
   }
   await msg(`${lab(a)} used ${mv.name}!`);
-  if (rnd() * 100 >= mv.acc + condAcc(mv.type)) { B.lunge = { side: sideOf(a), t0: NOW(), dur: 300 }; await sleep(200); const c = ctr(sideOf(d)); pop('MISS', c[0] + 50, c[1] - 40, '#d8d2e8', 18); B.enter[sideOf(d)] = null; await sleep(300); await msg(`${lab(a)}'s attack missed!`); return; }
+  if (rnd() * 100 >= mv.acc + condAcc(mv.type) - (a.mood && a.mood.k === 'paranoid' ? 15 : 0)) { B.lunge = { side: sideOf(a), t0: NOW(), dur: 300 }; await sleep(200); const c = ctr(sideOf(d)); pop('MISS', c[0] + 50, c[1] - 40, '#d8d2e8', 18); B.enter[sideOf(d)] = null; await sleep(300); await msg(`${lab(a)}'s attack missed!`); return; }
   if (mv.pow) {
     await playMove(a, d, mv);
     const crit = rnd() < (a.partner && bondLv() >= 4 ? 1 / 8 : 1 / 16), e = eff(mv.type, SP[d.id].type);
-    const A = a.atk * stageMul(a.st.atk), D = d.def * stageMul(d.st.def);
+    const A = a.atk * stageMul(a.st.atk) * moodMul(a, 'atk'), D = d.def * stageMul(d.st.def) * moodMul(d, 'def');
     let dmg = Math.max(1, Math.floor(((2 * a.level / 5 + 2) * mv.pow * A / D / 50 + 2) * (SP[a.id].type === mv.type ? 1.5 : 1) * e * condMul(mv.type) * (crit ? 1.5 : 1) * (.85 + rnd() * .15)));
     let endured = false;
     if (d.partner && dmg >= d.hp && d.hp > 1 && bondLv() >= 3 && !B.endUsed && rnd() < .3) { dmg = d.hp - 1; endured = true; B.endUsed = true; }
@@ -2602,8 +2921,11 @@ async function attack(a, d, id) {
     if (endured) await msg(`${d.name} held on for you!`);
     if (B.surrender === 'foe') await msg(`${B.trainer.name}: Stop! I yield! Please don't kill it!`);
     if (B.surrender === 'me') await msg(`${B.trainer.name}: Enough! I won't kill your ${d.name}. Call it back.`);
+    if (mv.mood && d.hp > 0 && rnd() < mv.mc) await applyMood(d, mv.mood, true);
   } else {
     if (STATUS_FX[id]) await STATUS_FX[id](a, d);
+    if (mv.mood) return applyMood(d, mv.mood, false);
+    if (mv.cure && a.mood) { a.mood = null; washFx(sideOf(a)); await msg(`${lab(a)} shakes off its mood. Its head is clear!`); }
     if (mv.heal) {
       if (a.hp >= a.maxHp) { await msg(`${lab(a)} is already at full health!`); return; }
       healFx(sideOf(a)); await sleep(300);
@@ -2639,7 +2961,7 @@ async function handleFaints() {
       await faintFx('me'); await msg(`${B.me.name} is knocked out!`); B.meShow = false; B.part.delete(B.me);
       if (!P.party.some(alive)) return 'sparlose';
       let m; do { m = await pickKith('Choose your next Kith.', true); } while (!m || !alive(m));
-      B.me = m; m.st = { atk: 0, def: 0 }; m.dispHp = m.hp; B.part.add(m); B.meShow = true; B.faint.me = null; enterFx('me'); await msg(`Go, ${m.name}!`);
+      B.me = m; m.st = { atk: 0, def: 0 }; m.mood = null; m.dispHp = m.hp; B.part.add(m); B.meShow = true; B.faint.me = null; enterFx('me'); await msg(`Go, ${m.name}!`);
     }
     return null;
   }
@@ -2680,7 +3002,7 @@ async function handleFaints() {
     if (dead.partner) return 'partnerdead';
     if (!P.party.some(alive)) return 'lose';
     let m; do { m = await pickKith('Choose your next Kith.', true); } while (!m || !alive(m));
-    B.me = m; m.st = { atk: 0, def: 0 }; m.dispHp = m.hp; B.part.add(m); B.meShow = true;
+    B.me = m; m.st = { atk: 0, def: 0 }; m.mood = null; m.dispHp = m.hp; B.part.add(m); B.meShow = true;
     enterFx('me'); await msg(`Go, ${m.name}.`);
   }
   return null;
@@ -2754,7 +3076,7 @@ async function offerLantern(id) {
     pop('BONDED!', 500, 80, '#ffd65a', 22);
     await msg(`${f.name} stepped into the light! You and ${f.name} are now bonded!`);
     if (f.hushed) { f.hushed = false; calc(f); f.hp = Math.min(f.hp, f.maxHp); await msg(`Its voice comes back all at once: a bright, ringing cry!`); }
-    const isNew = !P.caught.includes(f.id); markCaught(f.id); f.st = { atk: 0, def: 0 }; P.stats.bonds++;
+    const isNew = !P.caught.includes(f.id); markCaught(f.id); f.st = { atk: 0, def: 0 }; f.mood = null; P.stats.bonds++;
     if (f.radiant && !P.radiants.includes(f.id)) P.radiants.push(f.id);
     B.lan = null; await journalCard(f, isNew);
     if (P.party.length < 6) P.party.push(f); else { P.archive.push(f); await msg(`Your party is full. ${f.name} was sent to Odile's Archive.`); }
@@ -2767,7 +3089,7 @@ async function offerLantern(id) {
   await msg(['It turned away from the glow!', 'It hesitated... then backed off!', 'So close! It almost stepped in!'][shakes]);
   return false;
 }
-const canUse = (it, m) => it.startsWith('food:') ? (m.hp > 0 && m.hp < m.maxHp) : ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
+const canUse = (it, m) => it.startsWith('food:') ? (m.hp > 0 && m.hp < m.maxHp) : ITEMS[it].cure ? !!(m.hp > 0 && m.mood) : ITEMS[it].revive ? false : ITEMS[it].heal ? (m.hp > 0 && m.hp < m.maxHp) : false;
 async function useItem(it, m) {
   if (it.startsWith('food:')) {
     const fid = it.slice(5);
@@ -2778,6 +3100,7 @@ async function useItem(it, m) {
     return;
   }
   P.bag[it]--;
+  if (ITEMS[it].cure) { m.mood = null; if (B) washFx(sideOf(m)); await msg(`${m.name} drinks the Clear Water. Its head clears!`); return; }
   if (ITEMS[it].revive) { m.hp = Math.floor(m.maxHp / 2); m.dispHp = m.hp; await msg(`${m.name} was revived!`); return; }
   const before = m.hp; m.hp = Math.min(m.maxHp, m.hp + ITEMS[it].heal); if (B) { if (m === B.me) healFx('me'); await tweenHp(m); } else m.dispHp = m.hp;
   await msg(`${m.name} recovered ${m.hp - before} HP!`);
@@ -2823,7 +3146,7 @@ async function startMenu() {
 }
 function scrollInfo(mv) {
   const m = MV[mv], who = DEX_ORDER.filter(id => P.seen.includes(id) && canLearn({ id }, mv)).map(id => SP[id].name);
-  return `${m.type} · ${m.pow ? 'Power ' + m.pow + ', Acc ' + m.acc : m.note || (m.self ? 'Raises your ' : 'Lowers foe ') + (m.self || m.foe).toUpperCase()}. ${m.type === 'Plain' ? 'Any Kith can learn it.' : 'Learnable by ' + m.type + ' Kith' + (who.length ? ' and others' : '') + '.'}`;
+  return `${m.type} · ${m.pow ? 'Power ' + m.pow + ', Acc ' + m.acc + (m.mood ? ', may make the foe ' + m.mood.toUpperCase() : '') : m.note || (m.self ? 'Raises your ' : 'Lowers foe ') + (m.self || m.foe).toUpperCase()}. ${m.type === 'Plain' ? 'Any Kith can learn it.' : 'Learnable by ' + m.type + ' Kith' + (who.length ? ' and others' : '') + '.'}`;
 }
 async function scrollMenu() {
   if (!P.scrolls.length) return msg('You have no Echo Scrolls yet. Look for glinting scrolls on the ground, or check the Market.');
@@ -3353,7 +3676,7 @@ async function title() {
   const existing = loadSave();
   const opts = existing ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
   const i = await choose(opts, { layout: 'title', cancel: false });
-  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; if (P.clock == null) P.clock = 480; P.wseed = P.wseed || ri(1, 999); P.stats = Object.assign({ wins: 0, fish: 0, bonds: 0, camps: 0, nightWins: 0, jobs: 0 }, P.stats); P.radiants = P.radiants || []; for (const id in ITEMS) P.bag[id] = P.bag[id] || 0; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
+  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; if (P.clock == null) P.clock = 480; P.wseed = P.wseed || ri(1, 999); P.stats = Object.assign({ wins: 0, fish: 0, bonds: 0, camps: 0, nightWins: 0, jobs: 0 }, P.stats); P.radiants = P.radiants || []; for (const id in ITEMS) P.bag[id] = P.bag[id] || 0; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; m.mood = null; }); enterWorld(); return; }
   P = newState('');
   mode = 'intro';
   await msg('Welcome to the Lumen Coast.');
@@ -4122,7 +4445,7 @@ function drawBattle(now) {
   }
   if (B.meShow && B.me) drawMon(B.me, 'me', now);
   drawParts('screen');
-  drawMoveFx(now);
+  drawMoveFx(now); drawMoodFx(now);
   if (B.bolts) for (const bt of B.bolts) {
     g.globalCompositeOperation = 'lighter';
     for (const [w, c] of [[14, 'rgba(255,240,140,.35)'], [6, 'rgba(255,250,200,.9)'], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); bt.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); }
@@ -4139,6 +4462,7 @@ function drawBattle(now) {
     txt(B.foe.name + (B.foe.radiant ? ' ★' : ''), 44, 34, B.foe.hushed ? '#6b5b9a' : B.foe.radiant ? '#c98a1a' : INK); txt('Lv' + B.foe.level, 300, 34, INK, 16, 'right');
     txt('HP', 36, 70, '#c0392b', 12); hpBar(76, 70, 220, B.foe);
     if (!B.trainer && P.caught.includes(B.foe.id)) drawLanternIcon(36, 88);
+    if (B.foe.mood) moodChip(204, 80, B.foe.mood.k);
     g.restore();
   }
   if (B.me && B.meShow) {
@@ -4147,6 +4471,7 @@ function drawBattle(now) {
     txt(B.me.name + (B.me.radiant ? ' ★' : B.me.zombie ? ' ☠' : ''), 352, 298, B.me.zombie ? '#4a6a3a' : INK); txt('Lv' + B.me.level, 608, 298, INK, 16, 'right');
     txt('HP', 344, 334, '#c0392b', 12); hpBar(384, 334, 220, B.me);
     txt(`${Math.ceil(B.me.dispHp)}/${B.me.maxHp}`, 604, 354, INK, 14, 'right');
+    if (B.me.mood) moodChip(344, 350, B.me.mood.k);
     const xf = B.me.level >= 50 ? 1 : (B.me.xp - lvXP(B.me.level)) / (lvXP(B.me.level + 1) - lvXP(B.me.level));
     g.fillStyle = INK; g.fillRect(342, 380, 264, 8); g.fillStyle = '#5aa0e8'; g.fillRect(344, 382, 260 * Math.max(0, Math.min(1, xf)), 4); g.fillStyle = '#a8d4ff'; g.fillRect(344, 382, 260 * Math.max(0, Math.min(1, xf)), 1);
     g.restore();
@@ -4161,7 +4486,7 @@ function drawLanternIcon(x, y) { g.fillStyle = INK; g.fillRect(x, y, 10, 12); g.
 // ================= battle animation helpers =================
 const sideOf = m => m === B.me ? 'me' : 'foe';
 const FXCOL = { Ember: ['#ff9a3c', '#ffd23f', '#e8622c', '#fff1a0'], Tide: ['#7fc7ff', '#d8f0ff', '#3b7fd6'], Bloom: ['#7ccf5a', '#b9f08a', '#3f8f35', '#f5a3c7'], Spark: ['#fff27a', '#ffd23f', '#ffffff'],
-  Stone: ['#a8957a', '#857a6b', '#d8cbb0'], Gale: ['#e9fbf7', '#9fd8d0', '#ffffff'], Hush: ['#b7a6f0', '#6b5b9a', '#e6e2f5'], Plain: ['#ffffff', '#ffe9a8', '#f3d9b0'] };
+  Stone: ['#a8957a', '#857a6b', '#d8cbb0'], Gale: ['#e9fbf7', '#9fd8d0', '#ffffff'], Hush: ['#b7a6f0', '#6b5b9a', '#e6e2f5'], Plain: ['#ffffff', '#ffe9a8', '#f3d9b0'], Haze: ['#ff7ac8', '#ffe36a', '#c2449a', '#e4f4ea'] };
 function shot(from, to, o) { return new Promise(r => { setTimeout(r, (o.delay || 0) + o.dur + 600); spawnP(Object.assign({ x: from[0], y: from[1], life: 1e9, path: { from, to, arc: o.arc || 0, dur: o.dur, delay: o.delay || 0, wave: o.wave || 0, onEnd: () => { if (o.onEnd) o.onEnd(); r(); } } }, o)); }); }
 function bolt(to) { const pts = []; let x = to[0] + rnd() * 80 - 40, y = -10; while (y < to[1]) { pts.push([x, y]); y += 24 + rnd() * 20; x += rnd() * 50 - 25 + (to[0] - x) * .25; } pts.push(to); return pts; }
 // ================= per-move animations =================
@@ -4179,7 +4504,31 @@ function zig(a, b, n, amp) { const pts = [a]; for (let i = 1; i < n; i++) { cons
 function ringAt(x, y, col, size, grow, life, lw = 5, glow = true) { spawnP({ x, y, shape: 'ring', size, grow, life, col, lw, glow }); }
 function noteGlyph(x, y, s, col, a) { g.globalAlpha = a; g.fillStyle = col; g.font = `bold ${s}px serif`; g.textAlign = 'center'; g.fillText('♪', x, y); g.textAlign = 'left'; }
 
+// ---- moods on the field: a chip by the HP bar, and a little loop over the Kith's head ----
+function moodChip(x, y, k) { const md = MOODS[k]; g.font = fontOf(11); const w = g.measureText(md.word.toUpperCase()).width + 20; g.fillStyle = md.col; g.beginPath(); g.roundRect(x, y, w, 20, 10); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); txt(md.word.toUpperCase(), x + 10, y + 3, '#ffffff', 11); }
+function star4(x, y, r, col) { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * .38 : r; i ? g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : g.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+function drawMoodFx(now) {
+  for (const [m, side] of [[B.foe, 'foe'], [B.me, 'me']]) {
+    if (!m || !m.mood || !(side === 'foe' ? B.foeShow : B.meShow) || m.hp <= 0) continue;
+    const c = ctr(side), k = m.mood.k, t = now / 1000, hx = c[0], hy = c[1] - (side === 'me' ? 96 : 78);
+    g.save();
+    if (k === 'dazed') for (let i = 0; i < 3; i++) { const a = t * 3.2 + i * 2.094, x = hx + Math.cos(a) * 44, y = hy + Math.sin(a) * 12; star4(x, y, 9 + Math.sin(a) * 2, i === 1 ? '#ff9ad8' : '#ffe36a'); }
+    else if (k === 'mellow') for (let i = 0; i < 3; i++) { const q = (t * .35 + i / 3) % 1; g.globalAlpha = Math.sin(Math.PI * q) * .85; g.strokeStyle = '#f2fbf6'; g.lineWidth = 3.5; g.beginPath(); g.ellipse(hx + 24 + Math.sin(q * 5 + i) * 10, hy + 24 - q * 70, 8 + q * 14, 3 + q * 5, 0, 0, 7); g.stroke(); }
+    else if (k === 'wired') { g.globalCompositeOperation = 'lighter'; const f = Math.floor(t * 14); for (let i = 0; i < 4; i++) { const a = i * 1.571 + f * .9, r = 50 + (f + i) % 3 * 6, x = hx + Math.cos(a) * r, y = hy - 4 + Math.sin(a) * r * .3; glowStroke([[x - 6, y - 8], [x + 3, y - 2], [x - 3, y + 2], [x + 6, y + 8]], ['rgba(255,74,122,.45)', '#fff27a'], [7, 2.5]); } }
+    else if (k === 'paranoid') { const q = (t * 1.4) % 1; g.globalAlpha = 1 - q; g.fillStyle = '#a8e0ff'; g.strokeStyle = INK; g.lineWidth = 2; const x = hx + 34, y = hy + 10 + q * 26; g.beginPath(); g.moveTo(x, y - 9); g.quadraticCurveTo(x + 7, y + 2, x, y + 5); g.quadraticCurveTo(x - 7, y + 2, x, y - 9); g.fill(); g.stroke();
+      g.globalAlpha = Math.sin(t * 5) > -.3 ? 1 : 0; g.font = fontOf(22); g.lineWidth = 4; g.strokeText('!?', hx - 46, hy - 6); g.fillStyle = '#9affd0'; g.fillText('!?', hx - 46, hy - 6); }
+    g.restore();
+  }
+}
+function moodFx(side, k) { const c = ctr(side), cols = (MOODS[k] || {}).fx || ['#8a7f76', '#d8d2e8', '#5a5a6a']; burst(c[0], c[1] - 20, cols, 22, 240, { glow: k !== 'crash', shape: k === 'mellow' ? 'soft' : k === 'crash' ? 'circ' : 'star', size: k === 'mellow' ? 16 : 5 }); if (k === 'crash') shake(8, 300); }
+function washFx(side) { const c = ctr(side); ringAt(c[0], c[1], '#8fe0ff', 30, 260, 500, 4); burst(c[0], c[1] - 40, ['#8fe0ff', '#ffffff', '#bff4ff'], 20, 260, { glow: true, shape: 'circ', size: 4 }); }
 const MOVE_FX = {
+  // ---- Haze ----
+  async smokepuff(f, t) { await fxLayer(680, k => { for (let i = 0; i < 6; i++) { const q = Math.min(1, Math.max(0, k * 1.5 - i * .1)); if (q <= 0) continue; const x = lerp(f[0], t[0], ease(q)) + Math.sin(q * 9 + i) * 14, y = lerp(f[1] - 30, t[1], ease(q)) - Math.sin(Math.PI * q) * 40; g.globalAlpha = .8 * (1 - Math.max(0, q - .8) / .2); g.fillStyle = i % 2 ? '#e4f4ea' : '#f3c6e4'; g.beginPath(); g.arc(x, y, 10 + q * 22, 0, 7); g.fill(); } }); burst(t[0], t[1], FXCOL.Haze, 12, 200, { shape: 'soft', size: 18 }); },
+  async sporeshot(f, t) { await fxLayer(560, k => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const q = Math.min(1, Math.max(0, k * 1.4 - i * .04)), a = q * 12 + i, r = (1 - q) * 30, x = lerp(f[0], t[0], q) + Math.cos(a) * r, y = lerp(f[1] - 20, t[1], q) + Math.sin(a) * r, gr = g.createRadialGradient(x, y, 0, x, y, 11); gr.addColorStop(0, '#fff6b0'); gr.addColorStop(1, 'rgba(255,227,106,0)'); g.fillStyle = gr; g.fillRect(x - 11, y - 11, 22, 22); } }); ringAt(t[0], t[1], '#ffe36a', 20, 300, 400, 4); burst(t[0], t[1], ['#ffe36a', '#c2449a', '#fff6b0'], 18, 280, { glow: true, shape: 'circ', size: 4 }); shake(6, 200); },
+  async feverrush(f, t) { B.lunge = { side: f === ME_C ? 'me' : 'foe', t0: NOW(), dur: 520 }; const pts = zig([f[0], f[1] - 20], t, 7, 40); await fxLayer(420, k => { g.globalCompositeOperation = 'lighter'; const n = Math.max(2, Math.ceil(pts.length * ease(k))); glowStroke(pts.slice(0, n), ['rgba(255,74,122,.35)', '#ff8aa8', '#ffffff'], [16, 6, 2]); }); flash('#fff27a', 100, .25); burst(t[0], t[1], ['#ff4a7a', '#fff27a', '#ffffff'], 22, 360, { glow: true, shape: 'star', size: 5 }); shake(10, 260); },
+  async comedown(f, t) { await fxLayer(720, k => { const e = Math.min(1, k / .55), y = lerp(t[1] - 300, t[1], e * e); if (k < .6) { g.fillStyle = 'rgba(80,20,70,.9)'; g.beginPath(); g.ellipse(t[0], y, 40 - e * 6, 60 + e * 10, 0, 0, 7); g.fill(); g.strokeStyle = '#ff7ac8'; g.lineWidth = 3; g.stroke(); }
+      if (k > .55) { const q = (k - .55) / .45; g.globalAlpha = 1 - q; g.fillStyle = 'rgba(194,68,154,.45)'; g.fillRect(-200, -200, 1040, 976); for (let i = 0; i < 3; i++) { g.strokeStyle = '#ff9ad8'; g.lineWidth = 4; g.beginPath(); g.ellipse(t[0], t[1] + 50, 40 + q * 120 + i * 20, 10 + q * 30, 0, 0, 7); g.stroke(); } } }); shake(16, 380); },
   // ---- Plain ----
   async headlong(f, t) { B.lunge = { side: f === ME_C ? 'me' : 'foe', t0: NOW(), dur: 520 };
     for (let i = 0; i < 16; i++) spawnP({ x: f[0] + rnd() * 60 - 30, y: f[1] + rnd() * 100 - 50, vx: (t[0] - f[0]) * 3, vy: (t[1] - f[1]) * 3, shape: 'line', size: 7, lw: 3, col: '#ffffff', life: 300, a: .8 });
@@ -4261,6 +4610,11 @@ const MOVE_FX = {
 };
 // status moves: a little show on top of the stat arrows
 const STATUS_FX = {
+  async dizzyspores(a, d) { const t = ctr(sideOf(d)); await fxLayer(900, k => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const an = k * 11 + i * .4, r = 110 * (1 - k * .55) * (.6 + (i % 4) * .14), x = t[0] + Math.cos(an) * r, y = t[1] - 10 + Math.sin(an) * r * .45 - i * 2; const gr = g.createRadialGradient(x, y, 0, x, y, 9); gr.addColorStop(0, i % 3 ? '#fff6b0' : '#ff9ad8'); gr.addColorStop(1, 'rgba(255,227,106,0)'); g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18); } }); },
+  async mellowsmoke(a, d) { const f = ctr(sideOf(a)), t = ctr(sideOf(d)); await fxLayer(1000, k => { for (let i = 0; i < 5; i++) { const q = Math.min(1, Math.max(0, k * 1.6 - i * .14)); if (q <= 0 || q >= 1) continue; const x = lerp(f[0], t[0], q), y = lerp(f[1] - 50, t[1] - 30, q) - Math.sin(Math.PI * q) * 50; g.globalAlpha = Math.sin(Math.PI * q); g.strokeStyle = i % 2 ? '#f3c6e4' : '#f2fbf6'; g.lineWidth = 6; g.beginPath(); g.ellipse(x, y, 16 + q * 30, 7 + q * 12, -.2, 0, 7); g.stroke(); } }); },
+  async rushdust(a, d) { const t = ctr(sideOf(d)); for (let i = 0; i < 40; i++) spawnP({ x: t[0] + rnd() * 200 - 100, y: t[1] - 160 - rnd() * 60, vx: rnd() * 30 - 15, vy: 180 + rnd() * 120, shape: 'star', size: 3 + rnd() * 3, col: pickc(['#ff4a7a', '#fff27a', '#ffffff']), glow: true, life: 900, spin: 8 }); await sleep(700); flash('#ffb0d0', 90, .2); },
+  async creepingdread(a, d) { const t = ctr(sideOf(d)), spots = [[-110, -60], [100, -80], [-80, 50], [120, 30], [-20, -120], [40, 90]]; B.dark = NOW(); await fxLayer(1100, k => { spots.forEach(([dx, dy], i) => { const q = Math.min(1, Math.max(0, k * 2 - i * .12)), open = Math.sin(Math.PI * Math.min(1, q * 1.2)); if (open <= 0) return; for (const s of [-1, 1]) { g.fillStyle = '#9affd0'; g.beginPath(); g.ellipse(t[0] + dx + s * 12, t[1] + dy, 7, 7 * open, 0, 0, 7); g.fill(); g.fillStyle = '#0c0814'; g.beginPath(); g.ellipse(t[0] + dx + s * 12 - 2, t[1] + dy, 2.5, 3 * open, 0, 0, 7); g.fill(); } }); }); },
+  async clearhead(a) { washFx(sideOf(a)); await sleep(500); },
   async bristle(a) { const c = ctr(sideOf(a)); await fxLayer(420, k => { g.strokeStyle = '#e05a3a'; g.lineWidth = 4; g.lineCap = 'round'; for (let i = 0; i < 12; i++) { const an = i / 12 * 6.283, r0 = 60, r1 = 60 + ease(k) * 40; g.beginPath(); g.moveTo(c[0] + Math.cos(an) * r0, c[1] + Math.sin(an) * r0 * .8); g.lineTo(c[0] + Math.cos(an) * r1, c[1] + Math.sin(an) * r1 * .8); g.stroke(); } }); },
   async glare(a, d) { const f = ctr(sideOf(a)), t = ctr(sideOf(d)); await fxLayer(420, k => { g.globalCompositeOperation = 'lighter'; for (const o of [-14, 14]) glowStroke([[f[0] + o, f[1] - 50], [lerp(f[0], t[0], ease(k)) + o, lerp(f[1] - 50, t[1], ease(k))]], ['rgba(255,60,60,.35)', '#ff8a7a'], [10, 3]); }); B.hit[sideOf(d)] = NOW(); },
   async lullaby(a, d) { const f = ctr(sideOf(a)), t = ctr(sideOf(d)); await fxLayer(900, k => { for (let i = 0; i < 5; i++) { const q = Math.min(1, Math.max(0, k * 1.6 - i * .12)), x = lerp(f[0], t[0], q) + Math.sin(q * 10 + i) * 20, y = lerp(f[1] - 60, t[1] - 40, q) - Math.sin(Math.PI * q) * 60; noteGlyph(x, y, 30, i % 2 ? '#b7a6f0' : '#f3eefc', q > 0 && q < 1 ? 1 : 0); } }); },

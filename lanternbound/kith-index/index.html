@@ -57,8 +57,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </style>
 <div class="band"><div class="wrap">
   <h1>Kith Index</h1>
-  <p class="lede">Every Kith in Lanternbound: 32 families that evolve twice, and 8 legendaries. The number on each arrow is the level it evolves at. "Base" is the total of its HP, Attack, Defense and Speed.</p>
-  <div class="tally"><div><b id="tFam">32</b><span>families</span></div><div><b id="tAll">104</b><span>Kith in all</span></div><div><b id="tLeg">8</b><span>legendaries</span></div><div><b>8</b><span>types</span></div></div>
+  <p class="lede">Every Kith in Lanternbound: 36 families that evolve twice, and 8 legendaries. The number on each arrow is the level it evolves at. "Base" is the total of its HP, Attack, Defense and Speed.</p>
+  <div class="tally"><div><b id="tFam">36</b><span>families</span></div><div><b id="tAll">116</b><span>Kith in all</span></div><div><b id="tLeg">8</b><span>legendaries</span></div><div><b>9</b><span>types</span></div></div>
   <div class="bar"><input id="q" type="search" placeholder="Search a name or animal" aria-label="Search Kith"><div id="chips" style="display:contents"></div><span id="count"></span></div>
   <div id="list"><p class="empty">Loading the journal…</p></div>
   <h2 id="legH">Legendaries</h2>
@@ -71,7 +71,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let D = null, type = 'All', q = '';
-const TYPES = ['All', 'Ember', 'Tide', 'Bloom', 'Spark', 'Stone', 'Gale', 'Hush', 'Plain'];
+const TYPES = ['All', 'Ember', 'Tide', 'Bloom', 'Spark', 'Stone', 'Gale', 'Hush', 'Plain', 'Haze'];
 const badge = t => `<span class="ty" style="background:${esc(D.tc[t] || '#888')}">${esc(t)}</span>`;
 const stage = k => `<div class="st"><img src="${esc(k.i)}" alt="${esc(k.n)}" width="96" height="96"><div><div class="nm">${esc(k.n)} ${badge(k.t)}</div><p class="dx">${esc(k.d || '')}</p><div class="bst"><b>Base ${k.b.reduce((a, b) => a + b, 0)}</b> <span>HP ${k.b[0]}</span> · <span>Atk ${k.b[1]}</span> · <span>Def ${k.b[2]}</span> · <span>Spd ${k.b[3]}</span></div></div></div>`;
 const arrow = lv => `<div class="arr" aria-label="evolves at level ${lv}"><b><span>→</span></b>Lv ${lv}</div>`;
