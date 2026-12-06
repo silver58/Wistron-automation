@@ -257,7 +257,7 @@ const SCROLL_SHOP2 = [['quickjab', 1800], ['overcharge', 2000], ['stoneskin', 20
 const PICKUPS = [
   { x: 27, y: 64, mv: 'shalespike' }, { x: 3, y: 72, mv: 'feathercut' }, { x: 28, y: 44, mv: 'joltring' },
   { x: 5, y: 21, mv: 'gloombite' }, { x: 26, y: 37, mv: 'flaredash' }, { x: 7, y: 33, mv: 'muffle' },
-  { x: 23, y: 4, mv: 'stormclap' }, { x: 8, y: 3, mv: 'landslide' }, { x: 21, y: 14, mv: 'riptidecrash' }, { x: 10, y: 6, mv: 'sunforge' },
+  { x: 23, y: 4, mv: 'stormclap' }, { x: 7, y: 3, mv: 'landslide' }, { x: 21, y: 14, mv: 'riptidecrash' }, { x: 11, y: 7, mv: 'sunforge' },
 ];
 const pickupAt = (x, y) => PICKUPS.findIndex((pk, i) => pk.x === x && pk.y === y && !P.flags['p_' + i]);
 let _scrollImg; const SCROLL_IMG = () => _scrollImg || (_scrollImg = (() => { const c = mk(16, 16), x = c.getContext('2d'); R(x, '#f3e3b5', 4, 5, 8, 7); R(x, '#c79a5b', 3, 4, 10, 2); R(x, '#c79a5b', 3, 11, 10, 2); R(x, '#d9534f', 7, 4, 2, 9); R(x, '#a37a42', 5, 7, 2, 1); R(x, '#a37a42', 9, 9, 2, 1); outline(c); return c; })());
@@ -347,6 +347,7 @@ function calc(m) {
   m.atk = Math.floor((b[1] * 2 * L / 100 + 5) * h);
   m.def = Math.floor((b[2] * 2 * L / 100 + 5) * h);
   m.spd = Math.floor((b[3] * 2 * L / 100 + 5) * h);
+  if (m.zombie) { m.atk = Math.floor(m.atk * 1.2); m.spd = Math.floor(m.spd * .8); }
 }
 function makeKith(id, level, opts = {}) {
   const m = { id, name: SP[id].name, level, xp: lvXP(level), hushed: !!opts.hushed, moves: [], st: { atk: 0, def: 0 } };
@@ -1674,9 +1675,13 @@ function buildMap() {
   fill(10, 20, 10, 3, 'h'); fill(22, 22, 4, 7, 'h'); fill(20, 35, 8, 5, '.'); fill(22, 36, 4, 3, '~');
   fill(15, 16, 2, 4, '.'); m[40][17] = 'S'; m[40][14] = '.';
   if (!P.flags.fog) { m[18][15] = 'H'; m[18][16] = 'H'; }
+  fill(27, 20, 2, 2, '.'); fill(26, 21, 1, 1, '.'); m[26][8] = 'C'; // misty nook and the cave mouth
   // Hushpoint (y 1-15)
   fill(2, 1, 28, 15, '~'); fill(7, 2, 18, 14, 's'); fill(8, 8, 6, 4, 'h'); fill(18, 9, 6, 4, 'h');
   fill(13, 1, 6, 6, 'L'); fill(14, 1, 4, 1, 'W'); m[6][15] = 'D'; fill(15, 7, 2, 10, '=');
+  house(8, 2, 5, 4, 'g', 10); m[14][3] = 's'; // Beacon Tower, a sandbar out at sea
+  m[50][17] = 'J'; // job board in Brindlewick
+  for (const [x, y, t] of OBST_SPOTS) m[y][x] = P.flags[`ob_${x}_${y}`] ? '.' : t;
   MAP = m;
 }
 const tileAt = (x, y) => y >= 180 ? roomTile(x, y) : (x < 0 || y < 0 || x >= MW || y >= MH) ? 'T' : MAP[y][x];
@@ -1691,15 +1696,16 @@ const SIGNS = {
 // Encounter tables list each family by its base form; wildForm() evolves it to fit the level rolled
 // Starting areas (Route 1 and Murkwood) only have Bloom, Plain and Hush Kith; everything else lives out at Hushpoint.
 const ENC = {
-  route1: [['burrowbun', 2, 3, 12], ['pilferkit', 2, 4, 9], ['hootlet', 3, 4, 6], ['cubbit', 2, 4, 6], ['acornlet', 2, 4, 10], ['lilytad', 2, 4, 8],
-    ['sprigling', 2, 4, 8], ['leafling', 3, 4, 5], ['corvlet', 2, 4, 6], ['duskjack', 3, 4, 4]],
+  route1: [['burrowbun', 2, 3, 12], ['pilferkit', 2, 4, 9], ['hootlet', 3, 4, 8, 'n'], ['cubbit', 2, 4, 6], ['acornlet', 2, 4, 10], ['lilytad', 2, 4, 8, 'd'],
+    ['sprigling', 2, 4, 8], ['leafling', 3, 4, 5, 'd'], ['corvlet', 2, 4, 8, 'n'], ['duskjack', 3, 4, 6, 'n']],
   murk: [['acornlet', 9, 12, 7], ['sprigling', 9, 12, 7], ['lilytad', 9, 12, 6], ['leafling', 9, 12, 8], ['pilferkit', 9, 12, 7], ['cubbit', 9, 12, 7],
-    ['hootlet', 9, 12, 7], ['burrowbun', 9, 12, 5], ['corvlet', 9, 12, 7], ['duskjack', 9, 12, 6], ['mutebat', 9, 12, 7], ['wispjelly', 10, 12, 5]],
+    ['hootlet', 9, 12, 8, 'n'], ['burrowbun', 9, 12, 5], ['corvlet', 9, 12, 7], ['duskjack', 9, 12, 7, 'n'], ['mutebat', 9, 12, 8, 'n'], ['wispjelly', 10, 12, 6, 'n']],
   murkHush: [['wispjelly', 11, 14, 15], ['duskjack', 11, 13, 13], ['mutebat', 11, 14, 15], ['corvlet', 11, 14, 14], ['leafling', 11, 14, 8], ['hootlet', 11, 13, 8]],
   hushpoint: [['ripplet', 15, 17, 6], ['mallet', 15, 17, 5], ['blowlet', 15, 17, 6], ['gillsby', 15, 17, 5], ['sparkskate', 15, 17, 5], ['zapjoey', 15, 17, 5],
-    ['glowgrub', 15, 17, 5], ['zipgecko', 15, 17, 5], ['kidcliff', 15, 17, 5], ['grittipede', 15, 17, 5], ['cragpup', 15, 17, 5], ['armadig', 15, 17, 4],
-    ['skylet', 15, 17, 5], ['dartling', 15, 17, 5], ['glidlet', 15, 17, 5], ['wisket', 15, 17, 4], ['kilnkin', 15, 17, 4], ['sootling', 15, 17, 4],
-    ['cindling', 15, 17, 4], ['duskjack', 15, 17, 3], ['mutebat', 15, 17, 3], ['wispjelly', 15, 17, 3]],
+    ['glowgrub', 15, 17, 6, 'n'], ['zipgecko', 15, 17, 5], ['kidcliff', 15, 17, 5], ['grittipede', 15, 17, 5], ['cragpup', 15, 17, 5], ['armadig', 15, 17, 4],
+    ['skylet', 15, 17, 5, 'd'], ['dartling', 15, 17, 5], ['glidlet', 15, 17, 5], ['wisket', 15, 17, 4], ['kilnkin', 15, 17, 4], ['sootling', 15, 17, 4],
+    ['cindling', 15, 17, 4], ['duskjack', 15, 17, 4, 'n'], ['mutebat', 15, 17, 4, 'n'], ['wispjelly', 15, 17, 4, 'n']],
+  cave: [['kidcliff', 18, 22, 6], ['grittipede', 18, 22, 6], ['cragpup', 18, 22, 6], ['armadig', 18, 22, 5], ['glowgrub', 18, 22, 5], ['zipgecko', 18, 22, 4], ['mutebat', 18, 22, 5], ['wispjelly', 18, 22, 3]],
 };
 const shrineAt = (x, y) => LEGENDS.find(L => L.at && L.at[0] === x && L.at[1] === y);
 const bgFor = hushed => (hushed || player.y < 17) ? 'hush' : player.y < 42 ? 'forest' : 'meadow';
@@ -1708,7 +1714,7 @@ const bgFor = hushed => (hushed || player.y < 17) ? 'hush' : player.y < 42 ? 'fo
 let P, mode = 'title', busy = false, NPCS = [], player, partnerEnt, banner = null, B = null, EVO = null, lastRegion = '';
 function newState(name) {
   return { name, money: 300, bag: Object.fromEntries(Object.keys(ITEMS).map(id => [id, 0])), party: [], archive: [], flags: {},
-    seen: [], caught: [], scrolls: [], remains: {}, food: {}, supplied: [], friend: 70, steps: 0, pos: { x: 7, y: 90, dir: 'down' }, lastHeal: { x: 7, y: 90 } };
+    seen: [], caught: [], scrolls: [], remains: {}, food: {}, supplied: [], friend: 70, steps: 0, clock: 480, wseed: ri(1, 999), stats: { wins: 0, fish: 0, bonds: 0, camps: 0, nightWins: 0, jobs: 0 }, radiants: [], pos: { x: 7, y: 90, dir: 'down' }, lastHeal: { x: 7, y: 90 } };
 }
 const partnerMon = () => P.party.find(m => m.partner);
 const T = s => s.replace(/\{P\}/g, P ? P.name : '').replace(/\{K\}/g, (partnerMon() || { name: 'Wickit' }).name);
@@ -1728,6 +1734,8 @@ const LOOKS = {
   vell: { hair: '#d8d2e8', shirt: '#24203a', pants: '#24203a', skin: '#d9a77c', hat: '#9d8fd6' },
   warden: { hair: '#3f7a3a', shirt: '#7aa84a', pants: '#4a3a2a', skin: '#c98d64' },
   towns: { hair: '#7a4a2a', shirt: '#4a78c9', pants: '#5a4a3a', skin: '#f2c79b' },
+  witch: { hair: '#1e1a24', shirt: '#4a2a6a', pants: '#2a1a3a', skin: '#b8c8a0', hat: '#2e1a3e' },
+  fisher: { hair: '#6a5a4a', shirt: '#3a7aa8', pants: '#4a4a3a', skin: '#d9a77c', hat: '#e8c84a' },
   mom: { hair: '#8a4a2a', shirt: '#e8a8b8', pants: '#6a5a8a', skin: '#f2c79b' },
   hollis: { hair: '#4a3a30', shirt: '#f4eee0', pants: '#5a4a3a', skin: '#d9a77c', hat: '#c84a4a' },
 };
@@ -1798,6 +1806,24 @@ const ROOMS = [
     'wjfffffjw',
     'wwwwMwwww'] },
 ];
+ROOMS.push(
+  { id: 'cave', name: 'Glimmer Hollow', door: [8, 26], exitTo: [7, 26], exitDir: 'left', cave: true, floor: 'stone', wall: ['#5a5266', '#3a3444'], map: [
+    'wwwwwwwwwwww',
+    'wfffwwwffffw',
+    'wffffffffwfw',
+    'wwfffwfffffw',
+    'wffffwffwffw',
+    'wfwffffffffw',
+    'wffffwwffffw',
+    'wwwwwMwwwwww'] },
+  { id: 'tower', name: 'Beacon Tower', door: [10, 5], floor: 'tile', wall: ['#efe6fa', '#c9a23a'], map: [
+    'wwwwwwwwww',
+    'wpBffffBpw',
+    'wffffffffw',
+    'wffccccffw',
+    'wffffffffw',
+    'wpffffffpw',
+    'wwwwMwwwww'] });
 ROOMS.forEach((R, i) => { R.y0 = ROOM_Y0 + i * 20; R.w = R.map[0].length; R.h = R.map.length; R.mat = [R.map[R.h - 1].indexOf('M'), R.y0 + R.h - 1]; });
 const roomAt = y => ROOMS.find(R => y >= R.y0 - 6 && y < R.y0 + 14) || null;
 const roomTile = (x, y) => { const R = ROOMS.find(R => y >= R.y0 && y < R.y0 + R.h); return R && x >= 0 && x < R.w ? R.map[y - R.y0][x] : 'X'; };
@@ -1814,7 +1840,8 @@ async function enterRoom(R) {
 async function exitRoom() {
   const R = roomAt(player.y); if (!R) return;
   await fadeTo(1, 220);
-  Object.assign(player, { x: R.door[0], y: R.door[1] + 1, fx: R.door[0], fy: R.door[1] + 1, t: 1, dir: 'down' });
+  const [ex, ey] = R.exitTo || [R.door[0], R.door[1] + 1];
+  Object.assign(player, { x: ex, y: ey, fx: ex, fy: ey, t: 1, dir: R.exitDir || 'down' });
   if (partnerEnt) placePartner();
   lastRegion = regionOf(player.y); banner = { text: lastRegion, until: performance.now() + 2200 };
   await fadeTo(0, 260); save(true);
@@ -1823,12 +1850,16 @@ const R_ = id => ROOMS.find(R => R.id === id);
 const at = (id, x, y) => ({ x, y: R_(id).y0 + y });
 R_('obs').locked = () => !P.flags.partner && 'The Observatory is locked. A note on the door: "Checking the north path. Back soon. O."';
 R_('lighthouse').locked = () => false;
+R_('tower').locked = () => !P.flags.ending && 'The door is sealed with an old brass lock. A plaque reads: BEACON TOWER. OPENS WHEN THE LIGHT RETURNS.';
+R_('cave').onEnter = async () => { if (!P.flags.caveSeen) { P.flags.caveSeen = true; await msg('It\'s pitch black in here. {K}\'s flame throws dancing light across the rock.'); } };
 R_('lighthouse').onEnter = async () => { if (!P.flags.vell && !P.flags.ending) await msg('Lanterns line every wall and hang all the way up the stairwell. Inside each one, a Kith sleeps without a sound.'); };
 // people who live and work inside
 function roomPeople(F) {
   const out = [];
   out.push({ id: 'mom', ...at('home', 6, 2), look: LOOKS.mom, act: momTalk });
-  out.push({ id: 'assistant', ...at('obs', 3, 3), dir: 'down', look: LOOKS.towns, lines: ['ODILE\'S ASSISTANT: The Archivist is outside. Your Journal fills itself in as you meet Kith, by the way!', 'ODILE\'S ASSISTANT: The telescope? Odile watches the lighthouse with it. It\'s been dark for a whole year.'] });
+  out.push({ id: 'attendant', ...at('tower', 4, 2), look: LOOKS.towns, act: towerDesk });
+  out.push({ id: 'towerfan', ...at('tower', 7, 5), dir: 'left', look: LOOKS.picnic, lines: ['I\'ve watched every bout this week. Nobody\'s gone past nine wins yet!', 'Kith here fight like it\'s a game. It\'s strange, seeing them get back up.'] });
+  out.push({ id: 'assistant', ...at('obs', 3, 3), dir: 'down', look: LOOKS.towns, act: journalRewards, lines: ['ODILE\'S ASSISTANT: The Archivist is outside. Your Journal fills itself in as you meet Kith, by the way!', 'ODILE\'S ASSISTANT: The telescope? Odile watches the lighthouse with it. It\'s been dark for a whole year.'] });
   out.push({ id: 'keeper', ...at('hearth', 5, 2), look: LOOKS.picnic, act: hearthTalk });
   out.push({ id: 'guest', ...at('hearth', 8, 4), dir: 'left', look: LOOKS.elder, lines: ['I walked all the way from the capital. The fire here is the warmest on the coast.'] });
   out.push({ id: 'clerk', ...at('shop', 4, 2), look: LOOKS.towns, act: () => shop() });
@@ -1837,6 +1868,10 @@ function roomPeople(F) {
   if (!F.vell && !F.ending) out.push({ id: 'vell', ...at('lighthouse', 4, 2), look: LOOKS.vell, act: () => lighthouse() });
   if (F.ending) out.push({ id: 'vell', ...at('lighthouse', 3, 3), dir: 'right', look: LOOKS.vell, lines: ['VELL: Every Lantern in the tower is open. Some of them stayed. Most of them flew.', 'VELL: It\'s loud in here now. I like it.'] });
   return out;
+}
+async function fisherTalk() {
+  if (!P.flags.rod) { await msg('FISHER WREN: Kith live in the water too, you know. You just have to be patient.'); await msg('FISHER WREN: Here, take my spare rod. Face the water and cast. When the bobber dips, reel in quick!'); return giveItems({ rod: 1 }); }
+  await msg(pick(['FISHER WREN: Lilytads bite in every pond. Out at sea you\'ll find all sorts.', 'FISHER WREN: Reel in the moment you see the "!". Too soon or too late and they\'re gone.', 'FISHER WREN: My granddad swore he once hooked a Kith that glowed like a coin. A Radiant one.']));
 }
 async function momTalk() {
   if (!P.flags.partner) return msg('MOM: Archivist Odile went out toward the north path. Go on, she\'s expecting you!');
@@ -1894,6 +1929,9 @@ function buildNPCs() {
   add({ id: 'pilgrim', x: 11, y: 14, dir: 'right', look: LOOKS.follower, lines: P.flags.ending
     ? ['The Lanterns are all open now. I keep hearing Kith singing on the wind.']
     : ['Don\'t go in there. The Keeper hasn\'t slept in weeks.', 'Vell only wanted to protect them. We all did.'] });
+  add({ id: 'fisher', x: 9, y: 95, dir: 'left', look: LOOKS.fisher, act: fisherTalk });
+  add({ id: 'witch1', x: 28, y: 94, dir: 'left', look: LOOKS.witch, act: witchTalk });
+  add({ id: 'witch2', x: 3, y: 58, dir: 'right', look: LOOKS.witch, act: witchTalk });
   for (const o of roomPeople(F)) add(o);
   NPCS = list;
 }
@@ -1928,6 +1966,7 @@ const yes = async q => (await ask(q, ['YES', 'NO'])) === 0;
 
 function press(btn) {
   if (waiter && waiter.kind === 'namer') return namerKey(btn);
+  if (waiter && waiter.kind === 'fish') return fishPress(btn);
   if (waiter) {
     const w = waiter;
     if (w.kind === 'msg') {
@@ -1986,7 +2025,7 @@ const STEP_MS = 170;
 function canWalk(x, y, ignore) {
   if (!WALKABLE.has(tileAt(x, y))) return false;
   if (npcAt(x, y)) return false;
-  if (pickupAt(x, y) >= 0 || shrineAt(x, y)) return false;
+  if (pickupAt(x, y) >= 0 || shrineAt(x, y) || stashAt(x, y) >= 0) return false;
   return true;
 }
 function stepEnt(e, dx, dy, ms = STEP_MS) { e.fx = e.x; e.fy = e.y; e.x += dx; e.y += dy; e.t = 0; e.dur = ms; e.fr ^= 1; }
@@ -2003,7 +2042,12 @@ let stepDone = false;
 function tryMove(dir) {
   player.dir = dir;
   const [dx, dy] = DIRV[dir], nx = player.x + dx, ny = player.y + dy, t = tileAt(nx, ny);
-  if (t === 'D') return run(() => door(nx, ny));
+  if (player.surf) { // riding a Tide Kith across the water
+    if (t === '~' && stashAt(nx, ny) < 0) { stepEnt(player, dx, dy); stepFx(nx, ny); stepDone = true; return; }
+    if (WALKABLE.has(t) && canWalk(nx, ny)) { stepEnt(player, dx, dy); stepDone = true; landFromSurf(); return; }
+    return;
+  }
+  if (t === 'D' || t === 'C') return run(() => door(nx, ny));
   if (t === 'M') return run(exitRoom);
   if (t === 'H') return run(fog);
   const onPartner = partnerEnt && partnerVisible() && partnerEnt.x === nx && partnerEnt.y === ny;
@@ -2020,6 +2064,7 @@ function tryMove(dir) {
 }
 function onStep() {
   P.steps++; try { econTick(); } catch (e) { reportErr('econ', e); }
+  passTime(MIN_PER_STEP);
   if (P.flags.partner && P.steps % 20 === 0) P.friend = Math.min(255, P.friend + 1);
   const reg = regionOf(player.y);
   if (reg !== lastRegion) { lastRegion = reg; banner = { text: reg, until: performance.now() + 2200 }; }
@@ -2038,12 +2083,13 @@ function onStep() {
   }
   // wild encounters
   const t = tileAt(player.x, player.y);
-  if ((t === ',' || t === 'h') && P.flags.partner && rnd() < .1) {
-    const table = player.y >= 60 ? ENC.route1 : player.y >= 17 ? (t === 'h' ? ENC.murkHush : ENC.murk) : ENC.hushpoint;
-    let roll = rnd() * table.reduce((a, e) => a + e[3], 0), pick = table[0];
-    for (const e of table) { roll -= e[3]; if (roll <= 0) { pick = e; break; } }
-    const hushed = t === 'h' && !P.flags.ending, lvl = ri(pick[1], pick[2]) + (P.flags.ending ? 16 : 0);
-    run(() => wildBattle(makeKith(wildForm(pick[0], lvl), lvl, { hushed })));
+  const inCave = player.y >= 180 && roomAt(player.y) && roomAt(player.y).cave;
+  if (((t === ',' || t === 'h') && rnd() < .1 || inCave && t === 'f' && rnd() < .07) && P.flags.partner) {
+    const night = isNight(), base = inCave ? ENC.cave : player.y >= 60 ? ENC.route1 : player.y >= 17 ? (t === 'h' ? ENC.murkHush : ENC.murk) : ENC.hushpoint;
+    const table = base.filter(e => !e[4] || (e[4] === 'n') === night);
+    const pk = rollTable(table.length ? table : base);
+    const hushed = t === 'h' && !P.flags.ending, lvl = ri(pk[1], pk[2]) + (P.flags.ending ? (inCave ? 8 : 16) : 0);
+    run(() => wildBattle(wildKith(wildForm(pk[0], lvl), lvl, { hushed })));
   }
 }
 async function interact() {
@@ -2052,6 +2098,10 @@ async function interact() {
   if (n) return talk(n);
   if (t === 'c') { const n2 = npcAt(x + dx, y + dy); if (n2) return talk(n2); return msg('A long wooden counter. No one is behind it.'); }
   if (t === 'Z') return stairs();
+  const st = stashAt(x, y); if (st >= 0) return openStash(st);
+  if (OBST[t]) return clearObstacle(x, y, t);
+  if (t === 'J') return jobBoard();
+  if (t === 'b' && y >= 180 && roomAt(y).id === 'home') { if (await yes('Your own bed. Sleep until morning?')) { await fadeTo(1, 500); sleepUntil(7); healAll(); await sleep(500); await fadeTo(0, 500); await msg('You slept soundly. It\'s morning, and everyone is full of energy!'); bondAdd(1); } return; }
   if (y >= 180 && FURNITURE_TEXT[t]) return msg(FURNITURE_TEXT[t]());
   const sh = shrineAt(x, y);
   if (sh) return shrine(sh);
@@ -2059,9 +2109,10 @@ async function interact() {
   if (pk >= 0) { P.flags['p_' + pk] = true; await msg('You found something tucked in the ground!'); return giveScroll(PICKUPS[pk].mv); }
   if (partnerEnt && partnerVisible() && partnerEnt.x === x && partnerEnt.y === y) return partnerMood();
   if (t === 'S') return msg(SIGNS[x + ',' + y] || 'The sign is too weathered to read.');
+  if (t === 'C') return door(x, y);
   if (t === 'D') return door(x, y);
   if (t === 'H') return fog();
-  if (t === '~') return msg('The water is calm. Something glimmers beneath the surface.');
+  if (t === '~') return waterAction(x, y);
   if (t === 'L' || t === 'W') return msg(P.flags.ending ? 'The lighthouse hums with warm light.' : 'The lighthouse is cold and silent.');
 }
 async function shrine(L) {
@@ -2109,8 +2160,8 @@ async function trainerBattle(n) {
   if (res === 'win') { P.flags['t_' + n.id] = true; const pay = t.reward || Math.max(...t.team.map(x => x[1])) * 30; P.money += pay; await msg(`${t.name}: ${t.post}`); await msg(`You got $${pay} for winning!`); await afterBattle(); }
   else return outcome(res);
 }
-async function wildBattle(mon) {
-  const res = await battle({ foes: [mon], canRun: true, canCatch: true });
+async function wildBattle(mon, o = {}) {
+  const res = await battle({ foes: [mon], canRun: true, canCatch: true, ...(o.bg ? { bg: o.bg } : {}) });
   if (res === 'lose' || res === 'partnerdead') return outcome(res);
   if (res === 'win' || res === 'caught' || res === 'spared') { await afterBattle(); save(true); }
 }
@@ -2130,6 +2181,7 @@ async function gameOver(text) {
 async function afterBattle() {
   P.friend = Math.min(255, P.friend + 2);
   for (const m of [...P.party]) if (m.evoPending) await evolve(m);
+  await bondCheck();
 }
 async function blackout() {
   await msg('{P} stepped back from the fight, shaken.');
@@ -2205,6 +2257,7 @@ async function butcher() {
 async function shop() {
   await msg('MARKET: Lanterns, salves, tonics! Prices change with the week, friend.');
   if (P.flags.fog) await msg('MARKET: Fresh from the capital: Grand Lanterns and Full Tonics. Only the best for the one who cleared the fog!');
+  await msg(`MARKET BOARD: Today is ${WEATHERS[weatherFor(dayOf())].name.toLowerCase()}. Tomorrow: ${WEATHERS[weatherFor(dayOf() + 1)].name.toLowerCase()}.`);
   await msg('MARKET BOARD: ' + econNews().text + (marketReport() ? ' (' + marketReport() + ')' : ''));
   const stock = ['lantern', ...(P.flags.chord ? ['bright', 'super'] : []), ...(P.flags.fog ? ['grand'] : []), 'salve', 'supersalve', 'tonic', ...(P.flags.chord ? ['hypersalve'] : []), ...(P.flags.fog ? ['fulltonic'] : [])];
   while (true) {
@@ -2406,7 +2459,7 @@ async function battle(o) {
 }
 async function battleInner(o) {
   const prev = mode;
-  B = { spareMe: !!o.spareMe, surrender: null, foes: o.foes, foe: o.foes[0], me: null, trainer: o.trainer, canRun: !!o.canRun, canCatch: !!o.canCatch, fx: {}, foeShow: true, meShow: false, legend: o.legend, enter: {}, hit: {}, faint: {} };
+  B = { spar: !!o.spar, cond: o.spar ? null : battleCond(), night: !o.spar && isNight() && player && player.y < 180, spareMe: !!o.spareMe, surrender: null, foes: o.foes, foe: o.foes[0], me: null, trainer: o.trainer, canRun: !!o.canRun, canCatch: !!o.canCatch, fx: {}, foeShow: true, meShow: false, legend: o.legend, enter: {}, hit: {}, faint: {} };
   B.bg = o.bg || (o.legend ? 'sea' : bgFor(o.foes[0].hushed));
   if (prev === 'world') transFx = { t0: NOW(), dur: 950 };
   const tPrep = NOW(); for (const f of o.foes) kithImg(f.id); const lead = P.party.find(alive); if (lead) kithImg(lead.id, true);
@@ -2419,6 +2472,9 @@ async function battleInner(o) {
   if (o.trainer) { await msg(`${o.trainer.name} wants to battle!`); await msg(`${o.trainer.name} sent out ${B.foe.name}!`); }
   else if (o.legend) await msg(o.intro || 'QUIETUS rises from the fog!');
   else await msg(`A ${B.foe.hushed ? 'hushed' : 'wild'} ${B.foe.name} appeared!${B.foe.hushed ? ' It makes no sound at all.' : ''}`);
+  if (B.foe.radiant) { burst(FOE_C[0], FOE_C[1], ['#fff6c0', '#ffd65a', '#ffffff'], 40, 320, { glow: true, shape: 'star', size: 6, spin: 6 }); await msg(`It's shimmering with a strange light... A RADIANT ${B.foe.name}!`); }
+  if (B.cond && P.lastCond !== B.cond) { P.lastCond = B.cond; await msg(WEATHERS[B.cond].note); }
+  const pm = partnerMon(); if (!o.trainer && !o.legend && pm && bondLv() >= 4 && (B.foe.level >= pm.level + 5 || B.foe.hushed || B.foe.radiant)) await msg(`${pm.name}'s flame flares up. It's warning you: this one is ${B.foe.radiant ? 'special' : 'dangerous'}!`);
   B.me = P.party.find(alive); B.me.st = { atk: 0, def: 0 }; B.me.dispHp = B.me.hp; B.meShow = true;
   B.part = new Set([B.me]);
   enterFx('me'); await msg(`Go, ${B.me.name}!`);
@@ -2471,6 +2527,12 @@ function aiPick(f) {
   return rnd() < .65 ? scored[0][0] : scored[ri(0, scored.length - 1)][0];
 }
 async function doTurn(act) {
+  const r = await doTurnInner(act);
+  const pm = B && B.me; // a deeply bonded partner warms itself back up a little every turn
+  if (!r && pm && pm.partner && alive(pm) && pm.hp < pm.maxHp && bondLv() >= 5) { const h = Math.max(1, Math.floor(pm.maxHp / 16)); pm.hp = Math.min(pm.maxHp, pm.hp + h); healFx('me'); await tweenHp(pm); await msg(`${pm.name}'s flame flares. It warmed itself back up a little!`); }
+  return r;
+}
+async function doTurnInner(act) {
   const foeMv = aiPick(B.foe);
   if (act.kind !== 'move') {
     if (act.kind === 'spare') {
@@ -2506,7 +2568,7 @@ async function doTurn(act) {
 }
 const HESITATE = ['{A} hesitates... it can\'t bring itself to strike.', '{A} lowers its head and refuses to attack.', '{A} looks at {D} and holds back.', '{A} trembles. It won\'t do it.'];
 function hesitateChance(a, d) {
-  if (a.hushed || SP[a.id].legend) return 0; // the Hush takes away the part of them that says no
+  if (a.hushed || SP[a.id].legend || a.zombie || B.spar) return 0; // the Hush (and death) take away the part of them that says no
   let c = .08;
   if (SP[a.id].fam !== undefined && SP[a.id].fam === SP[d.id].fam) c += .35; // refusing to kill its own kind
   if (d.hp <= d.maxHp * .25) c += .15; // the final blow is the hardest
@@ -2521,14 +2583,14 @@ async function attack(a, d, id) {
     return;
   }
   await msg(`${lab(a)} used ${mv.name}!`);
-  if (rnd() * 100 >= mv.acc) { B.lunge = { side: sideOf(a), t0: NOW(), dur: 300 }; await sleep(200); const c = ctr(sideOf(d)); pop('MISS', c[0] + 50, c[1] - 40, '#d8d2e8', 18); B.enter[sideOf(d)] = null; await sleep(300); await msg(`${lab(a)}'s attack missed!`); return; }
+  if (rnd() * 100 >= mv.acc + condAcc(mv.type)) { B.lunge = { side: sideOf(a), t0: NOW(), dur: 300 }; await sleep(200); const c = ctr(sideOf(d)); pop('MISS', c[0] + 50, c[1] - 40, '#d8d2e8', 18); B.enter[sideOf(d)] = null; await sleep(300); await msg(`${lab(a)}'s attack missed!`); return; }
   if (mv.pow) {
     await playMove(a, d, mv);
-    const crit = rnd() < 1 / 16, e = eff(mv.type, SP[d.id].type);
+    const crit = rnd() < (a.partner && bondLv() >= 4 ? 1 / 8 : 1 / 16), e = eff(mv.type, SP[d.id].type);
     const A = a.atk * stageMul(a.st.atk), D = d.def * stageMul(d.st.def);
-    let dmg = Math.max(1, Math.floor(((2 * a.level / 5 + 2) * mv.pow * A / D / 50 + 2) * (SP[a.id].type === mv.type ? 1.5 : 1) * e * (crit ? 1.5 : 1) * (.85 + rnd() * .15)));
+    let dmg = Math.max(1, Math.floor(((2 * a.level / 5 + 2) * mv.pow * A / D / 50 + 2) * (SP[a.id].type === mv.type ? 1.5 : 1) * e * condMul(mv.type) * (crit ? 1.5 : 1) * (.85 + rnd() * .15)));
     let endured = false;
-    if (d.partner && dmg >= d.hp && d.hp > 1 && P.friend >= 150 && rnd() < .3) { dmg = d.hp - 1; endured = true; }
+    if (d.partner && dmg >= d.hp && d.hp > 1 && bondLv() >= 3 && !B.endUsed && rnd() < .3) { dmg = d.hp - 1; endured = true; B.endUsed = true; }
     if (dmg >= d.hp && B.trainer && B.foes.includes(d) && B.foes.filter(alive).length === 1 && (B.trainer.yields ?? rnd() < .6)) { dmg = Math.max(0, d.hp - 1); B.surrender = 'foe'; }
     if (dmg >= d.hp && B.spareMe && d === B.me) { dmg = Math.max(0, d.hp - 1); B.surrender = 'me'; }
     d.hp = Math.max(0, d.hp - dmg);
@@ -2549,6 +2611,7 @@ async function attack(a, d, id) {
     }
     const tgt = mv.self ? a : d, key = mv.self || mv.foe, nm = (key === 'atk' ? 'Attack' : 'Defense') + (Math.abs(mv.amt) > 1 ? (mv.amt > 0 ? ' sharply' : ' harshly') : '');
     if (mv.self) { B.lunge = { side: sideOf(a), t0: NOW(), dur: 260 }; } else { B.dark = mv.type === 'Hush' ? NOW() : B.dark; }
+    if (tgt !== a && tgt.partner && mv.amt < 0 && bondLv() >= 2 && rnd() < .35) { await msg(`${tgt.name} glances back at you and shakes it off!`); return; }
     const nv = Math.max(-4, Math.min(4, tgt.st[key] + mv.amt));
     if (nv === tgt.st[key]) await msg(`${lab(tgt)}'s ${nm} won't go any ${mv.amt > 0 ? 'higher' : 'lower'}!`);
     else { tgt.st[key] = nv; statFx(sideOf(tgt), key, mv.amt > 0); await sleep(500); await msg(`${lab(tgt)}'s ${nm} ${mv.amt > 0 ? 'rose' : 'fell'}!`); }
@@ -2562,10 +2625,29 @@ function tweenHp(m) {
 }
 const GRIEF = ['No... no, no.', 'I\'m sorry. I\'m so sorry.', '...I knew the risk. It knew it too.', 'Rest now, little one.'];
 async function handleFaints() {
+  if (B.spar) { // tower bouts: knocked out, never killed
+    if (B.foe.hp <= 0) {
+      await faintFx('foe'); await msg(`${lab(B.foe)} is knocked out!`); B.foeShow = false;
+      const share = [...B.part].filter(alive), base = Math.floor(SP[B.foe.id].xp * B.foe.level / 8);
+      for (const m of share) await gainXp(m, Math.max(1, Math.floor(base / share.length)));
+      const next = B.foes.find(alive);
+      if (next) { B.foe = next; markSeen(next.id); next.dispHp = next.hp; B.foeShow = true; B.faint.foe = null; enterFx('foe'); await msg(`${B.trainer.name} sent out ${next.name}.`); B.part = new Set([B.me]); return null; }
+      return 'win';
+    }
+    if (B.me.hp <= 0) {
+      await faintFx('me'); await msg(`${B.me.name} is knocked out!`); B.meShow = false; B.part.delete(B.me);
+      if (!P.party.some(alive)) return 'sparlose';
+      let m; do { m = await pickKith('Choose your next Kith.', true); } while (!m || !alive(m));
+      B.me = m; m.st = { atk: 0, def: 0 }; m.dispHp = m.hp; B.part.add(m); B.meShow = true; B.faint.me = null; enterFx('me'); await msg(`Go, ${m.name}!`);
+    }
+    return null;
+  }
   if (B.surrender === 'foe') { B.foeShow = true; const base = Math.floor(SP[B.foe.id].xp * B.foe.level / 10); await gainXp(B.me, Math.max(1, base)); return 'win'; }
   if (B.surrender === 'me') return 'yielded';
   if (B.foe.hp <= 0) {
     await faintFx('foe'); await msg(`${lab(B.foe)} has died.`); B.foeShow = false; P.killed = (P.killed || 0) + 1;
+    if (!B.trainer && !B.legend) { P.stats.wins++; if (isNight()) P.stats.nightWins++; }
+    if ([...B.part].some(m => m.partner)) bondAdd(1);
     if (B.trainer && B.trainer.name !== 'TEST') await msg(`${B.trainer.name}: ${pick(GRIEF)}`);
     if (!B.trainer && !B.legend && !SP[B.foe.id].legend) {
       if (await yes(`Take the body of the ${B.foe.name}?`)) {
@@ -2604,14 +2686,14 @@ async function handleFaints() {
 }
 const XP_MUL = 2; // XP from battles is doubled
 async function gainXp(m, amt) {
-  amt = Math.max(1, Math.round(amt * XP_MUL));
+  amt = Math.max(1, Math.round(amt * XP_MUL * (m.partner && bondLv() >= 1 ? 1.2 : 1)));
   m.xp += amt; await msg(`${m.name} gained ${amt} XP!`);
   while (m.level < 50 && m.xp >= lvXP(m.level + 1)) {
     const oldMax = m.maxHp; m.level++; calc(m); m.hp += m.maxHp - oldMax; m.dispHp = m.hp;
     if (B && m === B.me) levelFx(m);
     await msg(`${m.name} grew to level ${m.level}!`);
     for (const [lv, mv] of SP[m.id].learn) if (lv === m.level && !m.moves.includes(mv)) await learnMove(m, mv);
-    const evo = SP[m.id].evo; if (evo && m.level >= evo[1]) m.evoPending = true;
+    const evo = SP[m.id].evo; if (evo && m.level >= evo[1] && !m.zombie) m.evoPending = true;
   }
 }
 async function learnMove(m, mv) {
@@ -2623,7 +2705,7 @@ async function learnMove(m, mv) {
 }
 // ---- after a bond: the Journal card slides in, then you can give the Kith a nickname ----
 async function journalCard(m, isNew) {
-  ui.card = { id: m.id, t0: NOW(), isNew };
+  ui.card = { id: m.id, t0: NOW(), isNew, radiant: m.radiant };
   await sleep(1100);
   await msg(isNew ? `${SP[m.id].name} was added to your Journal!` : `${SP[m.id].name}'s page in your Journal was updated.`);
   if (await yes(`Give a nickname to the ${SP[m.id].name} you just bonded with?`)) {
@@ -2671,7 +2753,8 @@ async function offerLantern(id) {
     pop('BONDED!', 500, 80, '#ffd65a', 22);
     await msg(`${f.name} stepped into the light! You and ${f.name} are now bonded!`);
     if (f.hushed) { f.hushed = false; calc(f); f.hp = Math.min(f.hp, f.maxHp); await msg(`Its voice comes back all at once: a bright, ringing cry!`); }
-    const isNew = !P.caught.includes(f.id); markCaught(f.id); f.st = { atk: 0, def: 0 };
+    const isNew = !P.caught.includes(f.id); markCaught(f.id); f.st = { atk: 0, def: 0 }; P.stats.bonds++;
+    if (f.radiant && !P.radiants.includes(f.id)) P.radiants.push(f.id);
     B.lan = null; await journalCard(f, isNew);
     if (P.party.length < 6) P.party.push(f); else { P.archive.push(f); await msg(`Your party is full. ${f.name} was sent to Odile's Archive.`); }
     if (partnerVisible()) await msg(`${partnerMon().name} gives the Lantern a curious sniff.`);
@@ -2718,15 +2801,16 @@ async function bagMenu(inBattle) {
   return i < 0 ? null : ids[i];
 }
 async function pickKith(title, force) {
-  const opts = P.party.map(m => ({ label: m.name, icon: m.id, right: `Lv${m.level} ${m.hp}/${m.maxHp}`, faint: m.hp <= 0 }));
+  const opts = P.party.map(m => ({ label: m.name, icon: m.id, variant: variantOf(m), right: `Lv${m.level} ${m.hp}/${m.maxHp}`, faint: m.hp <= 0 }));
   const i = await choose(opts, { layout: 'big', title, cancel: !force, sub: j => { const m = P.party[j]; return `${SP[m.id].type} type${m.partner ? ' · your partner' : ''}${m.hushed ? ' · hushed' : ''}`; } });
   return i < 0 ? null : P.party[i];
 }
 async function startMenu() {
-  const opts = ['KITH', 'BAG', 'SCROLLS', 'JOURNAL', 'ARCHIVE', 'FALLEN', 'SAVE', 'CLOSE'];
+  const opts = ['KITH', 'BAG', 'SCROLLS', 'JOURNAL', 'ARCHIVE', 'FALLEN', 'SAVE', 'CAMP', 'CLOSE'];
   while (true) {
     const i = await choose(opts.map(o => o === 'KITH' && !P.party.length ? { label: o, disabled: true } : o), { layout: 'box', pos: 'top' });
-    if (i < 0 || i === 7) return;
+    if (i < 0 || i === 8) return;
+    if (i === 7) { await camp(); return; }
     if (i === 0) await partyMenu();
     if (i === 1) { const it = await bagMenu(false); if (it) await useItemWorld(it); }
     if (i === 2) await scrollMenu();
@@ -2747,7 +2831,7 @@ async function scrollMenu() {
     const i = await choose(list.map(mv => ({ label: MV[mv].name, right: MV[mv].type })), { layout: 'big', title: `ECHO SCROLLS  (${list.length})`, sub: j => scrollInfo(list[j]) });
     if (i < 0) return;
     const mv = list[i];
-    const opts = P.party.map(m => ({ label: m.name, icon: m.id, right: m.moves.includes(mv) ? 'KNOWN' : canLearn(m, mv) ? 'ABLE' : '--', disabled: !canLearn(m, mv) || m.moves.includes(mv) }));
+    const opts = P.party.map(m => ({ label: m.name, icon: m.id, variant: variantOf(m), right: m.moves.includes(mv) ? 'KNOWN' : canLearn(m, mv) ? 'ABLE' : '--', disabled: !canLearn(m, mv) || m.moves.includes(mv) }));
     const k = await choose(opts, { layout: 'big', title: `Teach ${MV[mv].name}?`, sub: j => { const m = P.party[j]; return canLearn(m, mv) ? `${SP[m.id].type} type. Current moves: ${m.moves.map(id => MV[id].name).join(', ')}.` : `${m.name} (${SP[m.id].type}) can't learn ${MV[mv].type} moves.`; } });
     if (k < 0) continue;
     await learnMove(P.party[k], mv);
@@ -2777,7 +2861,9 @@ async function partyMenu() {
       await msg(`${m.name}  Lv ${m.level}  ${sp.type}${m.hushed ? ' (hushed)' : ''}\nHP ${m.hp}/${m.maxHp}  ATK ${m.atk}\nDEF ${m.def}  SPD ${m.spd}`);
       await msg(`Moves: ${m.moves.map(id => MV[id].name).join(', ')}.`);
       await msg(m.level >= 50 ? 'Max level.' : `${lvXP(m.level + 1) - m.xp} XP to level ${m.level + 1}.`);
-      if (m.partner) await msg(`Bond with you: ${P.friend >= 150 ? 'unbreakable' : P.friend >= 100 ? 'close' : P.friend >= 50 ? 'friendly' : 'cautious'}.`);
+      if (m.partner) { await msg(`Bond Lv ${bondLv()}  ${bondHearts()}`); const perks = BOND_PERK.slice(1, bondLv() + 1); await msg(perks.length ? `${m.name} ${perks.join(', ')}.` : `Spend time with ${m.name} to grow your bond: walk together, camp, and win battles side by side.`); }
+      if (m.zombie) await msg(`${m.name} is a zombie. Its eyes burn red. It hits hard, moves slowly, and will never evolve.`);
+      if (m.radiant) await msg(`${m.name} is Radiant! It shimmers with a rare light.`);
     }
     if (a === 1) { P.party.splice(P.party.indexOf(m), 1); P.party.unshift(m); await msg(`${m.name} will lead in battle.`); }
     if (a === 2) {
@@ -2789,7 +2875,7 @@ async function partyMenu() {
 }
 async function archiveMenu() {
   if (!P.archive.length) return msg('Odile\'s Archive is empty. Kith you bond with while your party is full are sent here.');
-  const i = await choose(P.archive.map(m => ({ label: m.name, icon: m.id, right: `Lv${m.level}` })), { layout: 'big', title: 'ODILE\'S ARCHIVE', sub: () => 'Choose a Kith to bring along.' });
+  const i = await choose(P.archive.map(m => ({ label: m.name, icon: m.id, variant: variantOf(m), right: `Lv${m.level}` })), { layout: 'big', title: 'ODILE\'S ARCHIVE', sub: () => 'Choose a Kith to bring along.' });
   if (i < 0) return;
   if (P.party.length >= 6) return msg('Your party is full. Send someone to the Archive first.');
   const m = P.archive.splice(i, 1)[0]; healMon(m); P.party.push(m);
@@ -2798,9 +2884,449 @@ async function archiveMenu() {
 const healMon = m => { m.hp = m.maxHp; m.dispHp = m.hp; };
 async function journal() {
   const list = DEX_ORDER.filter(id => !SP[id].legend || P.seen.includes(id));
-  const i = await choose(list.map(id => ({ icon: id, seen: P.seen.includes(id), label: '#' + String(DEX_ORDER.indexOf(id) + 1).padStart(3, '0') + ' ' + (P.seen.includes(id) ? SP[id].name : '??????'), right: P.caught.includes(id) ? 'BONDED' : P.seen.includes(id) ? 'SEEN' : '' })),
+  const i = await choose(list.map(id => ({ icon: id, seen: P.seen.includes(id), label: '#' + String(DEX_ORDER.indexOf(id) + 1).padStart(3, '0') + ' ' + (P.seen.includes(id) ? SP[id].name : '??????'), variant: P.radiants.includes(id) ? 'r' : '', right: P.caught.includes(id) ? (P.radiants.includes(id) ? 'BONDED ★' : 'BONDED') : P.seen.includes(id) ? 'SEEN' : '' })),
     { layout: 'big', title: `JOURNAL  seen ${P.seen.length}  bonded ${P.caught.length}`, sub: j => P.seen.includes(list[j]) ? `${SP[list[j]].type}. ${SP[list[j]].dex}` : 'Not yet encountered.' });
   if (i >= 0 && P.seen.includes(list[i])) await msg(`${SP[list[i]].name} (${SP[list[i]].type}): ${SP[list[i]].dex}`);
+}
+
+// ================= time of day =================
+// The clock moves 3 minutes for every step you take, so a full day is about 480 steps.
+const MIN_PER_STEP = 3, DAY_MIN = 1440;
+const clockMin = () => (P && P.clock != null ? P.clock : 480);
+const hourOf = () => (clockMin() % DAY_MIN) / 60;
+const dayOf = () => Math.floor(clockMin() / DAY_MIN) + 1;
+const isNight = () => { const h = hourOf(); return h >= 20 || h < 5.5; };
+function timePhase() { const h = hourOf(); return h < 5.5 ? 'night' : h < 7.5 ? 'dawn' : h < 17.5 ? 'day' : h < 20 ? 'dusk' : 'night'; }
+function timeLook() { // how dark the open sky is, and its colour
+  const h = hourOf();
+  if (h >= 7.5 && h < 17.5) return { dark: 0, col: [20, 24, 40] };
+  if (h >= 17.5 && h < 20) { const k = (h - 17.5) / 2.5; return { dark: .08 + k * .56, col: [Math.round(90 - k * 76), Math.round(44 - k * 28), Math.round(40 + k * 6)] }; }
+  if (h >= 5.5 && h < 7.5) { const k = 1 - (h - 5.5) / 2; return { dark: k * .45, col: [44, 30, 70] }; }
+  return { dark: .64, col: [8, 12, 44] };
+}
+function clockText() { const m = Math.floor(clockMin() % DAY_MIN), h = Math.floor(m / 60), mm = m % 60; return `${(h + 11) % 12 + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; }
+function passTime(min) {
+  const d0 = dayOf(); P.clock = clockMin() + min;
+  if (dayOf() !== d0 && player && player.y < 180) banner = { text: `Day ${dayOf()} · ${WEATHERS[weatherFor(dayOf())].name}`, until: performance.now() + 2600 };
+}
+function sleepUntil(hour) { const m = clockMin() % DAY_MIN, target = hour * 60; passTime(((target - m) + DAY_MIN) % DAY_MIN || DAY_MIN); }
+
+// ================= weather =================
+// One weather per day, the same everywhere on the coast. Hushpoint stays fogbound until the light returns.
+const WEATHERS = {
+  clear: { name: 'Clear skies', boost: {}, note: '' },
+  sun: { name: 'Bright sun', boost: { Ember: 1.2, Bloom: 1.1 }, note: 'The sun is bright. Ember and Bloom moves are stronger.' },
+  night: { name: 'Night', boost: { Hush: 1.2 }, note: 'It\'s night. Hush moves are stronger in the dark.' },
+  rain: { name: 'Rain', boost: { Tide: 1.3, Ember: .7 }, note: 'It\'s raining. Tide moves are stronger, Ember moves weaker.' },
+  storm: { name: 'Thunderstorm', boost: { Spark: 1.3, Gale: 1.2, Ember: .8 }, note: 'A storm rages. Spark and Gale moves are stronger.' },
+  fog: { name: 'Fog', boost: { Hush: 1.3 }, acc: -10, note: 'Thick fog. Hush moves are stronger, and everything else is harder to aim.' },
+};
+function weatherFor(day) { const v = Math.abs(Math.sin(day * 127.1 + ((P && P.wseed) || 7) * 311.7) * 43758.5453) % 1; return day === 1 ? 'clear' : v < .5 ? 'clear' : v < .75 ? 'rain' : v < .87 ? 'storm' : 'fog'; }
+function weatherNow() { // the sky over the player right now
+  if (!player || player.y >= 180) return 'indoor';
+  if (player.y < 17 && !P.flags.ending) return 'fog';
+  return weatherFor(dayOf());
+}
+function battleCond() { // what affects moves in a battle that starts now
+  const w = weatherNow();
+  if (w === 'indoor') return roomAt(player.y) && roomAt(player.y).cave ? 'night' : null;
+  if (w !== 'clear') return w;
+  return isNight() ? 'night' : timePhase() === 'day' ? 'sun' : null;
+}
+const condMul = type => (B && B.cond && WEATHERS[B.cond].boost[type]) || 1;
+const condAcc = type => (B && B.cond && WEATHERS[B.cond].acc && type !== 'Hush') ? WEATHERS[B.cond].acc : 0;
+// rain, storm and fog drawn over the world or a battle
+function drawWeatherFx(w, now, battle) {
+  if (w === 'rain' || w === 'storm') {
+    const n = w === 'storm' ? 150 : 90;
+    g.fillStyle = `rgba(30,40,70,${w === 'storm' ? .2 : .1})`; g.fillRect(-200, -200, 1040, 976);
+    g.strokeStyle = 'rgba(200,215,255,.42)'; g.lineWidth = 1.4; g.beginPath();
+    for (let i = 0; i < n; i++) { const sp = .7 + (i % 5) * .09, yy = (i * 53 + now * sp) % 660 - 40, xx = (i * 131 + now * .22 * sp) % 720 - 40; g.moveTo(xx, yy); g.lineTo(xx - 5, yy + 20); }
+    g.stroke();
+    if (!battle) { g.strokeStyle = 'rgba(220,230,255,.35)'; g.lineWidth = 1; for (let i = 0; i < 14; i++) { const ph = ((now / 500) + i * .37) % 1, x = (i * 211) % 640, y = (i * 137) % 576; g.beginPath(); g.ellipse(x, y, 3 + ph * 9, 1 + ph * 3, 0, 0, 7); g.globalAlpha = 1 - ph; g.stroke(); } g.globalAlpha = 1; }
+  } else if (w === 'fog') {
+    for (let i = 0; i < 7; i++) { const y = 40 + i * 80, x = ((now * (.012 + i * .004) + i * 300) % 1100) - 300; const fg = g.createRadialGradient(x + 200, y, 0, x + 200, y, 240); fg.addColorStop(0, 'rgba(235,235,245,.28)'); fg.addColorStop(1, 'rgba(235,235,245,0)'); g.fillStyle = fg; g.fillRect(x - 40, y - 240, 480, 480); }
+  }
+}
+function weatherIcon(x, y, w, now) { // little glyph for the clock pill and battle chip
+  const c = g;
+  if (w === 'rain' || w === 'storm') {
+    c.fillStyle = '#9aa6c4'; c.beginPath(); c.arc(x + 7, y + 8, 5, 0, 7); c.arc(x + 13, y + 6, 6, 0, 7); c.arc(x + 18, y + 9, 4, 0, 7); c.fill();
+    if (w === 'storm') { c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(x + 12, y + 10); c.lineTo(x + 8, y + 18); c.lineTo(x + 12, y + 17); c.lineTo(x + 10, y + 24); c.lineTo(x + 16, y + 14); c.lineTo(x + 12, y + 15); c.fill(); }
+    else { c.strokeStyle = '#4a90d9'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x + 7 + i * 5, y + 15); c.lineTo(x + 5 + i * 5, y + 21); c.stroke(); } }
+  } else if (w === 'fog') { c.strokeStyle = '#a8a2c0'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x + 3 + (i % 2) * 4, y + 6 + i * 6); c.lineTo(x + 19 + (i % 2) * 2, y + 6 + i * 6); c.stroke(); } }
+  else if (w === 'night' || (w === 'clear' && isNight())) { c.fillStyle = '#ffe9a0'; c.beginPath(); c.arc(x + 12, y + 12, 9, 0, 7); c.fill(); c.fillStyle = '#2b2550'; c.beginPath(); c.arc(x + 16, y + 9, 8, 0, 7); c.fill(); }
+  else { const r = 6; c.fillStyle = '#ffc23a'; c.beginPath(); c.arc(x + 12, y + 12, r, 0, 7); c.fill(); c.strokeStyle = '#ffc23a'; c.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + now / 3000; c.beginPath(); c.moveTo(x + 12 + Math.cos(a) * 8.5, y + 12 + Math.sin(a) * 8.5); c.lineTo(x + 12 + Math.cos(a) * 11.5, y + 12 + Math.sin(a) * 11.5); c.stroke(); } }
+}
+function drawClockPill(now) {
+  const w = weatherNow(), x = 452, y = 8;
+  box(x, y, 180, 46);
+  weatherIcon(x + 12, y + 11, w === 'indoor' ? 'clear' : w, now);
+  txt(`Day ${dayOf()}  ${clockText()}`, x + 44, y + 9, INK, 12);
+  txt(w === 'indoor' ? 'Indoors' : WEATHERS[w].name, x + 44, y + 27, '#5a4f60', 11);
+}
+
+// ================= partner bond =================
+const BOND_AT = [0, 50, 90, 130, 170, 220];
+const BOND_PERK = ['', 'earns 20% more XP', 'can shake off moves that lower its stats', 'may hold on through a hit that would kill it', 'warns you about dangerous Kith, and lands more critical hits', 'warms itself back to health a little every turn'];
+const bondLv = () => BOND_AT.filter(v => (P.friend || 0) >= v).length - 1;
+const bondHearts = () => '♥'.repeat(bondLv()) + '♡'.repeat(5 - bondLv());
+function bondAdd(n) { P.friend = Math.max(0, Math.min(255, (P.friend || 0) + n)); }
+async function bondCheck() {
+  const lv = bondLv(); if (P.bondSeen == null) P.bondSeen = lv;
+  if (lv > P.bondSeen) {
+    P.bondSeen = lv; const m = partnerMon(); if (!m) return;
+    await msg(`Your bond with ${m.name} grew! Bond Lv ${lv}  ${bondHearts()}`);
+    await msg(`From now on, ${m.name} ${BOND_PERK[lv]}.`);
+  } else if (lv < P.bondSeen) P.bondSeen = lv;
+}
+
+// ================= Radiant Kith =================
+const radiantOdds = () => P.flags.charm ? 1 / 60 : 1 / 160;
+const radCache = {};
+function radiantImg(id, flip) {
+  const k = id + (flip ? 'f' : ''); if (radCache[k]) return radCache[k];
+  const src = kithImg(id, flip), c = mk(src.width, src.height), x = c.getContext('2d');
+  if (CAN_BLUR) { x.filter = 'hue-rotate(150deg) saturate(1.35) brightness(1.06)'; x.drawImage(src, 0, 0); x.filter = 'none'; }
+  else { x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,200,80,.35)'; x.fillRect(0, 0, c.width, c.height); }
+  return (radCache[k] = c);
+}
+const monImg = (m, flip) => m.zombie ? zombieImg(m.id, flip) : m.radiant ? radiantImg(m.id, flip) : kithImg(m.id, flip);
+const variantOf = m => m.zombie ? 'z' : m.radiant ? 'r' : '';
+function wildKith(id, lvl, opts = {}) { const m = makeKith(id, lvl, opts); if (!opts.noRadiant && rnd() < radiantOdds()) m.radiant = true; return m; }
+
+// ================= little Kith badges for menus =================
+// A sticker: the Kith's top half pops out of a round badge tinted with its type colour.
+const badgeCache = {};
+function trimImg(src) {
+  const N = src.width, d = src.getContext('2d').getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = 0, y1 = 0;
+  for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2) if (d[(y * N + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { x0, y0, w: x1 - x0 + 2, h: y1 - y0 + 2 };
+}
+function kithBadge(id, variant) {
+  const radiant = variant === 'r', zombie = variant === 'z', key = id + (variant || ''); if (badgeCache[key]) return badgeCache[key];
+  const S = 112, L = mk(S, S), x = L.getContext('2d'), col = zombie ? '#5a6a4a' : TYPE_COL[SP[id].type] || '#999';
+  const cx = 56, cy = 62, r = 40;
+  const gr = x.createRadialGradient(cx - 10, cy - 14, 4, cx, cy, r); gr.addColorStop(0, mixHex(col, '#ffffff', .72)); gr.addColorStop(1, mixHex(col, '#ffffff', .25));
+  x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  if (radiant) { x.fillStyle = 'rgba(255,230,120,.55)'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, r, a, a + .25); x.fill(); } }
+  const src = zombie ? zombieImg(id) : radiant ? radiantImg(id) : kithImg(id), T = trimImg(src);
+  const fit = Math.min(92 / T.w, 98 / T.h), w = T.w * fit, h = T.h * fit, dx = cx - w / 2, dy = Math.min(cy + r - h + 22, 6) ;
+  x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.rect(4, 0, S - 8, cy); x.clip();
+  x.imageSmoothingQuality = 'high'; x.drawImage(src, T.x0, T.y0, T.w, T.h, dx, dy, w, h); x.restore();
+  const c = mk(S, S), o = c.getContext('2d'), sil = mk(S, S), so = sil.getContext('2d');
+  so.drawImage(L, 0, 0); so.globalCompositeOperation = 'source-in';
+  const ring = (rad, colr) => { so.globalCompositeOperation = 'source-over'; so.clearRect(0, 0, S, S); so.drawImage(L, 0, 0); so.globalCompositeOperation = 'source-in'; so.fillStyle = colr; so.fillRect(0, 0, S, S); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; o.drawImage(sil, Math.cos(a) * rad, Math.sin(a) * rad); } };
+  ring(5.5, '#2a2230'); ring(3.5, '#ffffff');
+  o.drawImage(L, 0, 0);
+  return (badgeCache[key] = c);
+}
+
+// ================= field helpers: brambles, boulders, mist, water =================
+const OBST = {
+  V: { type: 'Ember', need: 'Thick, thorny brambles block the way. An Ember Kith could burn through them.', ask: 'burn away the brambles', done: k => `${k} breathes a ribbon of flame. The brambles crackle and burn away!` },
+  R: { type: 'Stone', need: 'A huge cracked boulder. A Stone Kith could smash it.', ask: 'smash the boulder', done: k => `${k} slams into the boulder. It splits apart with a crack!` },
+  F: { type: 'Gale', need: 'A wall of sea mist hangs here, too thick to walk through. A Gale Kith could blow it away.', ask: 'blow away the mist', done: k => `${k} whips up a gust. The mist swirls into the sky and is gone!` },
+};
+const OBST_SPOTS = [[2, 64, 'V'], [29, 64, 'R'], [7, 26, 'R'], [26, 21, 'F']];
+const helperFor = type => P.party.find(m => alive(m) && SP[m.id].type === type);
+async function clearObstacle(x, y, t) {
+  const O = OBST[t], k = helperFor(O.type);
+  if (!k) return msg(O.need);
+  if (!(await yes(`${O.need.split('.')[0]}. Ask ${k.name} to ${O.ask}?`))) return;
+  const wx = x * 64 + 32, wy = y * 64 + 32;
+  if (t === 'V') { for (let i = 0; i < 40; i++) spawnP({ sp: 'world', x: wx + rnd() * 50 - 25, y: wy + rnd() * 30 - 5, vx: rnd() * 40 - 20, vy: -60 - rnd() * 90, shape: 'circ', size: 3 + rnd() * 5, col: pickc(['#ff9a3c', '#ffd23f', '#ff6a2a']), glow: true, life: 600 + rnd() * 500, wob: 20 }); for (let i = 0; i < 10; i++) spawnP({ sp: 'world', x: wx + rnd() * 40 - 20, y: wy, vy: -30 - rnd() * 20, shape: 'soft', size: 18 + rnd() * 12, col: 'rgba(80,70,80,.35)', life: 1400, fadeIn: 200, wob: 12 }); }
+  if (t === 'R') { shake(8, 260); for (let i = 0; i < 30; i++) spawnP({ sp: 'world', x: wx + rnd() * 30 - 15, y: wy + rnd() * 20, vx: rnd() * 260 - 130, vy: -100 - rnd() * 160, ay: 600, shape: 'circ', size: 3 + rnd() * 5, col: pickc(['#8a8696', '#a8a4b4', '#6a6676']), life: 700 }); }
+  if (t === 'F') for (let i = 0; i < 16; i++) spawnP({ sp: 'world', x: wx + rnd() * 50 - 25, y: wy + rnd() * 50 - 25, vx: 80 + rnd() * 140, vy: -40 - rnd() * 60, shape: 'soft', size: 30 + rnd() * 30, col: 'rgba(235,235,245,.6)', life: 1300, wob: 18 });
+  await sleep(500);
+  P.flags[`ob_${x}_${y}`] = true; MAP[y][x] = '.';
+  await msg(O.done(k.name));
+  if (k.partner) bondAdd(1);
+}
+const STASHES = [
+  { x: 2, y: 61, items: { super: 2, supersalve: 2 } }, { x: 29, y: 61, items: { grand: 2, hypersalve: 1 } }, { x: 28, y: 20, items: { fulltonic: 2, grand: 1 } },
+  { x: 6, y: 95, items: { bright: 3, tonic: 2 } }, { x: 3, y: 14, items: { grand: 3, fulltonic: 1 } },
+  { room: 'cave', x: 1, y: 1, items: { super: 3, hypersalve: 1 } }, { room: 'cave', x: 10, y: 1, items: { charm: 1 } }, { room: 'cave', x: 10, y: 5, items: { fulltonic: 2, grand: 2 } },
+];
+const stashPos = s => s.room ? [s.x, R_(s.room).y0 + s.y] : [s.x, s.y];
+const stashAt = (x, y) => STASHES.findIndex((s, i) => !P.flags['st_' + i] && stashPos(s)[0] === x && stashPos(s)[1] === y);
+const ITEM_NAMES = { charm: 'the Radiant Charm', money: 'money' };
+async function giveItems(items) {
+  for (const [k, n] of Object.entries(items)) {
+    if (k === 'money') { P.money += n; await msg(`You received $${n}!`); continue; }
+    if (k === 'charm') { P.flags.charm = true; await msg('You found the RADIANT CHARM! It hums softly. Radiant Kith will appear far more often.'); continue; }
+    if (k === 'rod') { P.flags.rod = true; await msg('You received the FISHING ROD! Face any water and press A to fish.'); continue; }
+    P.bag[k] = (P.bag[k] || 0) + n; await msg(`You received ${n > 1 ? n + ' ' + ITEMS[k].name + 's' : 'a ' + ITEMS[k].name}!`);
+  }
+}
+async function openStash(i) { P.flags['st_' + i] = true; await msg('You found a bundle tucked away out of sight!'); await giveItems(STASHES[i].items); }
+let _stashImg; function STASH_IMG() { if (_stashImg) return _stashImg; const c = mk(96, 96), x = c.getContext('2d'); x.scale(2, 2); x.lineWidth = 2; x.strokeStyle = INK; x.lineJoin = 'round';
+  x.fillStyle = '#c99a5b'; x.beginPath(); x.moveTo(10, 38); x.quadraticCurveTo(6, 22, 16, 18); x.lineTo(32, 18); x.quadraticCurveTo(42, 22, 38, 38); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#e8c48a'; x.beginPath(); x.moveTo(16, 18); x.quadraticCurveTo(24, 8, 32, 18); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#d9534f'; x.fillRect(14, 20, 20, 4); x.strokeRect(14, 20, 20, 4); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(14, 26, 4, 8); return (_stashImg = c); }
+
+// ---- surfing on a Tide Kith ----
+async function waterAction(x, y) {
+  const tide = helperFor('Tide'), opts = [];
+  if (P.flags.rod) opts.push('FISH');
+  if (tide && tileAt(player.x, player.y) !== '~') opts.push('SURF');
+  if (!opts.length) return msg('The water is calm. Something glimmers beneath the surface. (A Tide Kith could carry you across, and a fishing rod might catch something.)');
+  opts.push('CANCEL');
+  const i = await ask('The water is calm and deep.', opts);
+  if (opts[i] === 'FISH') return fish(x, y);
+  if (opts[i] === 'SURF') {
+    player.surf = tide.id; await msg(`${tide.name} slides into the water and lets you climb on!`);
+    const [dx, dy] = DIRV[player.dir]; stepEnt(player, dx, dy); stepFx(player.x, player.y);
+  }
+}
+function landFromSurf() { player.surf = null; placePartner(); }
+
+// ---- fishing ----
+const FISH = {
+  village: [['lilytad', 3, 6, 6], ['wispjelly', 3, 6, 3]], town: [['lilytad', 6, 9, 6], ['wispjelly', 6, 9, 4]], murk: [['lilytad', 10, 13, 5], ['wispjelly', 10, 13, 5]],
+  sea: [['ripplet', 16, 20, 6], ['gillsby', 16, 20, 6], ['mallet', 16, 20, 4], ['blowlet', 16, 20, 4], ['sparkskate', 16, 20, 3]],
+};
+const fishTable = y => y < 17 ? FISH.sea : y < 42 ? FISH.murk : y < 82 ? FISH.town : FISH.village;
+function rollTable(table) { let roll = rnd() * table.reduce((a, e) => a + e[3], 0); for (const e of table) { roll -= e[3]; if (roll <= 0) return e; } return table[0]; }
+async function fish(tx, ty) {
+  await msg('You cast your line into the water...');
+  ui.fish = { x: tx, y: ty, t0: NOW(), bite: NOW() + 1400 + rnd() * 2800 };
+  const r = await new Promise(res => { waiter = { kind: 'fish', resolve: res }; });
+  ui.fish = null;
+  if (r === 'cancel') return msg('You reel in your line.');
+  if (r === 'early') return msg('You reeled in too soon. Nothing was biting yet.');
+  if (r === 'late') return msg('Something nibbled... and got away!');
+  P.stats.fish++;
+  await msg('You\'ve got a bite! Reel it in!');
+  const e = rollTable(fishTable(ty)), lvl = ri(e[1], e[2]) + (P.flags.ending ? 12 : 0);
+  return wildBattle(wildKith(wildForm(e[0], lvl), lvl), { bg: ty < 17 ? 'sea' : null });
+}
+function fishPress(btn) {
+  const F = ui.fish, now = NOW(), w = waiter;
+  if (btn === 'b') { waiter = null; return w.resolve('cancel'); }
+  if (btn !== 'a') return;
+  waiter = null; w.resolve(now < F.bite ? 'early' : now <= F.bite + 750 ? 'hook' : 'late');
+}
+function drawFishing(now, camX, camY) {
+  const F = ui.fish; if (!F) return;
+  const [pxs, pys] = entPos(player), px = (pxs - camX) * 64 + 32, py = (pys - camY) * 64 + 8;
+  const bx = (F.x - camX) * 64 + 32, biting = now >= F.bite && now <= F.bite + 750, by = (F.y - camY) * 64 + 34 + (biting ? 6 + Math.sin(now / 40) * 3 : Math.sin(now / 400) * 2);
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px + 14, py - 6); g.quadraticCurveTo((px + bx) / 2, Math.min(py, by) - 30, bx, by - 6); g.stroke();
+  for (let i = 0; i < 2; i++) { const ph = ((now / 900) + i * .5) % 1; g.strokeStyle = `rgba(255,255,255,${(1 - ph) * .7})`; g.beginPath(); g.ellipse(bx, by + 4, 6 + ph * 18, 2 + ph * 5, 0, 0, 7); g.stroke(); }
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(bx, by, 6, 0, Math.PI); g.fill(); g.fillStyle = '#e0453a'; g.beginPath(); g.arc(bx, by, 6, Math.PI, 0); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, by, 6, 0, 7); g.stroke();
+  if (biting) { player.bang = player.bang && player.bang > now ? player.bang : now + 700; if (rnd() < .4) spawnP({ sp: 'world', x: bx + CAM.x + rnd() * 16 - 8, y: by + CAM.y, vx: rnd() * 80 - 40, vy: -80 - rnd() * 60, ay: 400, shape: 'circ', size: 2 + rnd() * 2, col: '#ffffff', life: 400 }); }
+}
+
+// ================= Odile's Journal rewards =================
+const JOURNAL_REWARDS = [[5, { bright: 3 }], [10, { super: 3 }], [15, { hypersalve: 3 }], [20, { grand: 3 }], [25, { charm: 1 }], [30, { fulltonic: 5, money: 5000 }], [40, { grand: 10 }]];
+async function journalRewards() {
+  const n = P.caught.filter(id => !SP[id].legend).length;
+  await msg(`ODILE'S ASSISTANT: Let me see your Journal... ${n} Kith bonded! The Archivist asked me to reward good field work.`);
+  P.jr = P.jr || 0; let gave = false;
+  while (P.jr < JOURNAL_REWARDS.length && n >= JOURNAL_REWARDS[P.jr][0]) { const [need, items] = JOURNAL_REWARDS[P.jr]; await msg(`ODILE'S ASSISTANT: For bonding with ${need} Kith, please take this!`); await giveItems(items); P.jr++; gave = true; }
+  const next = JOURNAL_REWARDS[P.jr];
+  if (next) await msg(`ODILE'S ASSISTANT: ${gave ? 'And' : 'Come back'} when you've bonded with ${next[0]} Kith, there's ${next[0] === 25 ? 'something very special' : 'another reward'} waiting.`);
+  else await msg('ODILE\'S ASSISTANT: You\'ve earned every reward we have. Odile says your Journal is the best she\'s ever read!');
+}
+
+// ================= camp =================
+const CAMP_SPOTS = [[150, 380, 1.1], [490, 380, 1.1], [215, 286, .9], [425, 286, .9], [90, 300, .85], [550, 300, .85]];
+async function camp() {
+  if (player.y >= 180) return msg('You can\'t set up camp indoors.');
+  if (player.surf) return msg('You can\'t camp in the middle of the water!');
+  if (P.steps - (P.campAt ?? -999) < 60) return msg('You made camp not long ago. Your Kith are itching to keep moving.');
+  P.campAt = P.steps; P.stats.camps++;
+  await fadeTo(1, 300); ui.camp = { t0: NOW(), hearts: [], hop: {}, did: {} }; await fadeTo(0, 400);
+  await msg('You find a sheltered spot and light a small fire. Your Kith gather around it.');
+  while (true) {
+    const i = await choose(['PET', 'PLAY', 'SHARE FOOD', 'REST', 'BREAK CAMP'], { layout: 'box', pos: 'top' });
+    if (i < 0 || i === 4) break;
+    if (i === 0) {
+      const m = await pickKith('Pet which Kith?'); if (!m) continue;
+      const k = P.party.indexOf(m); campHearts(k, 6); ui.camp.hop[k] = NOW();
+      if (m.partner) { await msg(pick([`${m.name} presses its warm head into your hand. Its flame glows pink.`, `You scratch behind ${m.name}'s ears. It purrs so hard its wick crackles.`, `${m.name} rolls over for a belly rub!`])); if (!ui.camp.did.pet) { bondAdd(4); ui.camp.did.pet = 1; } }
+      else await msg(pick([`${m.name} leans into your hand happily.`, `${m.name} closes its eyes and makes a soft, happy sound.`, `${m.name} nuzzles your arm.`]));
+    }
+    if (i === 1) {
+      P.party.forEach((m, k) => { ui.camp.hop[k] = NOW() + k * 120; campHearts(k, 2); });
+      const a = pick(P.party), b = pick(P.party);
+      await msg(a === b ? `You toss a pinecone and ${a.name} chases it all around the fire!` : `${a.name} and ${b.name} chase each other around the fire until they flop down, tired and happy.`);
+      if (!ui.camp.did.play) { bondAdd(3); ui.camp.did.play = 1; }
+    }
+    if (i === 2) {
+      if (ui.camp.did.food) { await msg('Everyone has already eaten. Even the crumbs are gone.'); continue; }
+      ui.camp.did.food = 1; P.party.forEach((m, k) => { m.hp = Math.min(m.maxHp, m.hp + Math.ceil(m.maxHp * .2)); m.dispHp = m.hp; campHearts(k, 2); });
+      await msg('You share your trail bread and dried berries around the fire. Everyone recovers a little HP.');
+      bondAdd(1);
+    }
+    if (i === 3) {
+      const night = isNight() || timePhase() === 'dusk', to = night ? 7 : 19;
+      if (!(await yes(`Rest until ${night ? 'morning' : 'evening'}?`))) continue;
+      await fadeTo(1, 500); sleepUntil(to); P.party.forEach(m => { m.hp = Math.min(m.maxHp, m.hp + Math.ceil(m.maxHp * .5)); m.dispHp = m.hp; }); await sleep(400); await fadeTo(0, 500);
+      await msg(night ? 'You wake to birdsong. Your Kith are curled up together around the warm ashes.' : 'You doze in the afternoon warmth. When you wake, the sky is turning orange.');
+    }
+  }
+  await msg('You put out the fire and pack up camp.');
+  await fadeTo(1, 300); ui.camp = null; await fadeTo(0, 400);
+  await bondCheck();
+}
+function campHearts(k, n) { const s = CAMP_SPOTS[k] || CAMP_SPOTS[0]; for (let i = 0; i < n; i++) ui.camp.hearts.push({ x: s[0] + rnd() * 60 - 30, y: s[1] - 90 * s[2], t0: NOW() + i * 120, dx: rnd() * 30 - 15 }); }
+function drawCamp(now) {
+  const C = ui.camp;
+  const sky = g.createLinearGradient(0, 0, 0, 576); sky.addColorStop(0, '#10183a'); sky.addColorStop(.55, '#3a2a5e'); sky.addColorStop(1, '#1a1428'); g.fillStyle = sky; g.fillRect(0, 0, 640, 576);
+  for (let i = 0; i < 60; i++) { const tw = (Math.sin(now / 600 + i * 2.3) + 1) / 2; g.fillStyle = `rgba(255,250,230,${.25 + tw * .6})`; g.beginPath(); g.arc((i * 97) % 640, (i * 41) % 200, 1 + (i % 3) * .5, 0, 7); g.fill(); }
+  g.fillStyle = '#ffe9a0'; g.beginPath(); g.arc(540, 70, 22, 0, 7); g.fill(); g.fillStyle = '#10183a'; g.beginPath(); g.arc(550, 62, 20, 0, 7); g.fill();
+  g.fillStyle = '#16122a'; for (let i = 0; i < 22; i++) { const x = i * 32 - 10, h = 60 + (i * 37) % 50; g.beginPath(); g.moveTo(x - 24, 236); g.lineTo(x, 236 - h); g.lineTo(x + 24, 236); g.fill(); }
+  const gr = g.createLinearGradient(0, 230, 0, 576); gr.addColorStop(0, '#1f3a2a'); gr.addColorStop(1, '#0f1e16'); g.fillStyle = gr; g.fillRect(0, 230, 640, 346);
+  const fx = 320, fy = 330, fl = 1 + Math.sin(now / 90) * .05 + Math.sin(now / 37) * .03;
+  g.globalCompositeOperation = 'lighter'; const glow = g.createRadialGradient(fx, fy - 20, 0, fx, fy - 20, 300 * fl); glow.addColorStop(0, 'rgba(255,170,70,.55)'); glow.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = glow; g.fillRect(0, 0, 640, 576); g.globalCompositeOperation = 'source-over';
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(fx, fy + 14, 60, 14, 0, 0, 7); g.fill();
+  g.fillStyle = '#6a4424'; g.save(); g.translate(fx, fy + 6); for (const a of [-.35, .35]) { g.save(); g.rotate(a); g.beginPath(); g.roundRect(-46, -7, 92, 14, 7); g.fill(); g.restore(); } g.restore();
+  for (let i = 0; i < 3; i++) { const f = Math.sin(now / (80 + i * 30) + i * 2) * 5, hh = (54 - i * 14) * fl; g.fillStyle = ['#ff7a24', '#ffc23a', '#fff4c4'][i]; g.beginPath(); g.moveTo(fx + f * .5, fy - hh); g.quadraticCurveTo(fx + (28 - i * 8), fy - hh * .3, fx, fy + 4); g.quadraticCurveTo(fx - (28 - i * 8), fy - hh * .3, fx + f * .5, fy - hh); g.fill(); }
+  if (rnd() < .5) spawnP({ x: fx + rnd() * 30 - 15, y: fy - 30, vx: rnd() * 30 - 15, vy: -60 - rnd() * 60, shape: 'circ', size: 1.5 + rnd() * 2, col: pickc(['#ffd23f', '#ff9a3c']), glow: true, life: 900, wob: 20 });
+  const order = P.party.map((m, k) => k).sort((a, b) => (CAMP_SPOTS[a] || [0, 0])[1] - (CAMP_SPOTS[b] || [0, 0])[1]);
+  for (const k of order) {
+    const m = P.party[k], s = CAMP_SPOTS[k]; if (!s) continue;
+    const sz = 150 * s[2], hp = C.hop[k], hk = hp ? (now - hp) / 600 : 2, hop = hk > 0 && hk < 1 ? Math.sin(hk * Math.PI) * 30 : 0, br = Math.sin(now / 420 + k) * .03;
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(s[0], s[1], sz * .28, 8, 0, 0, 7); g.fill();
+    g.drawImage(monImg(m, s[0] < fx), s[0] - sz / 2, s[1] - sz * (1 + br) - hop + 6, sz, sz * (1 + br));
+  }
+  g.drawImage(personImg(LOOKS.player, 'up', 0), fx - 48, 410, 96, 96);
+  drawParts('screen');
+  for (const h of C.hearts) { const k = (now - h.t0) / 1100; if (k < 0 || k > 1) continue; const x = h.x + h.dx * k, y = h.y - k * 60, s = 7 * (k < .2 ? k / .2 : 1); g.globalAlpha = 1 - k; g.fillStyle = '#ff6a9a'; g.beginPath(); g.moveTo(x, y + s); g.bezierCurveTo(x - s * 2, y - s * .4, x - s * .6, y - s * 1.6, x, y - s * .5); g.bezierCurveTo(x + s * .6, y - s * 1.6, x + s * 2, y - s * .4, x, y + s); g.fill(); g.globalAlpha = 1; }
+  C.hearts = C.hearts.filter(h => now - h.t0 < 1100);
+  const pm = partnerMon(); if (pm) { box(8, 8, 230, 44); txt(`Bond ${bondHearts()}`, 22, 20, '#d9446a', 14); }
+}
+
+// ================= job board =================
+const JOB_KINDS = [
+  { k: 'wins', txt: n => `Defeat ${n} wild Kith`, ns: [3, 5, 8], pay: 160 },
+  { k: 'spared', txt: n => `Spare ${n} wild Kith`, ns: [1, 2, 3], pay: 320 },
+  { k: 'fish', txt: n => `Hook ${n} Kith while fishing`, ns: [1, 2, 3], pay: 300, need: () => P.flags.rod },
+  { k: 'bonds', txt: n => `Bond with ${n} wild Kith`, ns: [1, 2, 3], pay: 360 },
+  { k: 'steps', txt: n => `Walk ${n} steps`, ns: [100, 200, 300], pay: 1.5 },
+  { k: 'camps', txt: n => `Make camp ${n} time${n > 1 ? 's' : ''}`, ns: [1, 2], pay: 260 },
+  { k: 'nightWins', txt: n => `Defeat ${n} wild Kith at night`, ns: [2, 3, 4], pay: 300 },
+];
+const statVal = k => k === 'spared' ? (P.spared || 0) : k === 'steps' ? P.steps : (P.stats[k] || 0);
+function seededRng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function jobsFor(day) {
+  const r = seededRng(day * 9973 + ((P.wseed || 7) * 131)), kinds = JOB_KINDS.filter(j => !j.need || j.need()), out = [];
+  while (out.length < 3 && kinds.length) { const j = kinds.splice(Math.floor(r() * kinds.length), 1)[0], n = j.ns[Math.floor(r() * j.ns.length)]; out.push({ id: `${day}-${j.k}`, k: j.k, n, pay: Math.round(j.pay * n / 10) * 10, item: r() < .4 ? pick(['super', 'supersalve', 'tonic', 'bright']) : null }); }
+  return out;
+}
+const jobText = j => JOB_KINDS.find(x => x.k === j.k).txt(j.n);
+async function jobBoard() {
+  P.jobs = P.jobs || []; P.jobsDone = P.jobsDone || [];
+  await msg('JOB BOARD: Odd jobs from around the coast. New jobs are posted every morning. You can take up to 3 at once.');
+  while (true) {
+    const today = jobsFor(dayOf()).filter(j => !P.jobsDone.includes(j.id) && !P.jobs.some(a => a.id === j.id));
+    const list = [...P.jobs, ...today];
+    if (!list.length) return msg('There are no new jobs today. Come back tomorrow morning!');
+    const prog = j => Math.min(j.n, statVal(j.k) - j.base);
+    const i = await choose(list.map(j => { const act = P.jobs.includes(j); return { label: jobText(j), right: !act ? 'NEW' : prog(j) >= j.n ? 'CLAIM!' : `${prog(j)}/${j.n}` }; }),
+      { layout: 'big', title: `JOB BOARD   Day ${dayOf()}`, sub: j => { const jb = list[j]; return `Reward: $${jb.pay}${jb.item ? ' and a ' + ITEMS[jb.item].name : ''}. ${P.jobs.includes(jb) ? (prog(jb) >= jb.n ? 'Done! Press A to claim your reward.' : 'In progress. Press A to give it up.') : 'Press A to take this job.'}`; } });
+    if (i < 0) return;
+    const j = list[i];
+    if (!P.jobs.includes(j)) {
+      if (P.jobs.length >= 3) { await msg('You already have 3 jobs. Finish one first!'); continue; }
+      P.jobs.push(Object.assign({}, j, { base: statVal(j.k) })); await msg(`You took the job: ${jobText(j)}.`); continue;
+    }
+    if (prog(j) >= j.n) {
+      P.jobs.splice(P.jobs.indexOf(j), 1); P.jobsDone.push(j.id); P.stats.jobs++;
+      await msg('Job complete! A note pinned under it says thank you.'); await giveItems(j.item ? { money: j.pay, [j.item]: 1 } : { money: j.pay });
+    } else if (await yes('Give up on this job?')) { P.jobs.splice(P.jobs.indexOf(j), 1); P.jobsDone.push(j.id); }
+  }
+}
+
+// ================= Beacon Tower =================
+const TOWER_PRIZES = [{ grand: 2 }, { fulltonic: 2 }, { money: 3000 }, { hypersalve: 3 }, { grand: 3, fulltonic: 1 }];
+const TOWER_NAMES = ['ACE ROWE', 'ACE MARISOL', 'ACE BRAM', 'ACE ODA', 'ACE LUMI', 'ACE PERRIN', 'ACE SOL', 'ACE WREN', 'ACE TALLIS', 'ACE IVO'];
+async function towerDesk() {
+  P.tower = P.tower || { best: 0 };
+  await msg('TOWER ATTENDANT: Welcome to the Beacon Tower! Here, Kith spar in lantern-light.');
+  await msg('TOWER ATTENDANT: Nobody dies in this tower. A Kith that falls is only knocked out, and every Kith is healed between bouts.');
+  if (P.tower.best) await msg(`TOWER ATTENDANT: Your best streak so far is ${P.tower.best} wins.`);
+  if (!(await yes('Take on the Tower challenge?'))) return msg('TOWER ATTENDANT: Come back any time!');
+  healAll(); let streak = 0;
+  const top = [...P.party].sort((a, b) => b.level - a.level).slice(0, 3), base = Math.max(30, Math.round(top.reduce((a, m) => a + m.level, 0) / top.length));
+  const pool = DEX_ORDER.filter(id => !SP[id].legend && (SP[id].stage ?? 2) >= 1 && SP[id].rate > 0);
+  while (true) {
+    const lv = base + Math.floor(streak / 2), name = pick(TOWER_NAMES);
+    const team = [0, 1, 2].map(() => makeKith(pick(pool), lv));
+    await msg(`Bout ${streak + 1}! ${name} steps into the light.`);
+    const res = await battle({ foes: team, trainer: { name, yields: false }, spar: true, bg: 'sea' });
+    healAll();
+    if (res !== 'win') { await msg(`Your Kith are knocked out! Your streak ends at ${streak}.`); break; }
+    streak++; const pay = 200 + streak * 100; P.money += pay;
+    await msg(`${name}: Well fought! (You won $${pay}.)`);
+    if (streak > P.tower.best) P.tower.best = streak;
+    if (streak % 3 === 0) { await msg(`TOWER ATTENDANT: ${streak} wins in a row! Here's a prize.`); await giveItems(TOWER_PRIZES[(streak / 3 - 1) % TOWER_PRIZES.length]); }
+    if (!(await yes(`Your Kith are rested. Continue to bout ${streak + 1}?`))) break;
+  }
+  await msg(`TOWER ATTENDANT: You finished with ${streak} win${streak === 1 ? '' : 's'}. Your best is ${P.tower.best}. See you again!`);
+  save(true);
+}
+
+// ================= the witches and their zombies =================
+// A witch in each town can drag a dead Kith back. It comes back wrong: grey, stitched, red-eyed, and it never holds back.
+const zomCache = {};
+function zombieImg(id, flip) {
+  const k = id + (flip ? 'f' : ''); if (zomCache[k]) return zomCache[k];
+  if (flip) return (zomCache[k] = flipped(zombieImg(id)));
+  const src = kithImg(id), N = src.width, c = mk(N, N), x = c.getContext('2d'), r = seededRng(hash(id) || 7), sc = N / 256;
+  if (CAN_BLUR) { x.filter = 'saturate(.28) brightness(.72) contrast(1.25)'; x.drawImage(src, 0, 0); x.filter = 'none'; } else x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = 'source-atop';
+  const gr = x.createLinearGradient(0, 0, 0, N); gr.addColorStop(0, 'rgba(90,140,70,.42)'); gr.addColorStop(1, 'rgba(50,20,70,.5)'); x.fillStyle = gr; x.fillRect(0, 0, N, N);
+  const T = trimImg(src);
+  for (let i = 0; i < 7; i++) { // rotting patches
+    const px = T.x0 + r() * T.w, py = T.y0 + r() * T.h, rr = (8 + r() * 16) * sc;
+    const pg = x.createRadialGradient(px, py, 0, px, py, rr); pg.addColorStop(0, 'rgba(40,30,40,.55)'); pg.addColorStop(.7, 'rgba(70,90,50,.35)'); pg.addColorStop(1, 'rgba(70,90,50,0)'); x.fillStyle = pg; x.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+  }
+  x.strokeStyle = 'rgba(20,12,24,.75)'; x.lineCap = 'round';
+  for (let i = 0; i < 2; i++) { // stitched scars
+    const x0 = T.x0 + T.w * (.2 + r() * .3), y0 = T.y0 + T.h * (.25 + r() * .5), len = T.w * (.25 + r() * .2), a = r() * .8 - .4;
+    const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len; x.lineWidth = 3 * sc; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+    x.lineWidth = 2.2 * sc; for (let t = .1; t < 1; t += .18) { const sx = x0 + (x1 - x0) * t, sy = y0 + (y1 - y0) * t, nx = -Math.sin(a) * 7 * sc, ny = Math.cos(a) * 7 * sc; x.beginPath(); x.moveTo(sx - nx, sy - ny); x.lineTo(sx + nx, sy + ny); x.stroke(); }
+  }
+  x.lineWidth = 1.6 * sc; x.strokeStyle = 'rgba(15,10,20,.6)';
+  for (let i = 0; i < 4; i++) { let cx = T.x0 + r() * T.w, cy = T.y0 + r() * T.h; x.beginPath(); x.moveTo(cx, cy); for (let j = 0; j < 4; j++) { cx += (r() * 20 - 10) * sc; cy += (r() * 14 - 2) * sc; x.lineTo(cx, cy); } x.stroke(); } // cracks
+  x.globalCompositeOperation = 'source-over';
+  for (const e of (HDEYES[id] || [])) { // hollow sockets with burning red pupils
+    const ew = e.w / 2 + 3, eh = e.h / 2 + 3;
+    x.fillStyle = '#140c16'; x.beginPath(); x.ellipse(e.x, e.y, ew, eh, 0, 0, 7); x.fill();
+    x.globalCompositeOperation = 'lighter'; const eg = x.createRadialGradient(e.x, e.y, 0, e.x, e.y, ew * 2.2); eg.addColorStop(0, 'rgba(255,40,30,.9)'); eg.addColorStop(1, 'rgba(255,40,30,0)'); x.fillStyle = eg; x.fillRect(e.x - ew * 2.2, e.y - ew * 2.2, ew * 4.4, ew * 4.4); x.globalCompositeOperation = 'source-over';
+    x.fillStyle = '#ff3b2e'; x.beginPath(); x.ellipse(e.x, e.y, Math.max(1.5, ew * .28), eh * .8, 0, 0, 7); x.fill();
+    x.fillStyle = '#ffd0a0'; x.beginPath(); x.ellipse(e.x, e.y - eh * .3, Math.max(1, ew * .12), eh * .22, 0, 0, 7); x.fill();
+  }
+  return (zomCache[k] = c);
+}
+const reviveCost = f => 600 + f.level * 25;
+async function witchTalk() {
+  await msg('WITCH: Hehehe... I smell grave-dirt on you, child. You\'ve lost someone, haven\'t you?');
+  const dead = (P.fallen || []).filter(f => !f.revived && SP[f.id] && !f.partner);
+  if (!dead.length) return msg('WITCH: No? Then off with you. Come back when the earth has taken something of yours.');
+  await msg('WITCH: I can call them back. Not as they were, mind. Death leaves its mark. They come back... hungry. Cold. Strong.');
+  const i = await choose([...dead.map(f => ({ label: f.name, icon: f.id, variant: 'z', right: '$' + reviveCost(f) })), { label: 'NEVER MIND' }],
+    { layout: 'big', title: `RAISE THE DEAD   $${P.money}`, sub: j => j < dead.length ? `Lv ${dead[j].level}. Killed by ${dead[j].by} in ${dead[j].where}.${dead[j].kept ? ' You still carry its body.' : ' It lies buried. The witch will have to dig.'}` : 'Leave the dead in peace.' });
+  if (i < 0 || i >= dead.length) return msg('WITCH: Hehe. Most people lose their nerve.');
+  const f = dead[i], cost = reviveCost(f);
+  if (P.money < cost) return msg(`WITCH: The old magic isn't free. ${cost} coins, and not one fewer.`);
+  if (!(await yes(`Pay $${cost} to bring ${f.name} back? It will never be the same.`))) return msg('WITCH: Wise, perhaps. Or cowardly.');
+  P.money -= cost;
+  if (f.kept && P.remains[f.id] > 0) P.remains[f.id]--;
+  await msg(f.kept ? 'You hand over the cold bundle. The witch unwraps it and starts to hum.' : 'The witch takes a shovel and is gone for a long time. She comes back with something wrapped in soil.');
+  await fadeTo(.85, 600); flash('#7aff6a', 300, .5); shake(6, 400); await sleep(500); flash('#ff3b2e', 200, .4); await sleep(300); await fadeTo(0, 600);
+  const m = makeKith(f.id, f.level); m.zombie = true; m.name = f.name; if (f.name !== SP[f.id].name) m.nick = f.name; calc(m); m.hp = m.maxHp; m.dispHp = m.hp;
+  f.revived = true;
+  ui.card = { id: m.id, t0: NOW(), zombie: true };
+  await sleep(900);
+  await msg(`${f.name}'s eyes snap open. They burn red. It lets out a long, rattling groan...`);
+  await msg(`${f.name} came back as a ZOMBIE! It hits harder and never hesitates, but it's slower, it can't evolve, and it will never be quite the same.`);
+  ui.card = null;
+  if (P.party.length < 6) P.party.push(m); else { P.archive.push(m); await msg(`Your party is full. ${f.name} shambles off to Odile's Archive.`); }
+  if (partnerVisible()) await msg(`${partnerMon().name} backs away from ${f.name}, its flame flattened and blue.`);
+  bondAdd(-5);
 }
 
 // ================= save / load =================
@@ -2813,6 +3339,7 @@ function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ?
 function enterWorld() {
   buildMap(); buildNPCs();
   player = { x: P.pos.x, y: P.pos.y, fx: P.pos.x, fy: P.pos.y, t: 1, dir: P.pos.dir, fr: 0 };
+  if (tileAt(player.x, player.y) === '~') { const t = P.party.find(m => SP[m.id].type === 'Tide'); if (t) player.surf = t.id; else Object.assign(player, { x: P.lastHeal.x, y: P.lastHeal.y, fx: P.lastHeal.x, fy: P.lastHeal.y }); }
   partnerEnt = { x: player.x, y: player.y + 1, fx: 0, fy: 0, t: 1, dir: 'down', fr: 0 };
   placePartner();
   lastRegion = regionOf(player.y); banner = { text: lastRegion, until: performance.now() + 2200 };
@@ -2825,7 +3352,7 @@ async function title() {
   const existing = loadSave();
   const opts = existing ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
   const i = await choose(opts, { layout: 'title', cancel: false });
-  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; for (const id in ITEMS) P.bag[id] = P.bag[id] || 0; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
+  if (existing && i === 0) { P = existing; P.scrolls = P.scrolls || []; P.remains = P.remains || {}; P.food = P.food || {}; P.supplied = P.supplied || []; if (P.clock == null) P.clock = 480; P.wseed = P.wseed || ri(1, 999); P.stats = Object.assign({ wins: 0, fish: 0, bonds: 0, camps: 0, nightWins: 0, jobs: 0 }, P.stats); P.radiants = P.radiants || []; for (const id in ITEMS) P.bag[id] = P.bag[id] || 0; P.party.concat(P.archive).forEach(migrateKith); const fixIds = a => [...new Set(a.map(id => { for (let n = 0; n < 4 && !SP[id]; n++) id = MIGRATE[id] || 'burrowbun'; return id; }))]; P.seen = fixIds(P.seen); P.caught = fixIds(P.caught); P.party.concat(P.archive).forEach(m => { m.dispHp = m.hp; m.st = { atk: 0, def: 0 }; }); enterWorld(); return; }
   P = newState('');
   mode = 'intro';
   await msg('Welcome to the Lumen Coast.');
@@ -2986,7 +3513,7 @@ function entPos(e) { const p = Math.min(1, e.t); return [e.fx + (e.x - e.fx) * p
 
 // ================= world rendering =================
 function regionLook(py) {
-  if (py >= 180) { const R = roomAt(py); return R && R.id === 'lighthouse' && !P.flags.ending ? { dark: .55, col: [14, 12, 30] } : { dark: .14, col: [40, 22, 10] }; }
+  if (py >= 180) { const R = roomAt(py); if (R && R.cave) return { dark: .86, col: [6, 4, 12] }; return R && R.id === 'lighthouse' && !P.flags.ending ? { dark: .55, col: [14, 12, 30] } : { dark: .14, col: [40, 22, 10] }; }
   if (py >= 42) return { dark: 0, col: [20, 24, 40] };
   if (py >= 17) return { dark: P.flags.ending ? .4 : .66, col: [8, 20, 18] };
   return { dark: P.flags.ending ? .08 : .6, col: [26, 20, 50] };
@@ -3123,6 +3650,41 @@ function miscTile(t, tx, ty) {
     x.fillStyle = '#9a7040'; x.fillRect(16, 19, 30, 2.4); x.fillRect(16, 26, 22, 2.4);
   });
   if (t === 'H') return tcan('mist', x => { x.fillStyle = '#d6d2e6'; x.fillRect(0, 0, 64, 64); });
+  if (t === 'V') return tcan(`bramble|${zoneOf(ty)}|${thash(tx, ty) % 3}`, x => { // thorny brambles
+    paintGrass(x, zoneOf(ty), thash(tx, ty) % 3);
+    x.fillStyle = 'rgba(20,10,30,.25)'; x.beginPath(); x.ellipse(32, 56, 28, 7, 0, 0, 7); x.fill();
+    for (const [cx, cy, r, c] of [[20, 38, 16, '#2f5a2a'], [44, 36, 17, '#2a5226'], [32, 26, 16, '#3a6a30'], [32, 42, 14, '#335f2c']]) { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+    x.strokeStyle = '#6a3a24'; x.lineWidth = 2.4; x.lineCap = 'round';
+    for (const [a, b, c, d] of [[8, 46, 30, 18], [56, 46, 30, 16], [14, 26, 50, 50], [50, 24, 16, 52]]) { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(32, 34, c, d); x.stroke(); }
+    x.fillStyle = '#e8d8c0'; for (let i = 0; i < 12; i++) { const a = i * 2.4, rr = 10 + (i % 3) * 6, px = 32 + Math.cos(a) * rr, py = 36 + Math.sin(a) * rr * .8; x.beginPath(); x.moveTo(px, py - 3); x.lineTo(px + 2, py + 1); x.lineTo(px - 2, py + 1); x.fill(); }
+    x.fillStyle = '#c03a4a'; for (const [bx, by] of [[18, 30], [42, 28], [36, 46], [24, 44]]) { x.beginPath(); x.arc(bx, by, 2.6, 0, 7); x.fill(); }
+  });
+  if (t === 'R') return tcan(`rock|${zoneOf(ty)}`, x => { // cracked boulder
+    paintGrass(x, zoneOf(ty), 1);
+    x.fillStyle = 'rgba(20,10,30,.28)'; x.beginPath(); x.ellipse(32, 56, 26, 7, 0, 0, 7); x.fill();
+    const gr = x.createLinearGradient(0, 8, 0, 60); gr.addColorStop(0, '#b4b0be'); gr.addColorStop(1, '#6e6a7a'); x.fillStyle = gr;
+    x.beginPath(); x.moveTo(8, 54); x.quadraticCurveTo(4, 26, 22, 12); x.quadraticCurveTo(40, 4, 52, 18); x.quadraticCurveTo(62, 34, 56, 54); x.closePath(); x.fill();
+    x.strokeStyle = '#3e3a48'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.ellipse(24, 20, 9, 4, -.5, 0, 7); x.fill();
+    x.strokeStyle = '#3e3a48'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(30, 12); x.lineTo(26, 26); x.lineTo(34, 32); x.lineTo(28, 48); x.moveTo(34, 32); x.lineTo(46, 38); x.stroke();
+  });
+  if (t === 'F') return tcan(`fogbank|${zoneOf(ty)}`, x => { // a wall of sea mist
+    paintGrass(x, zoneOf(ty), 2);
+    for (const [cx, cy, r] of [[14, 40, 20], [36, 30, 24], [54, 42, 18], [30, 50, 22], [44, 14, 16], [12, 16, 14]]) { const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, 'rgba(250,250,255,.95)'); gr.addColorStop(1, 'rgba(230,230,245,.25)'); x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+  });
+  if (t === 'C') return tcan('cavemouth', x => { // dark opening in a rock face
+    const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#7a7488'); gr.addColorStop(1, '#4e4a5a'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    x.fillStyle = 'rgba(255,255,255,.12)'; for (const [a, b, w] of [[6, 8, 14], [40, 6, 16], [20, 20, 10]]) x.fillRect(a, b, w, 3);
+    x.fillStyle = '#0e0a14'; x.beginPath(); x.moveTo(12, 64); x.lineTo(12, 34); x.quadraticCurveTo(32, 6, 52, 34); x.lineTo(52, 64); x.closePath(); x.fill();
+    x.strokeStyle = '#3a3646'; x.lineWidth = 3; x.stroke();
+  });
+  if (t === 'J') return tcan(`jobs|${zoneOf(ty)}`, x => { // job board with pinned notes
+    if (zoneOf(ty) === 'hush') { x.fillStyle = '#e8d8b0'; x.fillRect(0, 0, 64, 64); } else paintGrass(x, zoneOf(ty), 0);
+    x.fillStyle = 'rgba(20,10,30,.25)'; x.beginPath(); x.ellipse(32, 60, 26, 5, 0, 0, 7); x.fill();
+    x.fillStyle = '#6a4424'; x.fillRect(10, 30, 6, 30); x.fillRect(48, 30, 6, 30);
+    x.fillStyle = '#5a3a20'; x.beginPath(); x.roundRect(4, 4, 56, 38, 5); x.fill(); x.fillStyle = '#a8784a'; x.beginPath(); x.roundRect(7, 7, 50, 32, 4); x.fill();
+    for (const [a, b, c] of [[10, 10, '#fff8e8'], [27, 12, '#ffe8a0'], [43, 9, '#e8f4ff']]) { x.fillStyle = c; x.fillRect(a, b, 12, 15); x.fillStyle = '#c0392b'; x.beginPath(); x.arc(a + 6, b + 2, 1.6, 0, 7); x.fill(); x.fillStyle = 'rgba(60,40,30,.5)'; x.fillRect(a + 2, b + 6, 8, 1.2); x.fillRect(a + 2, b + 9, 6, 1.2); }
+  });
   return null;
 }
 // ground image for any tile (trees and tufts handled separately)
@@ -3200,6 +3762,15 @@ function paintFloor(x, kind, tx, ty) {
 function interiorTile(t, tx, ty) {
   const R = roomAt(ty) || ROOMS[0], up = tileAt(tx, ty - 1), dn = tileAt(tx, ty + 1), lf = tileAt(tx - 1, ty), rt = tileAt(tx + 1, ty);
   if (t === 'X') return tcan('void', x => { x.fillStyle = '#16121e'; x.fillRect(0, 0, 64, 64); });
+  if (R.cave && t === 'w') return tcan(`cw|${+(dn !== 'w' && dn !== 'X')}|${thash(tx, ty) % 3}`, x => { // rough rock
+    x.fillStyle = '#3a3444'; x.fillRect(0, 0, 64, 64); const v = thash(tx, ty) % 3;
+    for (const [a, b, r] of [[16 + v * 4, 18, 16], [44, 22 + v * 3, 18], [28, 46, 17]]) { x.fillStyle = '#4c4558'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(a - 4, b - 5, r * .5, 0, 7); x.fill(); }
+    if (dn !== 'w' && dn !== 'X') { x.fillStyle = '#5c5468'; x.fillRect(0, 48, 64, 16); x.fillStyle = '#2a2432'; x.fillRect(0, 60, 64, 4); }
+  });
+  if (R.cave && t === 'f') return tcan(`cf|${thash(tx, ty) % 4}`, x => { // gravel floor
+    x.fillStyle = '#4a4440'; x.fillRect(0, 0, 64, 64); const r = seeded(thash(tx, ty));
+    for (let i = 0; i < 14; i++) { x.fillStyle = ['#5a524c', '#3e3834', '#625a52'][i % 3]; x.beginPath(); x.ellipse(r() * 64, r() * 64, 2 + r() * 4, 1.5 + r() * 2.5, 0, 0, 7); x.fill(); }
+  });
   if (t === 'w') {
     const face = dn !== 'w' && dn !== 'X' && dn !== 'M', win = face && tx % 3 === 1 && R.id !== 'lighthouse';
     return tcan(`iw|${R.id}|${+face}|${+win}|${+(lf === 'X')}|${+(rt === 'X')}|${+(up === 'X')}|${+(dn === 'X')}`, x => {
@@ -3283,6 +3854,7 @@ function drawWorld(now) {
       tl.push({ x: sx + 32, y: sy + 46, r: 190 + Math.sin(now / 80) * 8, i: 1, warm: true });
     }
     if (t === 'j') { const on = !P.flags.ending; for (let s2 = 0; s2 < 2; s2++) for (let i = 0; i < 2; i++) { const gx = sx + 19 + i * 26, gy = sy + 14 + s2 * 30, a = on ? .35 + .15 * Math.sin(now / 600 + tx + i + s2) : .15; const gr = g.createRadialGradient(gx, gy, 0, gx, gy, 12); gr.addColorStop(0, `rgba(200,184,255,${a})`); gr.addColorStop(1, 'rgba(200,184,255,0)'); g.fillStyle = gr; g.fillRect(gx - 12, gy - 12, 24, 24); } tl.push({ x: sx + 32, y: sy + 30, r: 80, i: .55 }); }
+    if (t === '#' && ty < 180 && '^vgn'.includes(tileAt(tx, ty - 1)) && timeLook().dark > .12) tl.push({ x: sx + 32, y: sy + 30, r: 90, i: .75, warm: true }); // lit windows after dark
     if (t === 'M') { const gr = g.createLinearGradient(0, sy + 64, 0, sy + 20); gr.addColorStop(0, 'rgba(255,240,200,.35)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(sx, sy + 20, 64, 44); }
     if (t === 'W' && P.flags.ending) { g.fillStyle = `rgba(255,224,120,${.75 + .2 * Math.sin(now / 200)})`; g.fillRect(sx + 8, sy + 8, 48, 48); }
   }
@@ -3308,10 +3880,18 @@ function drawWorld(now) {
     if (awake) { g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(sx + 32, sy + 20, 0, sx + 32, sy + 20, 60); gr.addColorStop(0, `rgba(255,240,200,${.25 + pulse * .25})`); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(sx - 28, sy - 40, 120, 120); g.globalCompositeOperation = 'source-over';
       if (rnd() < .15) spawnP({ sp: 'world', x: L.at[0] * 64 + 32 + rnd() * 24 - 12, y: L.at[1] * 64 + 10, vy: -40 - rnd() * 30, wob: 15, shape: 'star', size: 3, col: '#fff6c0', glow: true, life: 1200 }); }
   }
+  // hidden bundles
+  STASHES.forEach((st, i) => {
+    if (P.flags['st_' + i]) return; const [wx, wy] = stashPos(st), sx = Math.round((wx - camX) * 64), sy = Math.round((wy - camY) * 64); if (sx < -64 || sy < -64 || sx > 640 || sy > 576) return;
+    const bob = tileAt(wx, wy) === '~' ? Math.sin(now / 400 + i) * 3 : 0;
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(sx + 32, sy + 54, 16, 5, 0, 0, 7); g.fill();
+    g.drawImage(STASH_IMG(), sx + 8, sy + 6 + bob, 48, 48);
+    const tw = (now / 500 + i * 1.3) % 3; if (tw < 1) { g.save(); g.translate(sx + 48, sy + 14); g.rotate(tw * 3); g.globalAlpha = 1 - tw; g.fillStyle = '#fff6c0'; g.fillRect(-7, -2, 14, 4); g.fillRect(-2, -7, 4, 14); g.restore(); }
+  });
   // entities
   const ents = [];
   for (const n of NPCS) if (!n.gone) ents.push({ e: n, img: personImg(n.look, n.dir, n.t < 1 ? n.fr : 0), seed: hash(n.id) % 7 });
-  const pv = partnerEnt && partnerVisible();
+  const pv = partnerEnt && partnerVisible() && !player.surf;
   if (pv) ents.push({ e: partnerEnt, kith: kithSmall(partnerMon().id, partnerEnt.dir === 'right') });
   ents.push({ e: player, img: personImg(LOOKS.player, player.dir, player.t < 1 ? player.fr : 0), me: true });
   ents.push(...trees);
@@ -3332,7 +3912,12 @@ function drawWorld(now) {
       lights.push({ x: wick[0], y: wick[1] + 10, r: 210 + Math.sin(now / 90) * 8 + rnd() * 6, i: 1, warm: true });
     } else {
       const idle = !moving && !o.me ? (Math.floor(now / 520 + o.seed) % 2) * -4 : 0;
-      g.drawImage(o.img, sx, sy - 8 - hop * 6 + idle, 64, 64);
+      if (o.me && player.surf) { // riding a Tide Kith
+        const bob = Math.sin(now / 300) * 3;
+        g.drawImage(kithSmall(player.surf, player.dir === 'right'), sx - 6, sy - 2 + bob, 76, 76);
+        g.save(); g.beginPath(); g.rect(sx, sy - 40, 64, 76); g.clip(); g.drawImage(o.img, sx, sy - 26 + bob, 64, 64); g.restore();
+        g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.beginPath(); g.ellipse(sx + 32, sy + 58, 30 + Math.sin(now / 200) * 3, 7, 0, 0, 7); g.stroke();
+      } else g.drawImage(o.img, sx, sy - 8 - hop * 6 + idle, 64, 64);
       if (o.me) lights.push({ x: sx + 32, y: sy + 24, r: 150, i: .85 });
     }
     // tall grass hides the legs of anyone standing in it
@@ -3340,6 +3925,7 @@ function drawWorld(now) {
     if ((t === ',' || t === 'h') && Math.abs(ey - ty) < .35) { const rr = RUSTLE.get(tx + ',' + ty), off = rr && now - rr < 450 ? (Math.floor((now - rr) / 70) % 2 ? 2 : -2) : Math.max(-2, Math.min(2, Math.round(wave(tx, ty, now) * 1.1))); g.drawImage(tuftTile(t, tx, ty, off, true), 0, 76, 128, 52, Math.round((tx - camX) * 64), Math.round((ty - camY) * 64) + 38, 64, 26); }
     if (o.e.bang && now < o.e.bang) OVL.push(() => { const k = 1 - (o.e.bang - now) / 700, sc = k < .2 ? k / .2 * 1.25 : k < .3 ? 1.25 - (k - .2) * 2.5 : 1; g.save(); g.translate(sx + 32, sy - 30); g.scale(sc, sc); box(-20, -24, 40, 44); txt('!', -7, -10, '#d9534f'); g.restore(); });
   }
+  drawFishing(now, camX, camY);
   drawParts('world', CAM.x, CAM.y);
   // drifting cloud shadows over bright areas
   if (py >= 42 && py < 180) for (let i = 0; i < 3; i++) {
@@ -3348,14 +3934,15 @@ function drawWorld(now) {
     const gr = g.createRadialGradient(sx, sy, 20, sx, sy, 230); gr.addColorStop(0, 'rgba(20,40,40,.16)'); gr.addColorStop(1, 'rgba(20,40,40,0)'); g.fillStyle = gr; g.fillRect(sx - 240, sy - 240, 480, 480);
   }
   // lighting
-  const target = regionLook(py), k = Math.min(1, 1 / 40 * 4);
+  const rl = regionLook(py), tlk = py < 180 ? timeLook() : { dark: 0, col: rl.col }, target = { dark: 1 - (1 - rl.dark) * (1 - tlk.dark), col: tlk.dark > rl.dark ? tlk.col : rl.col }, k = Math.min(1, 1 / 40 * 4);
   amb.dark += (target.dark - amb.dark) * k; amb.col = amb.col.map((c, i) => c + (target.col[i] - c) * k);
   if (P.flags.ending) { const lw = (16 - camX) * 64, lh = (1.5 - camY) * 64; lights.push({ x: lw, y: lh, r: 260, i: .9, warm: true }); }
   if (amb.dark > .02) {
     LX.globalCompositeOperation = 'source-over'; LX.clearRect(0, 0, 640, 576);
     LX.fillStyle = `rgba(${amb.col.map(Math.round).join(',')},${amb.dark})`; LX.fillRect(0, 0, 640, 576);
     LX.globalCompositeOperation = 'destination-out';
-    for (const l of lights) { const gr = LX.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r); gr.addColorStop(0, `rgba(0,0,0,${l.i})`); gr.addColorStop(.6, `rgba(0,0,0,${l.i * .6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); LX.fillStyle = gr; LX.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
+    const lrs = py < 180 ? .62 : 1; // lights reach less far under the open night sky
+    for (const l0 of lights) { const l = { ...l0, r: l0.r * lrs }; const gr = LX.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r); gr.addColorStop(0, `rgba(0,0,0,${l.i})`); gr.addColorStop(.6, `rgba(0,0,0,${l.i * .6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); LX.fillStyle = gr; LX.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
     g.drawImage(LIGHT, 0, 0);
   }
   g.globalCompositeOperation = 'lighter';
@@ -3365,8 +3952,10 @@ function drawWorld(now) {
     for (const s of [1, -1]) { const a = an + (s < 0 ? Math.PI : 0), gr = g.createLinearGradient(lx, ly, lx + Math.cos(a) * 900, ly + Math.sin(a) * 900); gr.addColorStop(0, 'rgba(255,230,140,.35)'); gr.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + Math.cos(a - .13) * 900, ly + Math.sin(a - .13) * 900); g.lineTo(lx + Math.cos(a + .13) * 900, ly + Math.sin(a + .13) * 900); g.fill(); }
   }
   g.globalCompositeOperation = 'source-over';
-  if (py >= 42 && py < 180) { const gr = g.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, 'rgba(255,214,140,.12)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, 640, 576); }
+  const wnow = weatherNow(); if (wnow !== 'indoor' && wnow !== 'clear' && !(wnow === 'fog' && py < 17)) drawWeatherFx(wnow, now, false);
+  if (py >= 42 && py < 180 && timePhase() === 'day' && (wnow === 'clear')) { const gr = g.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, 'rgba(255,214,140,.12)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, 640, 576); }
   g.drawImage(VIGNETTE, 0, 0);
+  if (!(banner && now < banner.until)) OVL.push(() => drawClockPill(now));
   if (banner && now < banner.until) OVL.push(() => {
     const life = banner.until - now, inK = Math.min(1, (2200 - life) / 300), outK = Math.min(1, life / 300), e = Math.min(inK, outK), ease = 1 - Math.pow(1 - e, 3);
     const w = Math.min(624, banner.text.length * 16 + 92), y = -70 + ease * 82;
@@ -3500,9 +4089,11 @@ function drawMon(m, side, now) {
   if (fa) { g.beginPath(); g.rect(0, 0, 640, baseY); g.clip(); }
   g.globalAlpha = alpha;
   const filt = []; if (m.hushed || B.faint[side]) filt.push('grayscale(.8)'); if (bright !== 1) filt.push(`brightness(${bright})`); g.filter = filt.length ? filt.join(' ') : 'none';
-  const w = sz * sx, h = sz * sy, dx = x + (sz - w) / 2 + ax, dy = y + (sz - h) + ay - (sz * (1 - scale)) / 2; g.drawImage(kithImg(m.id, !foe), dx, dy, w, h);
-  if (!fa && !B.absorb && ((now + (foe ? 0 : 1700)) % 3900) < 140) drawBlink(m.id, dx, dy, w, h, !foe);
+  const w = sz * sx, h = sz * sy, dx = x + (sz - w) / 2 + ax, dy = y + (sz - h) + ay - (sz * (1 - scale)) / 2; g.drawImage(monImg(m, !foe), dx, dy, w, h);
+  if (!m.zombie && !fa && !B.absorb && ((now + (foe ? 0 : 1700)) % 3900) < 140) drawBlink(m.id, dx, dy, w, h, !foe);
   g.restore(); g.filter = 'none';
+  if (m.radiant && !fa && rnd() < .2) spawnP({ x: cx + rnd() * 160 - 80, y: baseY - rnd() * 180, vy: -20 - rnd() * 20, shape: 'star', size: 3 + rnd() * 3, col: pickc(['#fff6c0', '#ffd65a']), glow: true, life: 800, spin: 4 });
+  if (m.zombie && !fa && rnd() < .18) spawnP({ x: cx + rnd() * 120 - 60, y: baseY - rnd() * 80, vy: -25 - rnd() * 25, wob: 14, shape: 'soft', size: 12 + rnd() * 10, col: 'rgba(110,200,90,.45)', life: 1400, fadeIn: 300 });
   if (foe && m.hushed && rnd() < .15) spawnP({ x: cx + rnd() * 120 - 60, y: baseY - rnd() * 60, vy: -30 - rnd() * 30, wob: 12, shape: 'soft', size: 14 + rnd() * 10, col: 'rgba(170,155,220,.6)', life: 1400, fadeIn: 300 });
 }
 function drawLantern(x, y, rot, glow, now, glass) {
@@ -3519,6 +4110,7 @@ function drawBattle(now) {
   const cam = battleCam(now);
   g.save(); g.translate(320, 236); g.scale(cam.z, cam.z); g.translate(-cam.fx, -cam.fy);
   battleBg(now);
+  if (B.night && B.bg !== 'hush') { g.fillStyle = 'rgba(14,18,64,.5)'; g.fillRect(-200, -200, 1040, 976); g.globalCompositeOperation = 'lighter'; const mg = g.createRadialGradient(560, 40, 0, 560, 40, 120); mg.addColorStop(0, 'rgba(220,230,255,.35)'); mg.addColorStop(1, 'rgba(220,230,255,0)'); g.fillStyle = mg; g.fillRect(400, -100, 320, 300); g.globalCompositeOperation = 'source-over'; }
   if (B.foeShow && B.foe) drawMon(B.foe, 'foe', now);
   if (B.lan) {
     const L = B.lan, k = Math.min(1, (now - L.t0) / 520);
@@ -3534,6 +4126,7 @@ function drawBattle(now) {
     for (const [w, c] of [[14, 'rgba(255,240,140,.35)'], [6, 'rgba(255,250,200,.9)'], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); bt.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); }
     g.globalCompositeOperation = 'source-over';
   }
+  if (B.cond && B.cond !== 'night' && B.cond !== 'sun' && B.bg !== 'hush') drawWeatherFx(B.cond, now, true);
   g.restore();
   if (B.dark) { const k = (now - B.dark) / 750; if (k < 1) { g.fillStyle = `rgba(30,20,60,${Math.sin(Math.PI * k) * .55})`; g.fillRect(0, 0, 640, 416); } }
   OVL.push(() => {
@@ -3541,7 +4134,7 @@ function drawBattle(now) {
   if (B.foe && B.foeShow && !B.absorb) {
     const o = slide('foe', -1); g.save(); g.translate(o, 0);
     box(16, 16, 300, 92); g.fillStyle = TYPE_COL[SP[B.foe.id].type]; g.fillRect(30, 30, 6, 26);
-    txt(B.foe.name, 44, 34, B.foe.hushed ? '#6b5b9a' : INK); txt('Lv' + B.foe.level, 300, 34, INK, 16, 'right');
+    txt(B.foe.name + (B.foe.radiant ? ' ★' : ''), 44, 34, B.foe.hushed ? '#6b5b9a' : B.foe.radiant ? '#c98a1a' : INK); txt('Lv' + B.foe.level, 300, 34, INK, 16, 'right');
     txt('HP', 36, 70, '#c0392b', 12); hpBar(76, 70, 220, B.foe);
     if (!B.trainer && P.caught.includes(B.foe.id)) drawLanternIcon(36, 88);
     g.restore();
@@ -3549,13 +4142,14 @@ function drawBattle(now) {
   if (B.me && B.meShow) {
     const o = slide('me', 1); g.save(); g.translate(o, 0);
     box(324, 280, 300, 124); g.fillStyle = TYPE_COL[SP[B.me.id].type]; g.fillRect(338, 294, 6, 26);
-    txt(B.me.name, 352, 298); txt('Lv' + B.me.level, 608, 298, INK, 16, 'right');
+    txt(B.me.name + (B.me.radiant ? ' ★' : B.me.zombie ? ' ☠' : ''), 352, 298, B.me.zombie ? '#4a6a3a' : INK); txt('Lv' + B.me.level, 608, 298, INK, 16, 'right');
     txt('HP', 344, 334, '#c0392b', 12); hpBar(384, 334, 220, B.me);
     txt(`${Math.ceil(B.me.dispHp)}/${B.me.maxHp}`, 604, 354, INK, 14, 'right');
     const xf = B.me.level >= 50 ? 1 : (B.me.xp - lvXP(B.me.level)) / (lvXP(B.me.level + 1) - lvXP(B.me.level));
     g.fillStyle = INK; g.fillRect(342, 380, 264, 8); g.fillStyle = '#5aa0e8'; g.fillRect(344, 382, 260 * Math.max(0, Math.min(1, xf)), 4); g.fillStyle = '#a8d4ff'; g.fillRect(344, 382, 260 * Math.max(0, Math.min(1, xf)), 1);
     g.restore();
   }
+  if (B.cond) { box(16, 114, 176, 36); weatherIcon(28, 120, B.cond, now); txt(WEATHERS[B.cond].name, 58, 125, INK, 12); }
   drawPops(now);
   if (ui.text == null && !(ui.choice && ui.choice.cfg.layout !== 'big')) box(0, 416, 640, 160);
   });
@@ -3696,7 +4290,7 @@ function drawTransition(now) {
 }
 
 function drawCard(now) { // the Journal page that slides in after a bond
-  const C = ui.card, sp = SP[C.id], k = Math.min(1, (now - C.t0) / 600), e = 1 - Math.pow(1 - k, 3), col = TYPE_COL[sp.type];
+  const C = ui.card, sp = SP[C.id], k = Math.min(1, (now - C.t0) / 600), e = 1 - Math.pow(1 - k, 3), col = C.zombie ? '#4a5a3a' : TYPE_COL[sp.type];
   g.fillStyle = `rgba(16,12,32,${.55 * e})`; g.fillRect(0, 0, 640, 576);
   g.save(); g.translate(320, -260 + e * 470); g.rotate((1 - e) * -.25); g.translate(-190, -190);
   box(0, 0, 380, 380);
@@ -3707,7 +4301,7 @@ function drawCard(now) { // the Journal page that slides in after a bond
   for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,214,90,${.10 + .05 * Math.sin(now / 300 + i)})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(-14, -120); g.lineTo(14, -120); g.fill(); }
   g.restore();
   const bob = Math.sin(now / 320) * 4, pop = k < 1 ? .6 + .4 * e : 1 + Math.max(0, .08 - (now - C.t0 - 600) / 3000);
-  g.save(); g.translate(190, 168 + bob); g.scale(pop, pop); g.drawImage(kithImg(C.id), -88, -88, 176, 176); g.restore();
+  g.save(); g.translate(190, 168 + bob); g.scale(pop, pop); g.drawImage(C.zombie ? zombieImg(C.id) : C.radiant ? radiantImg(C.id) : kithImg(C.id), -88, -88, 176, 176); g.restore();
   for (let i = 0; i < 6; i++) { // twinkles
     const a = now / 900 + i * 1.047, r = 96 + 8 * Math.sin(now / 250 + i), sx = 190 + Math.cos(a) * r, sy = 168 + Math.sin(a) * r * .7, s = 3 + 2 * Math.sin(now / 150 + i * 2);
     g.fillStyle = '#ffe98a'; g.beginPath(); g.moveTo(sx, sy - s * 2); g.lineTo(sx + s * .6, sy); g.lineTo(sx, sy + s * 2); g.lineTo(sx - s * .6, sy); g.fill();
@@ -3715,7 +4309,7 @@ function drawCard(now) { // the Journal page that slides in after a bond
   }
   txt(sp.name, 190, 268, INK, 22, 'center');
   g.fillStyle = col; g.beginPath(); g.roundRect(140, 304, 100, 26, 13); g.fill(); txt(sp.type.toUpperCase(), 190, 311, '#fff', 12, 'center');
-  txt(C.isNew ? 'Added to your Journal!' : 'Journal page updated', 190, 344, '#5a4f60', 12, 'center');
+  txt(C.zombie ? 'Raised from the dead' : C.radiant ? 'A Radiant Kith!' : C.isNew ? 'Added to your Journal!' : 'Journal page updated', 190, 344, C.zombie ? '#4a6a3a' : '#5a4f60', 12, 'center');
   if (C.isNew) { const p = 1 + .08 * Math.sin(now / 120); g.save(); g.translate(330, 80); g.rotate(.25); g.scale(p, p); g.fillStyle = '#e0453a'; g.beginPath(); g.roundRect(-30, -14, 60, 28, 8); g.fill(); txt('NEW!', 0, -7, '#fff', 14, 'center'); g.restore(); }
   g.restore();
 }
@@ -3723,7 +4317,7 @@ function drawNamer(now) {
   const N = ui.namer;
   g.fillStyle = 'rgba(16,12,32,.6)'; g.fillRect(0, 0, 640, 576);
   box(40, 40, 560, 496);
-  g.drawImage(kithIcon(N.id), 68, 64, 64, 64);
+  g.drawImage(kithBadge(N.id), 64, 56, 72, 72);
   txt('Nickname for ' + N.def, 148, 72, INK, 16);
   txt('Type, or pick letters. B deletes.', 148, 102, '#5a4f60', 12);
   for (let i = 0; i < NAME_MAX; i++) { // the name field
@@ -3746,16 +4340,17 @@ function drawNamer(now) {
   txt('START / ENTER: done.   Leave it blank to keep "' + N.def + '".', 320, 480, '#5a4f60', 12, 'center');
 }
 function drawUI(now) {
+  if (ui.camp) drawCamp(now);
   if (ui.card) drawCard(now);
   if (ui.namer) return drawNamer(now);
   const c = ui.choice;
   if (c && c.cfg.layout === 'big') {
     box(0, 0, 640, 576); txt(c.cfg.title || '', 32, 30, INK, 14);
-    const vis = 10; if (c.idx < c.scroll) c.scroll = c.idx; if (c.idx >= c.scroll + vis) c.scroll = c.idx - vis + 1;
+    const rowH = c.opts.some(o => o.icon) ? 52 : 38, vis = rowH > 38 ? 7 : 10; if (c.idx < c.scroll) c.scroll = c.idx; if (c.idx >= c.scroll + vis) c.scroll = c.idx - vis + 1;
     c.opts.slice(c.scroll, c.scroll + vis).forEach((o, k) => {
-      const i = k + c.scroll, y = 76 + k * 38, col = o.disabled ? '#a89f94' : o.faint ? '#c0392b' : INK;
+      const i = k + c.scroll, y = 80 + k * rowH, col = o.disabled ? '#a89f94' : o.faint ? '#c0392b' : INK;
       if (i === c.idx) cursor(32, y);
-      let lx = 56; if (o.item) { g.drawImage(itemIcon(o.item), 52, y - 11, 34, 34); lx = 96; } else if (o.icon) { g.save(); g.imageSmoothingEnabled = false; if (o.faint) g.filter = 'grayscale(1) brightness(.8)'; else if (!o.seen && o.seen !== undefined) g.filter = 'brightness(0) opacity(.35)'; g.drawImage(kithIcon(o.icon), 52, y - 13, 36, 36); g.restore(); lx = 96; }
+      let lx = 56; if (o.item) { g.drawImage(itemIcon(o.item), 52, y - 11, 34, 34); lx = 96; } else if (o.icon) { g.save(); if (o.faint) g.filter = 'grayscale(1) brightness(.8)'; else if (!o.seen && o.seen !== undefined) g.filter = 'brightness(0) opacity(.35)'; const hop = i === c.idx ? -Math.abs(Math.sin(now / 160)) * 5 : 0; g.drawImage(kithBadge(o.icon, o.variant), 46, y - 18 + hop, 46, 46); g.restore(); lx = 100; }
       txt(o.label, lx, y, col); if (o.right) txt(o.right, 604, y, col, 14, 'right');
     });
     if (c.scroll > 0) txt('▲', 600, 52, INK, 12); if (c.scroll + vis < c.opts.length) txt('▼', 600, 452, INK, 12);
@@ -3807,6 +4402,8 @@ function update(dt, now) {
     if (py < 42 && py >= 17 && rnd() < 4 * rate) spawnP({ sp: 'world', x: CAM.x + rnd() * 640, y: CAM.y + rnd() * 576, vx: rnd() * 30 - 15, vy: rnd() * 20 - 10, wob: 20, shape: 'soft', size: 10 + rnd() * 6, col: 'rgba(215,255,120,.95)', glow: true, blink: true, life: 4000, fadeIn: 600 });
     if (py < 42 && !P.flags.ending && rnd() < 1.6 * rate) spawnP({ sp: 'world', x: CAM.x - 120 + rnd() * 760, y: CAM.y + rnd() * 576, vx: 14 + rnd() * 16, vy: rnd() * 6 - 3, shape: 'soft', size: 70 + rnd() * 90, col: 'rgba(225,220,245,.32)', life: 7000, fadeIn: 2200 });
     if (py < 17 && P.flags.ending && rnd() < 2 * rate) spawnP({ sp: 'world', x: CAM.x + rnd() * 640, y: CAM.y + 600, vy: -50 - rnd() * 40, wob: 20, shape: 'soft', size: 12 + rnd() * 8, col: 'rgba(255,200,100,.9)', glow: true, life: 8000, fadeIn: 600 });
+    if (waiter && waiter.kind === 'fish' && ui.fish && NOW() > ui.fish.bite + 900) { const w = waiter; waiter = null; w.resolve('late'); }
+    if (weatherNow() === 'storm' && rnd() < dt / 7000) { flash('#e8ecff', 160, .45); }
     if (player.t >= 1 && stepDone) { stepDone = false; onStep(); }
     if (!busy && !waiter && player.t >= 1 && !stepDone && dirStack.length) tryMove(dirStack[dirStack.length - 1]);
   }
