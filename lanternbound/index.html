@@ -1629,6 +1629,20 @@ RD2.centipede[0] = (k) => { // a chubby pill of a centipede baby: big head, shor
   tube([[17, 52], [14, 54], [15, 51]], .9, .5, Be); tube([[21, 54], [18, 57], [19, 54]], .9, .5, Be);
   eyes([[20.5, 45, 'cute'], [29, 45, 'cute']], 5, 5.6); mouth(19, 51, 'smile'); fx([[16, 52], [24, 34], [54, 54]]);
 };
+RD2.moth = { 2: (k) => { // a great storm moth: feathered antennae, furred thorax, four wings patterned with coil-like eyespots
+  const { poly, oval, tube, tuft, blob, stroke, ring, eyes, fx, B, Be, A, A2 } = k;
+  const wingM = (pts, col, spots) => { poly(pts, col); for (const [x, y, r] of spots) { oval(x, y, r, r * .85, shade(col, -.25)); ring(x, y, r * .7, .7, A2, 0, 7, true); oval(x, y, r * .3, r * .3, A2, 0, true); } };
+  wingM([[34, 30], [44, 8, 60, 6], [64, 18, 58, 28], [48, 34, 34, 30]], shade(B, -.2), [[52, 17, 4]]);   // far fore
+  wingM([[34, 36], [50, 38, 58, 48], [56, 56, 44, 52], [36, 46, 34, 36]], shade(B, -.25), [[48, 46, 3]]);   // far hind
+  oval(36, 42, 4, 10, A, .5); for (let i = 0; i < 4; i++) stroke([[34 + i * 2, 36 + i * 3], [38 + i * 2, 35 + i * 3]], .5, shade(A, -.3));   // abdomen
+  wingM([[30, 32], [16, 8, 4, 10], [0, 24, 8, 34], [20, 38, 30, 32]], B, [[12, 20, 5]]);   // near fore
+  wingM([[30, 38], [16, 42, 10, 52], [16, 58, 26, 52], [32, 46, 30, 38]], shade(B, -.06), [[19, 50, 3.4]]);   // near hind
+  for (const [p, q] of [[[16, 12], [22, 24]], [[6, 18], [16, 26]], [[22, 42], [14, 52]]]) stroke([p, q], .5, shade(B, -.35));
+  blob(32, 32, 7, 8, 12, .2, Be, 3); tuft(26, 30, 38, 30, 4, 2, Be, -1);   // furry thorax
+  oval(30, 22, 6, 5.4, Be);
+  for (const s of [-1, 1]) { const pts = [[30 + s * 2, 18], [30 + s * 6, 10], [30 + s * 12, 6]]; tube(pts, .5, .3, A); for (let i = 1; i < 6; i++) { const t = i / 6, x = pts[0][0] + (pts[2][0] - pts[0][0]) * t, y = pts[0][1] + (pts[2][1] - pts[0][1]) * t; stroke([[x, y], [x + s * 1.5, y - 2]], .35, A); stroke([[x, y], [x - s * .6, y - 2.2]], .35, A); } }
+  eyes([[27.4, 22, 'glow'], [33, 22, 'glow']], 3.4, 3.4); fx([[30, 26], [12, 20], [52, 16]]);
+} };
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
@@ -1885,7 +1899,7 @@ RD.puffer = (k, st) => { // a pufferfish that floats; its spines grow into a cro
   else {
     body(32, 34, 20, 20);
     for (let i = 0; i < 5; i++) k.shard(22 + i * 5, 16 - Math.abs(i - 2) * 1.5, 8 - Math.abs(i - 2), (i - 2) * 1.2, A2);
-    for (const [x, d] of [[16, -1], [22, 1]]) stroke([[x, 44], [x + d * 4, 52], [x - d * 2, 58]], 1, A2, true);
+    for (const [x, y, r] of [[15, 45, 1.4], [14, 50, 1.1], [19, 47, 1]]) { oval(x, y, r, r * 1.3, A2, 0, true); oval(x, y - r * 1.1, r * .5, r * .8, A2, 0, true); }   // venom drips
     eyes([[20, 29, 'angry'], [33, 29, 'angry']], 5, 5.2); mouth(15, 39, 'open');
   }
 };
