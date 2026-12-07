@@ -160,7 +160,7 @@ const FAMILIES = [
     prof: [1.15, 1.05, 1.1, .7], evo: [15, 31], also: 'Stone', dex: ['A piglet that wears an acorn cap. It will not take it off for anyone.', 'A boar with a mane of brambles. It roots up whole hedges looking for truffles.', 'A great boar carrying a flowering grove on its back. Birds nest in its blossoms.'] },
   { key: 'mantis', t: 'Bloom', cat: 'bug', fit: [1, .9, .86], n: ['Sprigling', 'Fernmantis', 'Scythorn'], look: { body: '#8ad070', belly: '#e0f6c8', acc: '#4f9a3a', acc2: '#f5a3c7' }, ov: [0, { body: '#6ac05a' }, { body: '#4fa84a', acc: '#2f7a2c' }],
     prof: [.8, 1.25, .8, 1.15], evo: [14, 30], also: 'Gale', dex: ['A mantis nymph that sways like a leaf in the breeze. It is very proud of its tiny arms.', 'Its arms are leaf-blades. It trims hedges for gardeners in exchange for aphids.', 'A towering mantis with blades of living leaf and petal wings. It strikes faster than a blink.'] },
-  { key: 'frog', t: 'Bloom', cat: 'reptile', n: ['Lilytad', 'Padhopper', 'Lotusking'], look: { body: '#6ab86a', belly: '#e8f6d0', acc: '#3f8a3a', acc2: '#ffb8d8' }, ov: [0, { body: '#5aa85a' }, { body: '#4a9a5a', acc: '#2f7a3a' }],
+  { key: 'frog', t: 'Bloom', cat: 'reptile', fit: [1, .96, .92], n: ['Lilytad', 'Padhopper', 'Lotusking'], look: { body: '#6ab86a', belly: '#e8f6d0', acc: '#3f8a3a', acc2: '#ffb8d8' }, ov: [0, { body: '#5aa85a' }, { body: '#4a9a5a', acc: '#2f7a3a' }],
     prof: [1.15, .95, 1.05, .85], evo: [15, 31], also: 'Tide', dex: ['A froglet that wears a lily pad as a hat. In the rain it never gets wet.', 'Leaps from pad to pad across whole lakes without touching the water.', 'A great sleepy toad with a lotus blooming on its back. Ponds bloom wherever it sits.'] },
   { key: 'chameleon', t: 'Bloom', cat: 'reptile', fit: [1, .92, .9], n: ['Leafling', 'Chameleaf', 'Verdacham'], look: { body: '#7ac86a', belly: '#e4f6c8', acc: '#3f8a3a', acc2: '#ffd23f' }, ov: [0, { body: '#5ab45a' }, { body: '#4aa05a', acc: '#2f6a3a', acc2: '#ff8a3a' }],
     prof: [.95, 1, 1, 1.05], evo: [16, 32], also: 'Hush', dex: ['A chameleon with a leaf on its head. When it hides it looks exactly like a salad.', 'It changes color with its mood. Green is calm. You don\'t want to see red.', 'A three-horned chameleon frilled with leaves. It vanishes into any forest.'] },
@@ -185,11 +185,11 @@ const FAMILIES = [
   // ===== Gale =====
   { key: 'stoat', t: 'Gale', cat: 'game', fit: [1, .92, .88], n: ['Wisket', 'Gustoat', 'Cyclonix'], look: { body: '#f4f6fa', belly: '#ffffff', acc: '#5ac8d8', acc2: '#bff4ff' }, ov: [0, { acc: '#3ab8d0' }, { body: '#e6ecf4', acc: '#2aa0c0' }],
     prof: [.85, 1.15, .8, 1.25], evo: [14, 30], also: 'Plain', dex: ['A snow-white stoat trailing a ribbon of wind. It never sits still.', 'Stands up tall to watch the horizon. The wind follows it like a scarf.', 'A fighter wrapped in whipping wind. Its blows land before you see them.'] },
-  { key: 'swift', t: 'Gale', cat: 'fowl', n: ['Skylet', 'Galewing', 'Stratoswift'], look: { body: '#5a6a9a', belly: '#e6ecff', acc: '#2a3a6a', acc2: '#a8e0ff' }, ov: [{ body: '#7a8ab8' }, 0, { body: '#4a5a8a', acc: '#1f2a54' }],
+  { key: 'swift', t: 'Gale', cat: 'fowl', fit: [1, .94, .9], n: ['Skylet', 'Galewing', 'Stratoswift'], look: { body: '#5a6a9a', belly: '#e6ecff', acc: '#2a3a6a', acc2: '#a8e0ff' }, ov: [{ body: '#7a8ab8' }, 0, { body: '#4a5a8a', acc: '#1f2a54' }],
     prof: [.8, 1.05, .8, 1.35], evo: [14, 30], also: 'Spark', dex: ['A fluffy chick that flaps all day and has not taken off yet.', 'A swift with blade-shaped wings. It sleeps while it flies.', 'The fastest Kith in the sky. Its wingbeats split the clouds.'] },
   { key: 'glider', t: 'Gale', cat: 'game', fit: [1, .94, .9], n: ['Glidlet', 'Sailsquirrel', 'Stratosail'], look: { body: '#c8a888', belly: '#fff0e0', acc: '#8a6a50', acc2: '#ffffff' }, ov: [0, { body: '#b8987a' }, { body: '#a88a70', acc: '#6a5040' }],
     prof: [.9, .95, .9, 1.2], evo: [15, 31], also: 'Bloom', dex: ['A flying squirrel with enormous eyes. It glides about two inches before it lands.', 'Spreads its cape and drifts between treetops. It stores acorns in the clouds.', 'Its gliding cape has become a cloud sail. It can ride a breeze for days.'] },
-  { key: 'dragonfly', t: 'Gale', cat: 'bug', n: ['Dartling', 'Skimmerwing', 'Tempestfly'], look: { body: '#3ab8a0', belly: '#d8fff4', acc: '#a8f0ff', acc2: '#ffd23f' }, ov: [{ body: '#6a9a6a' }, 0, { body: '#2a98b8', acc2: '#ff8a5a' }],
+  { key: 'dragonfly', t: 'Gale', cat: 'bug', fit: [1, .94, .9], n: ['Dartling', 'Skimmerwing', 'Tempestfly'], look: { body: '#3ab8a0', belly: '#d8fff4', acc: '#a8f0ff', acc2: '#ffd23f' }, ov: [{ body: '#6a9a6a' }, 0, { body: '#2a98b8', acc2: '#ff8a5a' }],
     prof: [.8, 1.1, .8, 1.3], evo: [13, 29], also: 'Tide', dex: ['A dragonfly nymph that lives in ponds and dreams of flying.', 'Skims across ponds faster than an arrow. It never misses a gnat.', 'Its four wings whip up gales. It hovers perfectly still in a hurricane.'] },
   // ===== Hush =====
   { key: 'jelly', t: 'Hush', cat: 'sea', n: ['Wispjelly', 'Shroudjelly', 'Umbrajelly'], look: { body: '#b8a8e8', belly: '#f0ecff', acc: '#7a6ac8', acc2: '#e0d0ff' }, ov: [0, { body: '#9a8ad8' }, { body: '#6a5aa8', acc: '#4a3a8a' }],
@@ -1452,6 +1452,86 @@ RD2.crane = { 2: (k) => { // a sacred crane mid-dance, wings flung wide, one leg
   poly([[10, 4], [-1, 7], [10, 7]], '#c8b070');
   eyes([[13, 4.6, 'angry']], 2.6, 2.4); fx([[2, 7], [20, 0], [46, 40]]);
 } };
+RD2.swift = {
+  1: (k) => { // a swallow banking hard, swept-back wings and a long forked tail
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k;
+    wing(k, 30, 30, 24, -1.05, 1, shade(A, .1), null, 7);   // far wing
+    feather(k, 40, 36, 20, .22, 1.6, A); feather(k, 40, 37, 18, .5, 1.6, shade(A, .12));   // forked tail
+    oval(30, 36, 13, 6, B, .1); poly([[18, 38], [30, 43], [42, 39], [34, 44, 24, 43]], Be);
+    wing(k, 32, 34, 24, .42, 1, B, A, 7);   // near wing
+    oval(19, 34, 6, 5, B); poly([[16, 36], [21, 39], [17, 39.6]], '#c84a3a');
+    poly([[13, 33], [7, 34.4], [13, 35.6]], '#2a2a36');
+    eyes([[17, 33, 'angry']], 3, 3); fx([[7, 34], [30, 22], [56, 42]]);
+  },
+  2: (k) => { // a stormfront swift, built like a dart, wingtips trailing ribbons of wind
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k;
+    wing(k, 30, 28, 30, -1.1, 1, shade(A, .15), A2, 8);
+    feather(k, 42, 34, 26, .16, 1.8, A); feather(k, 42, 35, 23, .42, 1.8, shade(A, .15));
+    oval(30, 34, 15, 6.6, B, .08); poly([[16, 36], [30, 42], [44, 37], [34, 43.4, 22, 42.6]], Be);
+    stroke([[18, 33], [30, 32], [44, 34]], 1, A2);
+    wing(k, 32, 33, 28, .45, 1, B, A2, 8);
+    oval(17, 32, 6.6, 5.4, B); poly([[16, 27], [24, 22], [21, 29]], A);
+    poly([[11, 31], [3, 32.6], [11, 34]], '#1e1e2a');
+    eyes([[15, 31, 'fierce']], 3.2, 3); fx([[3, 32], [30, 18], [60, 40]]);
+  },
+};
+RD2.dragonfly = {
+  1: (k) => { // a hovering dragonfly: veined wings, a long banded tail and a head that's mostly eye
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k, legC = shade(B, -.4);
+    const wingD = (x, y, len, ang, col) => { const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy * len * .14, ny = dx * len * .14; poly([[x, y], [x + dx * len * .5 + nx, y + dy * len * .5 + ny, x + dx * len, y + dy * len], [x + dx * len * .55 - nx * .6, y + dy * len * .55 - ny * .6, x, y]], col); stroke([[x, y], [x + dx * len * .95, y + dy * len * .95]], .35, shade(col, -.35)); for (let i = 1; i < 5; i++) stroke([[x + dx * len * i / 5, y + dy * len * i / 5], [x + dx * len * i / 5 + nx * .8, y + dy * len * i / 5 + ny * .8]], .25, shade(col, -.25)); oval(x + dx * len * .85, y + dy * len * .85, 1, .6, shade(col, -.4), ang); };
+    wingD(28, 28, 24, -1.15, shade(A, -.1)); wingD(30, 29, 22, -.75, shade(A, -.1));
+    for (const p of [[[24, 34], [22, 40], [24, 44]], [[27, 35], [27, 41], [30, 45]], [[30, 34], [33, 40], [36, 43]]]) tube(p, .5, .3, legC);
+    tube([[30, 32], [40, 34], [50, 37], [60, 40]], 2.4, 1.2, B); for (let i = 0; i < 6; i++) oval(36 + i * 4, 34.6 + i * .9, .9, 1.9, A2, .2);
+    oval(26, 31, 5.6, 4.4, B);
+    wingD(26, 28, 26, -2.05, A); wingD(28, 28, 24, -.3, A);
+    oval(18, 30, 5.4, 5, shade(B, .1)); oval(16.6, 29.4, 3.8, 3.8, shade(A, -.25));
+    eyes([[16.6, 29.6, 'angry']], 4.6, 4.6); fx([[14, 31], [28, 10], [60, 40]]);
+  },
+  2: (k) => { // a storm dragonfly, wings edged in lightning, a scorching orange-banded tail
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k, legC = shade(B, -.4);
+    const wingD = (x, y, len, ang, col) => { const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy * len * .15, ny = dx * len * .15; poly([[x, y], [x + dx * len * .5 + nx, y + dy * len * .5 + ny, x + dx * len, y + dy * len], [x + dx * len * .55 - nx * .6, y + dy * len * .55 - ny * .6, x, y]], col); stroke([[x, y], [x + dx * len * .95, y + dy * len * .95]], .4, shade(col, -.35)); for (let i = 1; i < 6; i++) stroke([[x + dx * len * i / 6, y + dy * len * i / 6], [x + dx * len * i / 6 + nx * .8, y + dy * len * i / 6 + ny * .8]], .3, shade(col, -.25)); stroke([[x + dx * len * .5 + nx * .9, y + dy * len * .5 + ny * .9], [x + dx * len, y + dy * len]], .6, '#fff6a8', true); };
+    wingD(28, 26, 30, -1.2, shade(A, -.1)); wingD(30, 27, 28, -.7, shade(A, -.1));
+    for (const p of [[[24, 32], [21, 39], [23, 44]], [[27, 33], [27, 40], [30, 45]], [[30, 32], [34, 39], [37, 43]]]) tube(p, .6, .35, legC);
+    tube([[30, 30], [42, 33], [54, 37], [64, 42]], 3, 1.4, B); for (let i = 0; i < 7; i++) oval(36 + i * 4, 33 + i * 1.2, 1, 2.3, A2, .25);
+    oval(26, 29, 6.4, 5, B);
+    wingD(26, 26, 32, -2.1, A); wingD(28, 26, 30, -.25, A);
+    oval(17, 28, 6, 5.6, shade(B, .1)); oval(15.4, 27.4, 4.4, 4.4, shade(A, -.3));
+    eyes([[15.4, 27.6, 'fierce']], 5, 5); fx([[12, 29], [28, 4], [62, 42]]);
+  },
+};
+RD2.frog = {
+  1: (k) => { // a tree frog crouched to spring, folded hind legs, sticky toe pads and leafy back marks
+    const { poly, oval, tube, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    const toes = (x, y, c) => { for (const d of [-2.4, 0, 2.2]) { tube([[x, y], [x - 2 + d * .6, y + 1.4]], .5, .4, c); oval(x - 2 + d * .6, y + 1.6, .9, .8, shade(c, .15)); } };
+    oval(46, 50, 9, 7, far); tube([[50, 54], [44, 58], [36, 59.4]], 2.4, 1.6, far); toes(36, 59.6, far);
+    poly([[16, 44], [22, 34, 34, 34], [46, 34, 52, 44], [48, 54, 34, 54], [20, 54, 16, 44]], B);
+    poly([[18, 48], [32, 53], [46, 50], [40, 55, 30, 55], [20, 54, 18, 48]], Be);
+    for (const [x, y, a] of [[30, 38, -.4], [38, 37, .2], [44, 41, .8]]) k.leaf(x, y, 5, a, A);
+    oval(46, 48, 9, 7.6, B, -.3); tube([[50, 54], [42, 58.6], [32, 60]], 2.6, 1.8, B); toes(32, 60.2, B);
+    tube([[22, 48], [20, 54], [18, 58.6]], 1.8, 1.4, B); toes(18, 58.8, B);
+    poly([[4, 42], [8, 34, 18, 34], [26, 36, 24, 44], [18, 49, 10, 48], [4, 47, 4, 42]], B);
+    oval(12, 33, 4.6, 4.6, B); oval(21, 33, 4.6, 4.6, B);
+    stroke([[5, 44.4], [14, 46], [22, 44]], .7, shade(B, -.55));
+    eyes([[12, 32.6, 'cute'], [21, 32.6, 'cute']], 5, 5); fx([[6, 44], [18, 28], [52, 48]]);
+  },
+  2: (k) => { // a great toad king on a lily throne, warty and wide, a blooming lotus crown and a throat sac
+    const { poly, oval, tube, stroke, blob, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    blob(34, 60, 26, 4, 16, .14, '#3f8a3a', 6); stroke([[32, 57], [40, 61]], .7, '#2f6a2a');
+    oval(48, 50, 11, 9, far);
+    blob(32, 44, 21, 15, 16, .1, B, 4);
+    poly([[14, 50], [32, 57], [50, 52], [44, 59, 32, 59], [18, 58, 14, 50]], Be);
+    for (const [x, y, r] of [[30, 34, 1.4], [38, 33, 1.2], [44, 38, 1.6], [26, 40, 1.1], [40, 42, 1.3], [48, 44, 1.2], [34, 39, 1]]) oval(x, y, r, r, A);
+    oval(48, 50, 10.6, 9, B, -.2); tube([[54, 56], [46, 59.6], [36, 60.4]], 3.2, 2.2, B);
+    tube([[20, 48], [16, 54], [14, 59]], 2.6, 2, B); for (const d of [-2, 0, 2]) oval(13 + d, 59.6, 1.2, .9, shade(B, .15));
+    oval(16, 44, 7, 5.6, shade(Be, -.05));   // throat sac
+    poly([[2, 38], [6, 28, 18, 26], [28, 28, 26, 38], [20, 44, 10, 43], [2, 42, 2, 38]], B);
+    oval(10, 26, 5, 5, B); oval(21, 25.6, 5, 5, B);
+    stroke([[3, 39.4], [13, 41.6], [24, 39]], .8, shade(B, -.55));
+    for (let i = 0; i < 7; i++) { const a = -2.7 + i * .38; k.leaf(16, 21, 13 - Math.abs(i - 3) * .9, a, i % 2 ? A2 : shade(A2, -.1)); }
+    oval(16, 19.6, 3, 2, '#ffd23f');
+    eyes([[10, 25.6, 'angry'], [21, 25.4, 'angry']], 4.6, 4.6); fx([[4, 39], [16, 8], [52, 48]]);
+  },
+};
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
