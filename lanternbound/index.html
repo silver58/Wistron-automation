@@ -1330,29 +1330,31 @@ RD2.centipede = {
   },
 };
 RD2.glider = {
-  1: (k) => { // a flying squirrel mid-glide, skin sail stretched wrist to ankle, fluffy rudder tail
-    const { poly, oval, tube, tuft, blob, stroke, eyes, mouth, fx, B, Be, A } = k, far = shade(B, -.2);
-    blob(54, 36, 9, 4.4, 12, .2, B, 3); tube([[44, 36], [52, 36], [60, 34]], 3, 4, B);
-    poly([[18, 30], [30, 18, 44, 22], [50, 26, 48, 30], [36, 30, 18, 30]], far);   // far sail
-    oval(32, 34, 13, 6.6, B, -.08);
-    poly([[12, 34], [22, 46, 36, 46], [50, 44, 50, 38], [38, 36, 24, 36], [12, 34]], Be); stroke([[12, 34], [24, 44, 36, 44.6], [50, 44, 50, 38]], .9, A);   // near sail underside
-    tube([[22, 36], [16, 36], [11, 34]], 1.6, 1.2, B); oval(10, 33.6, 1.6, 1.2, B); tube([[44, 38], [48, 40], [51, 38]], 1.8, 1.2, B);
-    oval(16, 28, 7.4, 6.6, B); oval(17, 21.6, 2.6, 2.8, B); oval(17, 21.8, 1.4, 1.6, A); oval(23, 22, 2.6, 2.8, B);
-    poly([[7, 30], [10, 26, 15, 27], [16, 32, 11, 33], [7, 32.6, 7, 30]], Be); oval(7.4, 29.6, 1.3, 1, SKIN.NOSE);
-    eyes([[13, 26.4, 'cute'], [19.4, 26, 'cute']], 4, 4.4); mouth(8.4, 31.6, 'smile'); fx([[8, 30], [30, 20], [60, 34]]);
+  1: (k) => { // a flying squirrel seen from above mid-glide: all four limbs flung wide, skin sail stretched between them
+    const { poly, oval, tube, tuft, blob, stroke, eyes, mouth, fx, B, Be, A } = k;
+    blob(54, 46, 8, 4.4, 12, .25, B, 3); tube([[42, 40], [50, 44], [58, 48]], 3, 4.4, B);
+    poly([[12, 24], [22, 30, 26, 22], [34, 14, 40, 18], [44, 28, 52, 28], [50, 38, 54, 46], [40, 44, 30, 48], [24, 40, 12, 40], [16, 32, 12, 24]], shade(B, .06));   // the sail
+    stroke([[12, 24], [22, 30, 26, 22]], .8, A); stroke([[52, 28], [50, 38, 54, 46]], .8, A); stroke([[12, 40], [24, 40, 30, 48]], .8, A);
+    for (const [p, q] of [[[30, 34], [12, 24]], [[30, 34], [12, 40]], [[38, 36], [52, 28]], [[38, 36], [54, 46]]]) tube([p, q], 1.6, 1, shade(B, -.08));
+    for (const [x, y] of [[12, 24], [12, 40], [52, 28], [54, 46]]) oval(x, y, 1.8, 1.4, shade(B, -.15));
+    oval(34, 35, 10, 6, B, .25); stroke([[28, 33], [40, 37.6]], .6, shade(B, -.2));
+    oval(22, 31, 7, 6.4, B); oval(23, 24.6, 2.4, 2.6, B); oval(23, 24.8, 1.3, 1.5, A); oval(28.6, 26, 2.4, 2.6, B);
+    poly([[14, 33], [17, 29, 22, 30], [23, 35, 18, 36.4], [14, 35.6, 14, 33]], Be); oval(14.4, 32.6, 1.3, 1, SKIN.NOSE);
+    eyes([[19.4, 29.4, 'cute'], [25.6, 29.6, 'cute']], 3.8, 4.2); mouth(15.4, 34.6, 'smile'); fx([[14, 33], [34, 20], [58, 48]]);
   },
-  2: (k) => { // a great sky-sail squirrel, wind-white trim on its huge sail and cloud tufts at its cheeks
-    const { poly, oval, tube, tuft, blob, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
-    blob(56, 30, 10, 5, 14, .25, B, 3); tube([[44, 32], [52, 31], [62, 28]], 3.6, 5, B); stroke([[50, 26], [56, 25], [63, 24]], .7, A2);
-    poly([[16, 24], [26, 8, 44, 12], [54, 16, 50, 22], [36, 24, 16, 24]], far); stroke([[18, 22], [28, 10, 44, 13]], .9, A2);
-    oval(32, 29, 15, 7.4, B, -.06); tuft(20, 32, 44, 33, 6, 2, shade(B, -.06), 1);
-    poly([[8, 28], [18, 46, 36, 46], [54, 44, 54, 34], [40, 32, 22, 32], [8, 28]], Be); stroke([[8, 28], [18, 44, 36, 44.6], [54, 44, 54, 34]], 1.2, A2);
-    for (let i = 0; i < 4; i++) stroke([[20 + i * 8, 34], [18 + i * 9, 44]], .5, shade(Be, -.18));
-    tube([[20, 32], [13, 30], [7, 28]], 2, 1.4, B); oval(6, 27.6, 1.8, 1.4, B); tube([[46, 34], [52, 36], [55, 34]], 2.2, 1.4, B);
-    oval(15, 22, 8, 7.2, B); oval(16, 15, 2.8, 3, B); oval(16, 15.2, 1.5, 1.7, A); oval(23, 15.4, 2.8, 3, B);
-    blob(20, 27, 4.4, 3, 9, .35, A2, 4);   // cloud tufts
-    poly([[5, 24], [8, 20, 14, 21], [15, 26, 10, 27.4], [5, 27, 5, 24]], Be); oval(5.4, 23.6, 1.3, 1, SKIN.NOSE);
-    eyes([[12, 20.4, 'angry'], [18.6, 20, 'angry']], 4, 4); fx([[5, 24], [32, 10], [62, 26]]);
+  2: (k) => { // a great sky-sail glider, sail rimmed in wind-white, cloud tufts at its cheeks, banking on an updraft
+    const { poly, oval, tube, tuft, blob, stroke, eyes, fx, B, Be, A, A2 } = k;
+    blob(56, 50, 10, 5, 14, .25, B, 3); tube([[44, 42], [52, 47], [60, 52]], 3.6, 5.4, B); stroke([[52, 52], [58, 55], [63, 56]], .7, A2);
+    poly([[8, 20], [20, 28, 24, 18], [34, 8, 42, 14], [46, 24, 58, 24], [54, 36, 58, 48], [42, 46, 30, 52], [22, 42, 6, 42], [12, 32, 8, 20]], shade(B, .06));
+    stroke([[8, 20], [20, 28, 24, 18]], 1.2, A2); stroke([[58, 24], [54, 36, 58, 48]], 1.2, A2); stroke([[6, 42], [22, 42, 30, 52]], 1.2, A2); stroke([[42, 14], [46, 24, 58, 24]], 1.2, A2);
+    for (let i = 0; i < 3; i++) stroke([[20 + i * 8, 26 + i], [16 + i * 10, 40 + i * 2]], .5, shade(B, -.12));
+    for (const [p, q] of [[[30, 34], [8, 20]], [[30, 34], [6, 42]], [[40, 37], [58, 24]], [[40, 37], [58, 48]]]) tube([p, q], 2, 1.2, shade(B, -.08));
+    for (const [x, y] of [[8, 20], [6, 42], [58, 24], [58, 48]]) oval(x, y, 2.2, 1.6, shade(B, -.15));
+    oval(35, 36, 12, 7, B, .25); stroke([[28, 33], [42, 39]], .7, shade(B, -.2));
+    oval(21, 30, 8, 7.4, B); oval(22, 22.6, 2.8, 3, B); oval(22, 22.8, 1.5, 1.7, A); oval(28.6, 24, 2.8, 3, B);
+    blob(26, 35, 4.4, 3, 9, .35, A2, 4);
+    poly([[12, 32], [15, 27, 21, 28], [22, 34, 17, 35.6], [12, 35, 12, 32]], Be); oval(12.4, 31.6, 1.4, 1.1, SKIN.NOSE);
+    eyes([[18, 28, 'angry'], [24.6, 28.2, 'angry']], 4, 4); fx([[12, 32], [34, 14], [60, 52]]);
   },
 };
 RD2.jelly = {
@@ -5828,11 +5830,14 @@ function drawMon(m, side, now) {
     else if (k < .6) { const a = Math.sin((k - .3) / .3 * Math.PI / 2); x += fwd * (-16 + a * 76); y -= Math.sin(a * Math.PI) * 16; psx *= 1 + a * .1 * (1 - a) * 4 * .5; psy *= 1 - a * .05; rot += fwd * a * .1; }   // strike
     else { const a = 1 - (k - .6) / .4, e2 = a * a * (3 - 2 * a); x += fwd * 60 * e2; rot += fwd * .1 * e2; } } }
   const hi = B.hit[side]; if (hi) { const k = (now - hi) / 460; if (k < 1) { const d = (1 - k); x -= fwd * Math.sin(k * Math.PI) * 26 + Math.sin(k * 42) * 8 * d; rot -= fwd * Math.sin(k * Math.PI) * .14; psy *= 1 - Math.sin(k * Math.PI) * .06; if (Math.floor(k * 9) % 2 === 0) bright = 3.5; } }
-  const fa = B.faint[side]; if (fa) { const k = Math.min(1, (now - fa) / 650); y += k * k * sz; alpha = 1 - k * .7; }
+  const fa = B.faint[side]; let faSq = 1; if (fa) { const t = now - fa; if (t < 220) { faSq = 1 - .14 * Math.sin(t / 220 * Math.PI / 2); } else { const k = Math.min(1, (t - 220) / 600); y += k * k * sz; alpha = 1 - k * .7; faSq = .86; } }   // slump, then sink
+  psy *= faSq;
   const po = foe && B.popout; if (po) { const k = Math.min(1, (now - po) / 380); scale = k < .7 ? k / .7 * 1.1 : 1.1 - (k - .7) / .3 * .1; bright = 1 + (1 - k) * 2; }
   let ax = 0, ay = 0;
   if (foe && B.absorb) { const k = Math.min(1, (now - B.absorb) / 450); scale = 1 - k; bright = 1 + k * 3; ax = (500 - cx) * k; ay = (150 - (baseY - sz / 2)) * k; }
-  const br = Math.sin(now / 420 + ph), sw = Math.sin(now / 1300 + ph * 1.7), sy = (1 + br * .028) * scale * psy, sx = (1 - br * .014) * scale * psx;
+  const low = !fa && m.hp > 0 && m.hp / m.maxHp < .25;   // badly hurt: fast, heavy panting and a tremble
+  const br = Math.sin(now / (low ? 190 : 420) + ph), sw = Math.sin(now / 1300 + ph * 1.7), sy = (1 + br * (low ? .045 : .028)) * scale * psy, sx = (1 - br * (low ? .02 : .014)) * scale * psx;
+  if (low) { x += Math.sin(now / 37) * .9; rot += .04 * (foe ? 1 : -1); }
   skew += sw * .035 * (hov ? .4 : 1); const hovY = hov && !fa ? Math.sin(now / 520 + ph) * 9 - 10 : 0;
   { const shx = cx + (x - (cx - sz / 2)) * .3 + 14, shy = baseY - 6, rx = Math.max(.5, sz * .34 * scale * (1 - br * .04)), ry = Math.max(.5, 14 * scale);
     g.save(); g.translate(shx, shy); g.scale(1, ry / rx); const sg = g.createRadialGradient(0, 0, 0, 0, 0, rx); sg.addColorStop(0, `rgba(16,8,24,${.42 * alpha})`); sg.addColorStop(.45, `rgba(16,8,24,${.24 * alpha})`); sg.addColorStop(1, 'rgba(16,8,24,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); }
@@ -6117,7 +6122,7 @@ function statFx(side, key, up) {
   spawnP({ x: c[0], y: c[1], shape: 'ring', size: 30, grow: up ? 160 : -30, life: 500, col: col[0], lw: 4 });
 }
 function healFx(side) { const c = ctr(side); for (let i = 0; i < 18; i++) spawnP({ x: c[0] + rnd() * 120 - 60, y: c[1] + 50 + rnd() * 30, vy: -120 - rnd() * 90, wob: 20, shape: 'plus', size: 6, col: pickc(['#7cf08a', '#d0ffd4', '#4cbf5a']), life: 900, glow: true }); }
-async function faintFx(side) { B.faint[side] = NOW(); const c = ctr(side); burst(c[0], c[1] + 70, 'rgba(210,200,190,.8)', 18, 200, { shape: 'circ', grow: 16, ay: -40, life: 700 }); await sleep(680); }
+async function faintFx(side) { B.faint[side] = NOW(); const c = ctr(side); burst(c[0], c[1] + 70, 'rgba(210,200,190,.8)', 18, 200, { shape: 'circ', grow: 16, ay: -40, life: 700 }); await sleep(840); }
 async function enterFx(side, m) {
   B.faint[side] = null; B.enter[side] = NOW(); const c = ctr(side);
   setTimeout(() => { burst(c[0], c[1], ['#fff6c0', '#ffd65a', '#ffffff'], 24, 300, { glow: true, shape: 'star', size: 5 }); spawnP({ x: c[0], y: c[1], shape: 'ring', size: 20, grow: 260, life: 400, col: '#fff6c0', lw: 5, glow: true }); }, 360);
