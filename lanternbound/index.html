@@ -2501,6 +2501,35 @@ RD2.glider[2] = (k) => { // a storm glider: a sail wide as a kite, its edges fra
   for (const [x, y] of [[8, 34], [56, 34]]) oval(x, y, 1, 1, A2, 0, true);
   k.fx([[32, 27], [32, 6], [32, 60]]);
 };
+// ---- batch w: teen stoat and goat to lead into their new finals ----
+RD2.stoat[1] = (k) => { // a gust stoat bounding: long low body arched mid-hop, a wind ribbon trailing from its neck
+  const { poly, oval, tube, tuft, limb, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.14);
+  tube([[46, 36], [54, 30], [60, 22], [58, 16]], 2.6, 2.2, B); oval(58, 14.4, 2.4, 3, '#2a2a36');
+  tube([[34, 24], [44, 20], [54, 20], [63, 25]], 1.2, .2, A, true); tube([[36, 27], [46, 27], [54, 30], [61, 35]], .8, .2, A2, true);
+  limb([[42, 40], [48, 46], [52, 52]], 2.6, 1.4, far, far, 2.2); limb([[22, 38], [16, 44], [12, 48]], 2.2, 1.4, far, far, 2);
+  tube([[20, 32], [28, 28], [38, 32], [46, 38]], 5.4, 4.6, B); tuft(24, 36, 42, 42, 5, 1.6, Be, 1);
+  stroke([[24, 29], [32, 27.4], [42, 33]], 1.4, A); stroke([[24, 29], [32, 27.4], [42, 33]], .45, shade(A, .5));
+  limb([[42, 42], [44, 50], [42, 56]], 3, 1.6, B, B, 2.4); limb([[24, 36], [20, 44], [18, 52]], 2.6, 1.6, B, B, 2.2);
+  poly([[16, 18], [14, 11], [20, 15]], far); poly([[21, 17], [24, 10], [26, 18]], B); oval(22.6, 15.6, 1, 1.4, '#f2c0c8');
+  oval(18, 24, 7.4, 6.4, B); tuft(13, 28, 20, 31, 3, 1.4, Be, 1);
+  poly([[12, 22], [5, 25, 4, 28], [8, 30, 14, 29]], B); oval(4.6, 26.4, 1.2, 1, SKIN.NOSE); stroke([[5, 28.6], [10, 29.4]], .45, shade(B, -.55));
+  for (const [x, y] of [[28, 44, 0], [8, 36]]) stroke([[x, y], [x - 5, y + 1]], .7, A2, true);
+  eyes([[14.4, 22.6, 'fierce'], [20.6, 22.4, 'fierce']], 3.4, 3.6); fx([[6, 28], [20, 10], [58, 16]]);
+};
+RD2.goat[1] = (k) => { // a young crag goat poised on a boulder, horns starting to curl, a shaggy ruff and a crystal forelock
+  const { poly, oval, tube, tuft, limb, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.14), hoof = shade(A, -.35), rock = '#8a8290';
+  poly([[14, 64], [16, 52, 28, 48], [44, 48, 50, 54], [54, 64]], rock); stroke([[22, 54], [32, 52], [40, 56]], .6, shade(rock, -.35)); oval(28, 50, 8, 1.6, shade(rock, .2));
+  tube([[50, 30], [54, 26]], 1.6, 1, B);
+  limb([[46, 36], [48, 43], [46, 50]], 2.6, 1.6, far, hoof, 2.2); limb([[26, 36], [24, 42], [26, 49]], 2.6, 1.6, far, hoof, 2.2);
+  poly([[22, 28], [32, 24, 42, 26], [52, 28, 51, 34], [48, 40, 40, 39], [30, 41, 24, 38], [20, 34, 22, 28]], B); tuft(24, 38, 48, 38, 7, 2.4, B, 1);
+  limb([[44, 38], [42, 44], [43, 50]], 2.8, 1.6, B, hoof, 2.3); limb([[28, 38], [30, 44], [29, 49.6]], 2.8, 1.6, B, hoof, 2.3);
+  tube([[24, 30], [19, 22], [16, 18]], 5, 4, B); tuft(16, 22, 25, 33, 4, 2.4, B, 1);
+  poly([[12, 16], [6, 20, 4, 24], [8, 26, 14, 24]], B); oval(5.6, 23, 1.1, .8, SKIN.NOSE); tuft(7, 25, 12, 25, 2, 2.6, B, 1);
+  oval(14.6, 16, 5.6, 4.8, B); poly([[17, 12], [22, 10], [19, 16]], far);
+  const hp = []; for (let i = 0; i <= 10; i++) { const t = i / 10, a = 2.9 + t * 3.4, r = 6 - t * 2.6; hp.push([21 + Math.cos(a) * r, 11 + Math.sin(a) * r * .9]); } tube(hp, 2.2, .9, A);
+  poly([[13, 11], [14, 5], [16, 10], [18, 6], [17.4, 12]], A2, true);
+  eyes([[12.6, 15.6, 'fierce']], 3.2, 3); fx([[6, 23], [20, 4], [52, 28]]);
+};
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
