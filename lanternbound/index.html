@@ -151,7 +151,7 @@ const FAMILIES = [
     prof: [1.1, .95, 1, .95], evo: [16, 32], also: 'Bloom', dex: ['An axolotl that is always smiling. Its pink gills flutter when it is curious.', 'Stands on two feet at the river\'s edge. Its gills fan out like coral.', 'Its gills have grown into a coral crown. It can call the river to rise.'] },
   { key: 'serpent', t: 'Tide', cat: 'sea', fit: [1, .92, .9], n: ['Ripplet', 'Wavewyrm', 'Leviathorn'], look: { body: '#4a8ad8', belly: '#cfe8ff', acc: '#2e5a9a', acc2: '#bff4ff' }, ov: [0, { body: '#3a78c8' }, { body: '#2e5aa8', acc: '#1f3a78' }],
     prof: [1, 1.1, .9, 1], evo: [17, 33], also: 'Gale', dex: ['A shy eel with two little fin-ears. It hides in tide pools and blows bubbles.', 'A sea serpent that rears out of the surf to look at the shore.', 'A crowned sea serpent. Its whiskers glow in the deep like lanterns.'] },
-  { key: 'hammer', t: 'Tide', cat: 'sea', n: ['Mallet', 'Hammerfin', 'Hammerjaw'], look: { body: '#7a92a8', belly: '#eef2f6', acc: '#4a627a', acc2: '#ffffff' }, ov: [0, { body: '#6a82a0' }, { body: '#566e8e', acc: '#3a4e6a' }],
+  { key: 'hammer', t: 'Tide', cat: 'sea', fit: [1, .94, .9], n: ['Mallet', 'Hammerfin', 'Hammerjaw'], look: { body: '#7a92a8', belly: '#eef2f6', acc: '#4a627a', acc2: '#ffffff' }, ov: [0, { body: '#6a82a0' }, { body: '#566e8e', acc: '#3a4e6a' }],
     prof: [1, 1.2, 1, .8], evo: [15, 31], also: 'Stone', dex: ['A hammerhead pup that waddles on two feet. Its eyes are so far apart it sees behind itself.', 'Swims up rivers and walks the rest of the way. It headbutts boulders for practice.', 'A shark that walks the reef like a boxer. Its hammer can split a ship\'s hull.'] },
   { key: 'puffer', t: 'Tide', cat: 'sea', n: ['Blowlet', 'Spinefloat', 'Bloatide'], look: { body: '#f2d26a', belly: '#fff6d8', acc: '#c8962a', acc2: '#b8a0ff' }, ov: [0, { body: '#e8c050' }, { body: '#d8a838', acc: '#8a5a2a' }],
     prof: [1.25, .9, 1.15, .7], evo: [14, 30], also: 'Hush', dex: ['A pufferfish that floats in the air like a balloon. It deflates with a sigh.', 'Puffs up into a ball of spines when frightened. Which is often.', 'A huge puffer crowned with glowing spines. Its sting puts whole crews to sleep.'] },
@@ -165,25 +165,25 @@ const FAMILIES = [
   { key: 'chameleon', t: 'Bloom', cat: 'reptile', fit: [1, .92, .9], n: ['Leafling', 'Chameleaf', 'Verdacham'], look: { body: '#7ac86a', belly: '#e4f6c8', acc: '#3f8a3a', acc2: '#ffd23f' }, ov: [0, { body: '#5ab45a' }, { body: '#4aa05a', acc: '#2f6a3a', acc2: '#ff8a3a' }],
     prof: [.95, 1, 1, 1.05], evo: [16, 32], also: 'Hush', dex: ['A chameleon with a leaf on its head. When it hides it looks exactly like a salad.', 'It changes color with its mood. Green is calm. You don\'t want to see red.', 'A three-horned chameleon frilled with leaves. It vanishes into any forest.'] },
   // ===== Spark =====
-  { key: 'kangaroo', t: 'Spark', cat: 'game', n: ['Zapjoey', 'Boltroo', 'Thunderoo'], look: { body: '#f2c84a', belly: '#fff4c8', acc: '#3a5ab8', acc2: '#fff27a' }, ov: [0, { body: '#e8b830' }, { body: '#e0a420', acc: '#2a3a8a' }],
+  { key: 'kangaroo', t: 'Spark', cat: 'game', fit: [1, .88, .84], n: ['Zapjoey', 'Boltroo', 'Thunderoo'], look: { body: '#f2c84a', belly: '#fff4c8', acc: '#3a5ab8', acc2: '#fff27a' }, ov: [0, { body: '#e8b830' }, { body: '#e0a420', acc: '#2a3a8a' }],
     prof: [1, 1.2, .85, 1.05], evo: [15, 31], also: 'Plain', dex: ['A joey with lightning-tipped ears. Its fur crackles when it is excited.', 'A boxer born. Its gloves crackle with static before every punch.', 'A kangaroo with fists like thunderheads. One jab lights up a whole street.'] },
   { key: 'moth', t: 'Spark', cat: 'bug', n: ['Glowgrub', 'Coilcoon', 'Teslamoth'], look: { body: '#b8c4d8', belly: '#f4f6ff', acc: '#c89a4a', acc2: '#8ff0ff' }, ov: [{ body: '#c8d4e0' }, { body: '#8a7a6a', acc: '#c8862a' }, { body: '#6a6aa0', acc: '#a8b8ff', belly: '#f4f0ff' }],
     prof: [.9, 1.05, .9, 1.15], evo: [10, 26], also: 'Gale', dex: ['A caterpillar whose spots glow like little bulbs. It eats copper wire.', 'Wraps its cocoon in copper coils. It hums when you put your ear to it.', 'A moth whose wing spots glow like lamps. Sparks fall when it flutters.'] },
   { key: 'ray', t: 'Spark', cat: 'sea', n: ['Sparkskate', 'Voltskate', 'Tempestray'], look: { body: '#4a5a9a', belly: '#e8eeff', acc: '#2a3a7a', acc2: '#fff27a' }, ov: [0, { body: '#3a4a8a' }, { body: '#2a3474', acc: '#1a2458' }],
     prof: [.95, 1.1, .9, 1.1], evo: [16, 32], also: 'Tide', dex: ['A little skate that floats above the ground. Touching it gives you a happy buzz.', 'It glides over the waves on storm nights. Fishermen see it in the lightning.', 'A great manta that drags thunderstorms behind it. Its wingtips crackle.'] },
-  { key: 'gecko', t: 'Spark', cat: 'reptile', n: ['Zipgecko', 'Arcgecko', 'Fulminisk'], look: { body: '#9ad84a', belly: '#f0ffd0', acc: '#5a9a2a', acc2: '#ffe23a' }, ov: [0, { body: '#7ac83a' }, { body: '#5aa83a', acc2: '#fff27a' }],
+  { key: 'gecko', t: 'Spark', cat: 'reptile', fit: [1, .94, .9], n: ['Zipgecko', 'Arcgecko', 'Fulminisk'], look: { body: '#9ad84a', belly: '#f0ffd0', acc: '#5a9a2a', acc2: '#ffe23a' }, ov: [0, { body: '#7ac83a' }, { body: '#5aa83a', acc2: '#fff27a' }],
     prof: [.85, 1.05, .8, 1.3], evo: [15, 31], also: 'Gale', dex: ['A gecko with sticky toes. It climbs walls by static cling.', 'It runs up cliffs so fast its spine sparks. Watch your hair.', 'Sprints on two legs with a lightning sail raised. It can cross a lake without sinking.'] },
   // ===== Stone =====
   { key: 'centipede', t: 'Stone', cat: 'bug', n: ['Grittipede', 'Rockipede', 'Quarrypede'], look: { body: '#9a8a7a', belly: '#c8b8a4', acc: '#6a5a4c', acc2: '#a8e0ff' }, ov: [0, { body: '#8a7a6a' }, { body: '#6a5c52', acc: '#4a3e36' }],
     prof: [1, 1.1, 1.2, .7], evo: [14, 30], also: 'Hush', dex: ['A curled-up centipede you could mistake for a pile of pebbles.', 'Rears up to twice your height. Its plates clack like falling scree.', 'A colossal centipede that tunnels through mountains. Crystals grow on its back.'] },
-  { key: 'rockdog', t: 'Stone', cat: 'game', n: ['Cragpup', 'Boulderhound', 'Granitaur'], look: { body: '#b89a7a', belly: '#f0e0cc', acc: '#8a8280', acc2: '#ffb0d8' }, ov: [0, { body: '#a8886a' }, { body: '#8a6e56', acc: '#6a6466' }],
+  { key: 'rockdog', t: 'Stone', cat: 'game', fit: [1, .92, .88], n: ['Cragpup', 'Boulderhound', 'Granitaur'], look: { body: '#b89a7a', belly: '#f0e0cc', acc: '#8a8280', acc2: '#ffb0d8' }, ov: [0, { body: '#a8886a' }, { body: '#8a6e56', acc: '#6a6466' }],
     prof: [1.1, 1.15, 1.15, .75], evo: [15, 31], also: 'Plain', dex: ['A puppy that wears a stone like a helmet. It head-butts everything.', 'A hound with boulders on its back. It digs dens in solid rock.', 'A massive hound armored in granite and rose quartz. It guards mountain passes.'] },
-  { key: 'armadillo', t: 'Stone', cat: 'game', n: ['Armadig', 'Bastadillo', 'Fortadillo'], look: { body: '#d8a8a0', belly: '#f6e4dc', acc: '#a89080', acc2: '#e8c06a' }, ov: [0, { acc: '#988070' }, { body: '#c89488', acc: '#7a6a5e' }],
+  { key: 'armadillo', t: 'Stone', cat: 'game', fit: [1, .94, .9], n: ['Armadig', 'Bastadillo', 'Fortadillo'], look: { body: '#d8a8a0', belly: '#f6e4dc', acc: '#a89080', acc2: '#e8c06a' }, ov: [0, { acc: '#988070' }, { body: '#c89488', acc: '#7a6a5e' }],
     prof: [1.1, .95, 1.35, .6], evo: [16, 32], also: 'Ember', dex: ['An armadillo that rolls into a ball whenever someone says hello.', 'Its banded shell turns spears. It rolls downhill for fun.', 'Stands upright inside a shell like a castle wall. Nothing gets past it.'] },
-  { key: 'goat', t: 'Stone', cat: 'game', n: ['Kidcliff', 'Cragoat', 'Peakhorn'], look: { body: '#e8e2d8', belly: '#ffffff', acc: '#8a7a6a', acc2: '#c8a8ff' }, ov: [0, { body: '#d8d0c4', acc: '#6a5a4a' }, { body: '#c8c0b4', acc: '#5a4a3e' }],
+  { key: 'goat', t: 'Stone', cat: 'game', fit: [1, .92, .88], n: ['Kidcliff', 'Cragoat', 'Peakhorn'], look: { body: '#e8e2d8', belly: '#ffffff', acc: '#8a7a6a', acc2: '#c8a8ff' }, ov: [0, { body: '#d8d0c4', acc: '#6a5a4a' }, { body: '#c8c0b4', acc: '#5a4a3e' }],
     prof: [1, 1.15, 1.05, .95], evo: [15, 31], also: 'Gale', dex: ['A mountain kid that hops between rocks no one else can reach.', 'Its horns have quartz in them. It butts heads to settle every argument.', 'Spiral crystal horns crown its head. Avalanches part around it.'] },
   // ===== Gale =====
-  { key: 'stoat', t: 'Gale', cat: 'game', n: ['Wisket', 'Gustoat', 'Cyclonix'], look: { body: '#f4f6fa', belly: '#ffffff', acc: '#5ac8d8', acc2: '#bff4ff' }, ov: [0, { acc: '#3ab8d0' }, { body: '#e6ecf4', acc: '#2aa0c0' }],
+  { key: 'stoat', t: 'Gale', cat: 'game', fit: [1, .92, .88], n: ['Wisket', 'Gustoat', 'Cyclonix'], look: { body: '#f4f6fa', belly: '#ffffff', acc: '#5ac8d8', acc2: '#bff4ff' }, ov: [0, { acc: '#3ab8d0' }, { body: '#e6ecf4', acc: '#2aa0c0' }],
     prof: [.85, 1.15, .8, 1.25], evo: [14, 30], also: 'Plain', dex: ['A snow-white stoat trailing a ribbon of wind. It never sits still.', 'Stands up tall to watch the horizon. The wind follows it like a scarf.', 'A fighter wrapped in whipping wind. Its blows land before you see them.'] },
   { key: 'swift', t: 'Gale', cat: 'fowl', n: ['Skylet', 'Galewing', 'Stratoswift'], look: { body: '#5a6a9a', belly: '#e6ecff', acc: '#2a3a6a', acc2: '#a8e0ff' }, ov: [{ body: '#7a8ab8' }, 0, { body: '#4a5a8a', acc: '#1f2a54' }],
     prof: [.8, 1.05, .8, 1.35], evo: [14, 30], also: 'Spark', dex: ['A fluffy chick that flaps all day and has not taken off yet.', 'A swift with blade-shaped wings. It sleeps while it flies.', 'The fastest Kith in the sky. Its wingbeats split the clouds.'] },
@@ -196,7 +196,7 @@ const FAMILIES = [
     prof: [1.1, .95, .95, 1], evo: [15, 31], also: 'Tide', dex: ['A jellyfish that drifts through fog instead of water. It glows softly at night.', 'Wears its bell like a hood. Where it floats, sound grows faint.', 'A vast jellyfish draped in fog like a cloak. Its crown glows over silent shores.'] },
   { key: 'jackal', t: 'Hush', cat: 'game', fit: [1, .86, .8], n: ['Duskjack', 'Gravejackal', 'Anubhowl'], look: { body: '#3a3448', belly: '#6a6080', acc: '#8a7ad8', acc2: '#ffcf4a' }, ov: [0, { body: '#2e2a3e' }, { body: '#24203a', acc: '#a89aff' }],
     prof: [.95, 1.15, .9, 1.1], evo: [16, 32], also: 'Ember', dex: ['A jackal pup with a gold collar. It follows people home at dusk.', 'Guards graveyards from sundown to sunrise. Its tail is made of smoke.', 'Sits as still as a statue with a mane of shadow. It weighs the hearts of the lost.'] },
-  { key: 'bat', t: 'Hush', cat: 'game', n: ['Mutebat', 'Hushwing', 'Nocturne'], look: { body: '#5a4a7a', belly: '#c8b8e8', acc: '#e89ab8', acc2: '#c9b8ff' }, ov: [{ body: '#6a5a8a' }, 0, { body: '#3a2e5a', acc: '#c86a9a' }],
+  { key: 'bat', t: 'Hush', cat: 'game', fit: [1, .9, .86], n: ['Mutebat', 'Hushwing', 'Nocturne'], look: { body: '#5a4a7a', belly: '#c8b8e8', acc: '#e89ab8', acc2: '#c9b8ff' }, ov: [{ body: '#6a5a8a' }, 0, { body: '#3a2e5a', acc: '#c86a9a' }],
     prof: [.9, 1.05, .85, 1.2], evo: [14, 30], also: 'Gale', dex: ['A round, fluffy bat. It squeaks so quietly only Kith can hear it.', 'Flies without a sound. Its wings smell faintly of rain.', 'A great night bat with ragged wings and glowing eyes. Owls hide from it.'] },
   { key: 'raven', t: 'Hush', cat: 'fowl', fit: [1, .94, .9], n: ['Corvlet', 'Dimraven', 'Nightcrow'], look: { body: '#3a3a52', belly: '#7a7a9a', acc: '#6a5aa8', acc2: '#c9b8ff' }, ov: [{ body: '#4a4a62' }, 0, { body: '#262638', acc: '#8a7ad8' }],
     prof: [.9, 1.1, .9, 1.1], evo: [15, 31], also: 'Gale', dex: ['A fluffy raven chick. It steals shiny buttons and keeps them under its wing.', 'It repeats the last thing a person said before they went quiet.', 'A hooded raven that trails shadow like smoke. It knows every secret on the coast.'] },
@@ -205,7 +205,7 @@ const FAMILIES = [
     prof: [.95, 1, .9, 1.2], evo: [12, 28], also: 'Bloom', dex: ['A round bunny that lives under every hedge on the coast. Everyone has one.', 'Stands on its hind legs to keep watch. It thumps once for danger.', 'A crowned hare in a red cape. Every warren on the coast answers to it.'] },
   { key: 'raccoon', t: 'Plain', cat: 'game', fit: [1, .92, .86], n: ['Pilferkit', 'Masklet', 'Banditcoon'], look: { body: '#9a9aa8', belly: '#eeeef4', acc: '#3a3a48', acc2: '#d84a4a' }, ov: [0, { body: '#8a8a98' }, { body: '#7a7a8a' }],
     prof: [.95, 1.05, .95, 1.1], evo: [13, 29], also: 'Hush', dex: ['A raccoon kit that "borrows" things. It always gives them back. Eventually.', 'Walks upright carrying a satchel full of treasures it found.', 'A bandit with a red bandana and a sack of loot. It only robs other thieves.'] },
-  { key: 'owl', t: 'Plain', cat: 'fowl', n: ['Hootlet', 'Plumowl', 'Sageowl'], look: { body: '#b89a78', belly: '#f6ead8', acc: '#7a5a40', acc2: '#e8c06a' }, ov: [{ body: '#d8c0a0' }, 0, { body: '#9a7a5a', acc: '#5a4030' }],
+  { key: 'owl', t: 'Plain', cat: 'fowl', fit: [1, .92, .88], n: ['Hootlet', 'Plumowl', 'Sageowl'], look: { body: '#b89a78', belly: '#f6ead8', acc: '#7a5a40', acc2: '#e8c06a' }, ov: [{ body: '#d8c0a0' }, 0, { body: '#9a7a5a', acc: '#5a4030' }],
     prof: [1, .95, 1, 1], evo: [14, 30], also: 'Hush', dex: ['A puffball owlet. It falls asleep halfway through hooting.', 'An owl that watches the village pond every morning. It never forgets a face.', 'A great horned owl with spectacle markings. Scholars come from afar to ask it questions.'] },
   { key: 'bear', t: 'Plain', cat: 'game', n: ['Cubbit', 'Bruin', 'Grizzlord'], look: { body: '#8a6a4a', belly: '#d8bc98', acc: '#5a4030', acc2: '#ffcf4a' }, ov: [0, { body: '#7a5a3e' }, { body: '#6a4a32' }],
     prof: [1.25, 1.2, 1.05, .6], evo: [16, 32], also: 'Stone', dex: ['A round bear cub that tumbles more than it walks.', 'Wrestles trees for fun. The trees usually win.', 'A grizzly that rears taller than a house. It is gentle, until it isn\'t.'] },
@@ -949,6 +949,296 @@ RD2.serpent = {
     poly([[10.6, 17.6], [19, 19], [22, 18]], SKIN.MOUTH); for (let i = 0; i < 3; i++) k.fang(12 + i * 3, 18 + i * .3, 1.4);
     tube([[13, 21], [8, 24], [5, 29], [7, 33], [10, 32]], .7, .25, A2); tube([[18, 22], [16, 27], [18, 31]], .6, .25, A2);
     eyes([[18, 14.4, 'fierce']], 4, 3.6); fx([[10, 17], [30, 2], [60, 50]]);
+  },
+};
+const sparkArc = (k, pts, col) => { k.stroke(pts, 1.1, col, true); k.stroke(pts, .45, '#ffffff', true); };
+RD2.kangaroo = {
+  1: (k) => { // a wiry kangaroo boxer in its stance, fists wrapped and sparking
+    const { poly, oval, tube, tuft, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    tube([[44, 48], [54, 54], [62, 60]], 4.4, 1.8, B);
+    oval(42, 50, 8, 9, far); tube([[44, 56], [34, 60.5], [24, 61]], 2.6, 2, far);
+    tube([[30, 30], [22, 30], [16, 26]], 2.4, 2, far); oval(14, 25, 3.4, 3.2, A); sparkArc(k, [[12, 21], [10, 19], [12, 17]], A2);
+    poly([[24, 22], [32, 20, 38, 30], [44, 42, 42, 52], [34, 56, 28, 50], [20, 38, 24, 22]], B);
+    oval(31, 40, 6, 10, Be, -.25);
+    oval(42, 51, 8.6, 9.6, B, -.3); tube([[46, 57], [36, 60.8], [22, 61]], 3, 2.2, B); oval(20, 60.6, 3.6, 1.6, B);
+    tube([[28, 30], [24, 36], [18, 36]], 2.6, 2.2, B); oval(15.6, 35.4, 3.8, 3.6, A); sparkArc(k, [[12, 33], [9, 34], [11, 37]], A2);
+    oval(23, 17, 7.6, 6.8, B);
+    tube([[24, 12], [25, 4], [29, -2]], 2.6, 1.6, far); tube([[26, 12], [30, 4], [35, -1]], 2.8, 1.8, B); tube([[26.8, 10.6], [30, 4.4], [34, 0]], 1.3, .8, shade(A2, -.2));
+    poly([[12, 18], [16, 14, 22, 15], [23, 21, 17, 22], [13, 22, 12, 18]], B); oval(12.2, 17.8, 1.4, 1.1, SKIN.NOSE);
+    tuft(22, 22, 30, 19, 3, 2, Be, -1);
+    eyes([[19.5, 15.5, 'angry']], 4, 4); mouth(13, 20.4, 'line'); fx([[14, 25], [32, -2], [60, 58]]);
+  },
+  2: (k) => { // a heavyweight storm kangaroo: broad shoulders, crackling gauntlets, a thundercloud ruff
+    const { poly, oval, tube, tuft, stroke, smoke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    tube([[44, 48], [54, 54], [61, 58], [63, 52]], 5.4, 2, B); k.bolt(60, 44, 10, A2);
+    oval(42, 49, 9.6, 10, far); tube([[45, 56], [34, 60.5], [21, 61]], 3, 2.4, far);
+    tube([[30, 26], [22, 24], [14, 18]], 3.4, 2.8, far); oval(11, 17, 5, 4.6, A); sparkArc(k, [[6, 12], [9, 9], [6, 6], [9, 3]], A2);
+    poly([[20, 18], [32, 14, 40, 26], [46, 40, 43, 52], [34, 57, 27, 50], [16, 36, 20, 18]], B);
+    poly([[24, 24], [30, 22, 34, 30], [38, 42, 34, 50], [28, 50, 26, 42], [22, 32, 24, 24]], Be);
+    stroke([[27, 30], [30, 31]], .5, shade(Be, -.3)); stroke([[27, 36], [31, 37]], .5, shade(Be, -.3));
+    oval(42, 50, 10.4, 11, B, -.3); tube([[47, 57], [35, 60.8], [19, 61]], 3.4, 2.6, B); oval(17, 60.6, 4, 1.8, B);
+    for (const [x, y, r, sd] of [[20, 20, 4.6, 1], [26, 16, 4.8, 2], [33, 16, 4.2, 3], [17, 25, 3.6, 4]]) smoke(x, y, r, '#8a8aa8', sd);   // thundercloud ruff
+    tube([[26, 28], [20, 34], [12, 34]], 3.6, 3, B); oval(8.6, 33.4, 5.2, 5, A); sparkArc(k, [[3, 30], [6, 34], [2, 37], [5, 40]], A2);
+    oval(21, 12, 8, 7, B);
+    tube([[22, 7], [23, -1], [27, -7]], 2.8, 1.6, far); tube([[25, 7], [29, -1], [35, -5]], 3, 1.8, B); tube([[25.8, 5.4], [29, -.6], [34, -3.8]], 1.4, .8, A2, true);
+    poly([[10, 13], [14, 9, 20, 10], [21, 16, 15, 17], [11, 17, 10, 13]], B); oval(10.2, 12.8, 1.5, 1.2, SKIN.NOSE);
+    stroke([[11, 15.6], [16, 16.2]], .5, shade(B, -.55)); k.bolt(24, 3, 5, A2);
+    eyes([[17.5, 10.5, 'fierce']], 4, 3.8); fx([[8, 33], [30, -6], [62, 50]]);
+  },
+};
+RD2.hammer = {
+  1: (k) => { // a young hammerhead brawler on two legs, fins like blades along its arms
+    const { poly, oval, limb, tube, spike, stroke, fang, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    tube([[42, 46], [52, 48], [58, 44]], 4.4, 2, B); poly([[56, 46], [62, 36], [60, 46], [63, 54]], A);
+    limb([[36, 46], [40, 53], [37, 60]], 4.4, 3, far, far, 3.8);
+    tube([[30, 28], [24, 34], [20, 40]], 2.6, 2, far);
+    poly([[22, 22], [32, 18, 40, 28], [46, 40, 42, 50], [34, 54, 28, 50], [20, 40, 22, 22]], B);
+    poly([[25, 26], [30, 24, 33, 32], [36, 44, 32, 50], [27, 48, 25, 40], [22, 32, 25, 26]], Be);
+    poly([[32, 22], [40, 10], [40, 24]], A);   // dorsal fin
+    for (let i = 0; i < 3; i++) stroke([[36 + i * 2, 30 + i * 2.4], [38 + i * 2, 28.4 + i * 2.4]], .6, shade(B, -.45));
+    oval(38, 49, 7, 8, B); limb([[38, 51], [33, 56], [30, 60]], 4.6, 3.2, B, B, 4);
+    tube([[27, 28], [20, 33], [14, 34]], 3, 2.4, B); spike(22, 32, 7, .9, 1.4, A); oval(12.6, 34, 2.8, 2.4, B);
+    poly([[6, 14], [14, 11], [30, 12], [32, 16], [26, 20], [14, 20], [6, 19], [3, 16.4]], B);   // hammer head
+    poly([[8, 17.5], [22, 18.4], [25, 19], [20, 22, 12, 21], [8, 20, 8, 17.5]], Be);
+    poly([[10, 18.6], [22, 19.2], [18, 21.4], [12, 21]], SKIN.MOUTH); for (let i = 0; i < 4; i++) fang(11 + i * 2.8, 18.6 + i * .15, 1.3);
+    eyes([[5.5, 15.6, 'angry'], [27, 14.4, 'angry']], 3.4, 3.4); fx([[12, 34], [16, 8], [60, 40]]);
+  },
+  2: (k) => { // a towering hammerhead warrior, chest scarred, arm fins like axes, jaw full of teeth
+    const { poly, oval, limb, tube, spike, stroke, fang, claws, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    tube([[42, 46], [54, 48], [60, 42]], 6, 2.4, B); poly([[58, 44], [64, 30], [62, 44], [64, 56]], A);
+    limb([[36, 44], [42, 52], [38, 60]], 6, 4, far, far, 5); claws(33, 60.6, 3);
+    tube([[30, 24], [22, 30], [16, 36]], 3.6, 2.8, far); spike(22, 28, 9, 1.1, 2, shade(A, -.2));
+    poly([[18, 18], [32, 12, 42, 24], [48, 38, 44, 50], [34, 56, 26, 50], [16, 38, 18, 18]], B);
+    poly([[22, 22], [30, 20, 34, 30], [38, 44, 33, 50], [26, 48, 24, 40], [20, 30, 22, 22]], Be);
+    stroke([[27, 30], [32, 36]], .7, shade(Be, -.45)); stroke([[29, 29], [34, 35]], .7, shade(Be, -.45));
+    poly([[30, 16], [42, 0], [42, 20]], A);
+    for (let i = 0; i < 3; i++) stroke([[37 + i * 2.2, 26 + i * 2.6], [39.4 + i * 2.2, 24.2 + i * 2.6]], .7, shade(B, -.45));
+    oval(38, 48, 8.4, 9.4, B); limb([[38, 50], [32, 56], [28, 60]], 6.2, 4.2, B, B, 5); claws(22, 60.6, 3);
+    tube([[24, 24], [15, 30], [8, 30]], 4, 3.2, B); spike(17, 28, 10, 1, 2.2, A); oval(6, 30, 3.6, 3.2, B); claws(2.6, 30.4, 3, SKIN.CLAW, 3);
+    poly([[2, 8], [12, 4], [30, 5], [33, 10], [26, 15], [12, 15], [3, 14], [0, 11]], B);
+    poly([[5, 12.4], [24, 13.4], [27, 14], [22, 19, 12, 18], [5, 16, 5, 12.4]], Be);
+    poly([[7, 13.4], [24, 14.2], [20, 18], [11, 17.6]], SKIN.MOUTH); for (let i = 0; i < 6; i++) fang(8 + i * 2.7, 13.4 + i * .14, 1.6); for (let i = 0; i < 5; i++) fang(9.5 + i * 2.7, 17.6, -1.3);
+    eyes([[2.5, 9.6, 'fierce'], [29, 8.4, 'fierce']], 3.4, 3.2); fx([[6, 30], [16, 2], [62, 36]]);
+  },
+};
+RD2.gecko = {
+  1: (k) => { // a gecko clinging low, toe pads spread, lightning stripes down its back
+    const { poly, oval, tube, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    const foot = (x, y, c) => { for (const a of [-2.4, -1.9, -1.2]) { tube([[x, y], [x + Math.cos(a) * 3.4, y + Math.sin(a) * -1.2 + 1.6]], .55, .45, c); oval(x + Math.cos(a) * 3.6, y + 1.8, .9, .7, c); } };
+    tube([[48, 46], [56, 50], [60, 56], [56, 59]], 4, 1.2, B);
+    tube([[44, 46], [49, 52], [47, 58]], 2, 1.4, far); foot(47, 58, far); tube([[22, 46], [17, 52], [19, 58]], 2, 1.4, far); foot(19, 58, far);
+    poly([[12, 42], [20, 34, 34, 36], [46, 37, 52, 44], [48, 50, 36, 50], [22, 52, 12, 42]], B);
+    poly([[16, 47], [30, 50], [46, 48], [40, 51, 30, 51.5], [20, 51, 16, 47]], Be);
+    for (const p of [[[22, 37], [26, 41], [29, 38], [33, 42]], [[36, 38], [40, 42], [43, 39], [47, 43]]]) stroke(p, 1.4, A2);
+    tube([[42, 46], [38, 52], [40, 58]], 2.2, 1.6, B); foot(40, 58, B); tube([[24, 46], [27, 52], [24, 58]], 2.2, 1.6, B); foot(24, 58, B);
+    poly([[1, 40], [5, 33, 14, 33], [21, 35, 21, 41], [16, 46, 8, 45], [2, 44, 1, 40]], B);
+    stroke([[2, 42], [10, 43.4], [16, 42]], .5, shade(B, -.55));
+    eyes([[11, 37.5, 'angry']], 5, 5); fx([[2, 40], [30, 34], [58, 56]]);
+  },
+  2: (k) => { // a sprinting thunder-basilisk on its hind legs, crest of crackling sail spines, long whip tail
+    const { poly, oval, tube, limb, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    tube([[40, 42], [50, 44], [58, 40], [63, 32]], 4.6, 1, B); k.bolt(60, 24, 9, A2);
+    limb([[36, 44], [44, 50], [42, 56], [46, 60]], 4, 2, far, far, 3.4);   // far leg kicking back
+    for (let i = 0; i < 6; i++) { const x = 22 + i * 4, y = 20 + i * 2.4; k.poly([[x - 2, y + 4], [x + 1, y - 10 + i * .6], [x + 3, y + 4]], A2, true); }   // lightning sail
+    poly([[16, 24], [24, 18, 34, 24], [44, 32, 44, 42], [40, 50, 32, 48], [22, 44, 16, 34], [14, 28, 16, 24]], B);
+    poly([[18, 30], [24, 36, 30, 44], [34, 48, 28, 47], [20, 42, 17, 34]], Be);
+    stroke([[26, 26], [30, 30], [28, 33], [33, 38]], 1.4, A2, true);
+    oval(36, 44, 7, 8, B, -.3); limb([[36, 46], [30, 52], [28, 57], [24, 60]], 4.4, 2.2, B, B, 3.8);   // near leg striding forward
+    tube([[20, 30], [14, 34], [10, 32]], 2, 1.6, far); tube([[22, 32], [16, 38], [11, 38]], 2.2, 1.8, B);
+    for (const [x, y] of [[9, 31.6], [9.6, 37.8]]) for (const a of [-2.8, -3.2, 2.9]) oval(x + Math.cos(a) * 2, y + Math.sin(a) * 1.4, .8, .7, B);
+    poly([[1, 17], [5, 11, 13, 11], [21, 12, 22, 19], [18, 25, 9, 24], [2, 22, 1, 17]], B);
+    poly([[9, 12], [13, 5], [16.5, 12.4]], A, false);   // crest horn
+    stroke([[2, 20], [12, 21.4], [18, 20.2]], .6, shade(B, -.55));
+    eyes([[11, 15.5, 'fierce']], 4.6, 4.4); fx([[2, 19], [14, 2], [62, 28]]);
+  },
+};
+const batWing = (k, S, E, W, tips, body, mem, bone) => { // shoulder, elbow, wrist, finger tips, membrane root on the body
+  const pts = [S, E, W, tips[0]]; let prev = tips[0];
+  for (const t of tips.slice(1).concat([body])) { pts.push([(prev[0] + t[0]) / 2 * .7 + W[0] * .3, (prev[1] + t[1]) / 2 * .7 + W[1] * .3, t[0], t[1]]); prev = t; }
+  k.poly(pts, mem);
+  k.tube([S, E, W], 1.6, 1.2, bone); for (const t of tips) k.tube([W, t], .9, .35, bone); k.spike(W[0], W[1], 2.4, Math.atan2(W[1] - E[1], W[0] - E[0]) - .6, .6, SKIN.CLAW);
+};
+RD2.rockdog = {
+  1: (k) => { // a stocky mastiff with stone plates grown over its shoulders and back
+    const { poly, oval, limb, tube, tuft, blob, stroke, eyes, mouth, fx, B, Be, A } = k, far = shade(B, -.22);
+    tube([[50, 34], [55, 30], [57, 24]], 3, 2, B);
+    limb([[46, 38], [50, 46], [47, 53], [48, 60]], 4.4, 2.8, far, far, 3.8); limb([[22, 40], [22, 48], [21, 55], [20, 60]], 4.6, 3, far, far, 4);
+    poly([[16, 32], [24, 24, 36, 27], [46, 28, 52, 30], [56, 34, 54, 40], [50, 46, 44, 44], [36, 45, 30, 46], [18, 48, 15, 40], [14, 36, 16, 32]], B);
+    oval(34, 44, 9, 2.6, Be);
+    blob(30, 26, 11, 5, 10, .25, A, 3); blob(44, 28, 7, 4, 9, .25, shade(A, .08), 5); blob(22, 30, 6, 5, 9, .25, shade(A, -.05), 8);
+    oval(47, 37, 6, 7, B, -.2); limb([[48, 40], [45, 48], [50, 54], [49, 60]], 4.6, 2.9, B, B, 4);
+    oval(25, 37, 6, 8, B, .15); limb([[25, 41], [26, 49], [25, 55], [24, 60]], 5, 3.1, B, B, 4.2);
+    oval(14, 30, 8.4, 7.4, B); poly([[14, 24], [18, 17], [21, 26]], A);
+    poly([[2, 31], [5, 25, 12, 26], [16, 33, 12, 38], [5, 38, 2, 35]], Be); oval(2.6, 30.8, 2, 1.6, SKIN.NOSE);
+    poly([[4, 35], [8, 37], [13, 36], [9, 40, 5, 39]], shade(B, -.08)); stroke([[4, 34.6], [12, 35.4]], .5, shade(B, -.6));
+    eyes([[9.5, 28.5, 'angry'], [16, 28, 'angry']], 3.8, 3.8); fx([[3, 32], [30, 20], [56, 26]]);
+  },
+  2: (k) => { // a granite wolfhound the size of a cart, crystal spines through its rock mane
+    const { poly, oval, limb, tube, tuft, blob, stroke, fang, claws, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.22);
+    tube([[52, 32], [58, 28], [61, 20]], 4, 2.6, B); blob(61, 19, 3.6, 3.4, 8, .3, A, 4);
+    limb([[47, 36], [52, 45], [48, 53], [49, 60]], 5.6, 3.4, far, far, 4.6); limb([[22, 40], [21, 48], [20, 55], [18, 60]], 5.8, 3.6, far, far, 4.8);
+    poly([[14, 30], [22, 20, 36, 22], [48, 24, 54, 28], [59, 34, 56, 42], [51, 47, 44, 45], [36, 46, 30, 47], [16, 50, 13, 40], [12, 34, 14, 30]], B);
+    oval(34, 45, 10, 2.8, Be);
+    for (let i = 0; i < 5; i++) { const x = 20 + i * 6.4, y = 21 + Math.abs(i - 1) * 1.2; k.shard(x + 1, y + 2, 9 - Math.abs(i - 1) * 1.4, 1.5, A2); }
+    blob(28, 24, 15, 7, 12, .25, A, 3); blob(46, 27, 9, 5, 10, .25, shade(A, .08), 5); blob(18, 28, 8, 7, 10, .25, shade(A, -.05), 8);
+    oval(48, 36, 7.4, 8.4, B, -.2); limb([[49, 39], [46, 48], [51, 54], [50, 60]], 5.8, 3.6, B, B, 4.8); claws(45.4, 60.6, 3);
+    oval(24, 36, 7.4, 9.6, B, .15); limb([[24, 40], [25, 49], [24, 55], [23, 60]], 6.2, 3.8, B, B, 5); claws(17.4, 60.6, 4);
+    oval(13, 28, 9, 8, B); poly([[12, 21], [16, 13], [20, 23]], A);
+    poly([[0, 29], [3, 23, 11, 24], [16, 30, 13, 34], [5, 34, 0, 32]], Be); oval(.8, 28.8, 2, 1.6, SKIN.NOSE);
+    poly([[1, 33], [12, 34], [14, 38], [6, 40], [1, 37]], SKIN.MOUTH); for (let i = 0; i < 3; i++) fang(3 + i * 3.4, 33.2, 2); fang(4, 39, -1.8); fang(9, 39.4, -1.8);
+    eyes([[8.5, 26.5, 'fierce'], [15, 26, 'fierce']], 3.8, 3.6); fx([[2, 34], [30, 12], [60, 18]]);
+  },
+};
+RD2.goat = {
+  1: (k) => { // a sure-footed mountain goat, front hooves up on a crag, sweeping horns and a beard
+    const { poly, oval, limb, tube, tuft, horn, stroke, eyes, fx, B, Be, A } = k, far = shade(B, -.2), hoof = '#4a3e36';
+    poly([[4, 62], [10, 46], [20, 42], [28, 48], [30, 62]], '#9a8e84'); stroke([[12, 48], [16, 54]], .6, '#6a6058');   // the crag
+    tube([[50, 30], [54, 28]], 2.4, 1.6, B);
+    limb([[46, 36], [50, 44], [47, 52], [48, 60]], 3.4, 2, far, hoof, 2.8); limb([[24, 34], [22, 40], [19, 44]], 3, 2, far, hoof, 2.8);
+    poly([[20, 26], [28, 22, 38, 26], [48, 26, 52, 30], [54, 38, 48, 40], [40, 42, 32, 40], [24, 40, 20, 34], [18, 30, 20, 26]], B);
+    tuft(22, 36, 46, 40, 7, 2.6, B, 1);
+    oval(47, 34, 5.4, 6.4, B, -.2); limb([[48, 37], [45, 46], [50, 53], [49, 60]], 3.6, 2.1, B, hoof, 3);
+    oval(26, 31, 5, 6.6, B, .2); limb([[26, 34], [24, 40], [21, 43.5]], 3.2, 2.1, B, hoof, 3);
+    tube([[24, 28], [19, 20], [16, 15]], 4.4, 3.4, B);
+    horn(17, 10, 12, -.15, 1.8, -5, A); horn(15, 10.6, 9, -.3, 1.4, -4, shade(A, -.15));
+    oval(14, 14, 6.4, 5.4, B); poly([[16, 11], [21, 9], [19, 14]], B);
+    poly([[5, 16], [9, 11.4, 14, 13], [15, 18, 11, 19.4], [6, 19.4, 5, 16]], B); oval(5.4, 15.8, 1.2, 1, SKIN.NOSE);
+    tuft(7, 19, 13, 19, 3, 3.4, Be, 1);
+    eyes([[12, 12.6, 'angry']], 3.4, 3.2); fx([[6, 16], [26, 6], [54, 28]]);
+  },
+  2: (k) => { // a great shaggy ram with spiralled horns, amethyst crystals rising through its fleece
+    const { poly, oval, limb, tube, tuft, blob, horn, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2), hoof = '#3e342c';
+    limb([[46, 40], [50, 48], [48, 54], [48, 60]], 4.4, 2.6, far, hoof, 3.4); limb([[22, 42], [21, 50], [20, 55], [19, 60]], 4.4, 2.6, far, hoof, 3.4);
+    for (const [x, y, h, l] of [[28, 22, 9, -1], [34, 20, 11, .5], [40, 22, 8, 1.4], [46, 25, 6, 2]]) k.shard(x, y, h, l, A2);
+    blob(34, 32, 22, 13, 16, .16, B, 3); for (let i = 0; i < 6; i++) tuft(16 + i * 6, 43, 22 + i * 6, 44, 2, 2.6, shade(B, -.06), 1);
+    oval(47, 40, 6, 7, B, -.2); limb([[48, 43], [46, 50], [50, 55], [49, 60]], 4.6, 2.7, B, hoof, 3.6);
+    oval(24, 40, 6, 7, B, .2); limb([[24, 43], [25, 50], [24, 55], [23, 60]], 4.6, 2.7, B, hoof, 3.6);
+    blob(17, 26, 8, 8, 12, .2, B, 9);
+    oval(13, 24, 6.4, 6, shade(B, -.05));
+    tube([[18, 18], [26, 14], [30, 20], [27, 27], [21, 26], [21, 22]], 3.6, 1.4, A); for (let i = 0; i < 5; i++) stroke([[20 + i * 2.2, 15 + (i > 2 ? 3 : 0)], [21 + i * 2.2, 18.6 + (i > 2 ? 3 : 0)]], .5, shade(A, -.35));
+    poly([[3, 26], [7, 20, 13, 22], [14, 28, 10, 30], [5, 30, 3, 26]], shade(B, -.05)); oval(3.4, 25.8, 1.2, 1, SKIN.NOSE);
+    tuft(5, 30, 13, 29, 3, 4, Be, 1);
+    eyes([[10.5, 22.5, 'fierce']], 3.6, 3.2); fx([[4, 26], [34, 8], [54, 32]]);
+  },
+};
+RD2.stoat = {
+  1: (k) => { // a slinky ermine arched mid-bound, wind ribbons trailing from its neck
+    const { poly, oval, tube, limb, tuft, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.12);
+    tube([[46, 40], [54, 38], [60, 32], [62, 26]], 2.6, 2, B); oval(62, 24, 2.6, 3, '#2a2a36');
+    for (let i = 0; i < 2; i++) tube([[22, 30 + i * 3], [34, 22 + i * 4], [44, 26 + i * 3], [56, 18 + i * 4]], 1.6, .4, i ? A : shade(A, .2));
+    limb([[42, 42], [46, 50], [44, 56], [46, 60]], 2.8, 1.6, far, far, 2.4); limb([[22, 42], [18, 50], [16, 54]], 2.4, 1.6, far, far, 2.4);
+    tube([[20, 36], [28, 30], [38, 32], [46, 40]], 6, 5.4, B);
+    tube([[22, 40], [30, 36], [38, 38]], 2.6, 2.4, Be);
+    limb([[44, 42], [42, 50], [48, 56], [50, 60]], 3, 1.7, B, B, 2.6); limb([[24, 42], [24, 50], [21, 57], [19, 60]], 2.8, 1.7, B, B, 2.6);
+    oval(16, 30, 7, 6, B); oval(17, 23.6, 2.6, 2.6, B); oval(17, 24, 1.4, 1.4, '#f2c0c8'); oval(23, 24, 2.6, 2.6, B);
+    poly([[6, 31], [10, 27, 15, 28], [16, 33, 11, 34.4], [7, 34, 6, 31]], Be); oval(6.4, 30.8, 1.3, 1, SKIN.NOSE);
+    eyes([[13, 28.6, 'angry'], [19, 28.2, 'angry']], 3.6, 3.6); fx([[6, 31], [30, 20], [60, 24]]);
+  },
+  2: (k) => { // a cyclone weasel in a slashing leap, claws like sickles, its tail a whirl of wind blades
+    const { poly, oval, tube, limb, tuft, stroke, ring, claws, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.12);
+    for (let i = 0; i < 3; i++) ring(54, 24, 6 + i * 3, 1.2, i % 2 ? A : A2, 3.6 + i * .5, 6 + i * .4, true);
+    tube([[44, 36], [52, 32], [56, 26], [54, 20]], 3.4, 2.2, B); for (const a of [-.3, .5, 1.3]) k.feather ? 0 : 0;
+    for (let i = 0; i < 3; i++) poly([[54, 20], [60 + i * 2, 12 + i * 4], [56, 22 - i]], A);
+    limb([[40, 40], [48, 46], [54, 50], [60, 54]], 3.4, 1.8, far, far, 3);   // hind legs stretched back
+    tube([[24, 30], [16, 30], [10, 26]], 2.4, 1.8, far); claws(6, 24.6, 3, SKIN.CLAW, -2.8);
+    tube([[18, 28], [28, 24], [38, 28], [44, 36]], 7, 6, B);
+    tube([[20, 32], [28, 30], [36, 33]], 3, 2.6, Be);
+    for (let i = 0; i < 2; i++) tube([[18, 26 + i * 3], [28, 18 + i * 3], [40, 20 + i * 3], [50, 12 + i * 4]], 1.8, .5, i ? A : A2);
+    limb([[40, 40], [46, 46], [52, 52], [58, 58]], 3.6, 2, B, B, 3.2);
+    tube([[24, 34], [16, 38], [8, 38]], 2.8, 2.2, B); claws(4, 37.6, 3, SKIN.CLAW, -3.1); for (let i = 0; i < 3; i++) stroke([[2, 32 + i * 2.2], [-2, 30 + i * 2.6]], .5, A2, true);
+    oval(14, 22, 7.6, 6.6, B); oval(16, 15.4, 2.8, 2.8, B); oval(16, 15.8, 1.5, 1.5, '#f2c0c8'); oval(22, 16, 2.8, 2.8, B);
+    poly([[3, 23], [7, 19, 13, 20], [14, 25, 9, 26.4], [4, 26, 3, 23]], Be); oval(3.4, 22.8, 1.3, 1, SKIN.NOSE);
+    stroke([[8, 18.4], [12, 20], [16, 18]], 1, A);   // wind mark on the brow
+    eyes([[10.5, 20.6, 'fierce'], [17, 20.2, 'fierce']], 3.8, 3.4); fx([[3, 24], [16, 10], [56, 18]]);
+  },
+};
+RD2.bat = {
+  1: (k) => { // a bat in flight, wings spread on long finger bones, oversized ears
+    const { poly, oval, tube, stroke, fang, eyes, fx, B, Be, A } = k, far = shade(B, -.22);
+    batWing(k, [36, 32], [46, 22], [54, 14], [[62, 8], [63, 22], [58, 34]], [42, 42], shade(A, -.25), far);
+    tube([[30, 44], [29, 52]], 1, .7, far); tube([[34, 44], [34, 52]], 1, .7, far);
+    oval(32, 36, 7, 9.4, B, .15); oval(30, 38, 4, 6, Be, .15);
+    batWing(k, [28, 32], [18, 22], [10, 15], [[2, 10], [1, 24], [6, 34]], [24, 42], A, B);
+    oval(32, 22, 7, 6.4, B);
+    poly([[27, 18], [24, 6], [31, 15]], B); poly([[27.6, 17], [25.4, 9], [30, 15]], A);
+    poly([[33, 16], [38, 4], [38, 18]], B); poly([[34, 16], [37.2, 7.6], [37.2, 17]], A);
+    poly([[26, 24], [29, 22, 33, 23.6], [32, 27, 28, 27.4], [26, 26, 26, 24]], shade(B, .1)); fang(28.6, 26.6, 1.8); fang(31, 26.6, 1.8);
+    eyes([[29.4, 21, 'angry'], [35, 21, 'angry']], 3.4, 3.4); fx([[30, 26], [32, 6], [60, 20]]);
+  },
+  2: (k) => { // a great night bat, wings sweeping out like a cloak, huge ears and a glowing stare
+    const { poly, oval, tube, stroke, fang, tuft, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.22);
+    batWing(k, [36, 30], [48, 18], [56, 8], [[64, 2], [65, 18], [62, 32], [54, 44]], [40, 46], shade(A, -.3), far);
+    tube([[29, 46], [28, 54], [27, 58]], 1.4, 1, far); tube([[35, 46], [35, 54], [35, 58]], 1.4, 1, far);
+    oval(32, 36, 9, 12, B, .1); oval(31, 39, 5.6, 8, Be, .1); tuft(24, 28, 40, 28, 6, 2.6, shade(B, .12), 1);
+    batWing(k, [28, 30], [16, 18], [8, 8], [[0, 2], [-1, 18], [2, 32], [10, 44]], [24, 46], A, B);
+    oval(32, 20, 8, 7.4, B);
+    poly([[26, 16], [20, -2], [31, 12]], B); poly([[26.6, 14.6], [22, 2], [29.6, 12.4]], A);
+    poly([[34, 13], [42, -3], [40, 16]], B); poly([[35, 13], [40.4, 1.4], [39, 15]], A);
+    poly([[25, 23], [29, 21, 34, 22.4], [33, 27, 28, 27.6], [25, 25.6, 25, 23]], shade(B, .12)); fang(27.6, 26.4, 2.4); fang(31, 26.4, 2.4);
+    eyes([[28.4, 19, 'glow'], [35, 19, 'glow']], 3.4, 3); fx([[30, 26], [32, -2], [62, 18]]);
+  },
+};
+RD2.owl = {
+  1: (k) => { // a round owl perched upright, ear tufts raised, wings folded tight
+    const { poly, oval, tube, tuft, claws, stroke, eyes, fx, B, Be, A, A2 } = k;
+    for (let i = 0; i < 4; i++) feather(k, 36, 48, 10 - i, 1.1 + i * .18, 2, i % 2 ? A : shade(A, .15));
+    oval(32, 38, 13, 15, B); oval(30, 42, 9, 10.6, Be);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) poly([[25 + j * 4 + (i % 2) * 2, 36 + i * 3.6], [26.4 + j * 4 + (i % 2) * 2, 38.6 + i * 3.6], [27.8 + j * 4 + (i % 2) * 2, 36 + i * 3.6]], shade(Be, -.14));
+    wing(k, 38, 30, 22, 1.4, 1, shade(B, -.08), null, 6);
+    claws(25, 53, 3, A2, 1.7); claws(31, 53.4, 3, A2, 1.7);
+    oval(30, 20, 11, 9.6, B);
+    poly([[20, 15], [17, 4], [25, 12]], B); poly([[36, 12], [43, 4], [41, 16]], B);
+    oval(24.6, 20, 5.6, 5.4, Be); oval(35, 20, 5.6, 5.4, Be);   // facial disc
+    stroke([[19.4, 17], [24.6, 14.6], [29.6, 18], [35, 14.6], [40.4, 17]], .9, A);
+    poly([[28.6, 21], [31.4, 21], [30, 26]], A2);
+    eyes([[24.6, 20, 'angry'], [35, 20, 'angry']], 5, 5); fx([[30, 24], [30, 6], [44, 48]]);
+  },
+  2: (k) => { // a great horned owl, wings half open like a scholar's robe, golden rings round its eyes
+    const { poly, oval, tube, tuft, claws, stroke, ring, eyes, fx, B, Be, A, A2 } = k;
+    wing(k, 40, 30, 28, -.3, 1, shade(B, -.1), A, 8);
+    for (let i = 0; i < 5; i++) feather(k, 36, 50, 12 - i, 1.1 + i * .16, 2.4, i % 2 ? A : shade(A, .15));
+    oval(32, 38, 15, 17, B); oval(30, 42, 10.4, 12, Be);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 3 - (i % 2); j++) { const x = 23 + j * 4.4 + (i % 2) * 2.2, y = 35 + i * 3.6; stroke([[x, y], [x + 1.4, y + 1.4], [x + 2.8, y]], .55, shade(Be, -.25)); }
+    wing(k, 22, 30, 28, -2.9, -1, shade(B, -.04), A, 8);
+    claws(24, 55, 4, A2, 1.7); claws(31, 55.4, 4, A2, 1.7); tube([[14, 58], [48, 58]], 1.6, 1.6, '#6a4a2a');
+    oval(30, 19, 12, 10.6, B);
+    poly([[19, 14], [13, 0], [24, 10]], B); poly([[37, 10], [46, 0], [42, 15]], B);
+    oval(24.4, 19, 6, 5.8, Be); oval(35.6, 19, 6, 5.8, Be);
+    ring(24.4, 19, 4.4, .9, A2); ring(35.6, 19, 4.4, .9, A2); stroke([[28.6, 17.4], [31.4, 17.4]], .8, A2);
+    stroke([[18.4, 15], [24.4, 12.6], [30, 16.4], [35.6, 12.6], [41.6, 15]], 1, A);
+    poly([[28.4, 20.6], [31.6, 20.6], [30, 26.6]], A2);
+    eyes([[24.4, 19, 'sleepy'], [35.6, 19, 'sleepy']], 4.4, 4.4); fx([[30, 24], [30, 2], [46, 50]]);
+  },
+};
+RD2.armadillo = {
+  1: (k) => { // an armadillo with a banded shell, nose to the ground, digging claws out
+    const { poly, oval, limb, tube, stroke, claws, eyes, fx, B, Be, A } = k, far = shade(B, -.2);
+    tube([[50, 46], [58, 52], [62, 58]], 3, 1, A); for (let i = 0; i < 4; i++) stroke([[52 + i * 2.6, 46.6 + i * 3], [54 + i * 2.4, 44.6 + i * 3]], .5, shade(A, -.4));
+    limb([[44, 46], [48, 52], [47, 60]], 3.4, 2.4, far, far, 3); limb([[24, 46], [22, 52], [20, 60]], 3.4, 2.4, far, far, 3);
+    poly([[16, 44], [18, 26, 34, 24], [50, 24, 54, 42], [54, 48, 48, 49], [22, 49, 16, 44]], A);
+    for (let i = 0; i < 6; i++) stroke([[24 + i * 4.6, 26 - Math.sin((i + 1) / 7 * Math.PI) * 1], [23 + i * 4.6, 47]], .8, shade(A, -.35));
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) oval(26 + i * 4.6, 31 + j * 4.4, 1, .6, shade(A, .15));
+    poly([[16, 44], [34, 47], [52, 45], [48, 51, 34, 51], [20, 51, 16, 44]], Be);
+    limb([[44, 46], [42, 52], [45, 60]], 3.6, 2.6, B, B, 3.2); claws(41, 60.6, 3); limb([[24, 46], [26, 52], [22, 60]], 3.6, 2.6, B, B, 3.2); claws(17.6, 60.6, 3);
+    poly([[18, 34], [20, 28, 26, 30], [24, 38, 18, 40]], A);
+    poly([[2, 46], [6, 38, 14, 34], [22, 34, 22, 42], [18, 46, 10, 46], [4, 48, 2, 46]], B);
+    poly([[17, 33], [19, 26], [22, 34]], B);
+    eyes([[12, 39, 'angry']], 3.2, 3.2); fx([[2, 46], [34, 22], [60, 56]]);
+  },
+  2: (k) => { // a fortress armadillo: shell banded like castle walls with a crenellated rim, a spiked tail mace
+    const { poly, oval, limb, tube, stroke, claws, spike, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
+    tube([[50, 46], [58, 50], [61, 54]], 4, 2.4, A); oval(61, 55, 4, 4, A); for (let i = 0; i < 6; i++) spike(61, 55, 3.4, i * 1.05, 1, A2);
+    limb([[44, 46], [49, 52], [48, 60]], 5, 3.6, far, far, 4.4); limb([[22, 46], [19, 52], [18, 60]], 5, 3.6, far, far, 4.4);
+    poly([[12, 44], [12, 22, 34, 18], [54, 20, 57, 42], [56, 48, 48, 49], [20, 49, 12, 44]], A);
+    for (let i = 0; i < 6; i++) { const x = 16 + i * 7; poly([[x, 22 - Math.sin((i + .5) / 6 * Math.PI) * 3], [x + 4.4, 22 - Math.sin((i + .5) / 6 * Math.PI) * 3], [x + 4.4, 17 - Math.sin((i + .5) / 6 * Math.PI) * 3], [x, 17 - Math.sin((i + .5) / 6 * Math.PI) * 3]], shade(A, .1)); }   // battlements
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - (r % 2); i++) { const x = 18 + i * 7 + (r % 2) * 3.5, y = 26 + r * 5.4; poly([[x, y], [x + 6, y], [x + 6, y + 4.4], [x, y + 4.4]], r % 2 ? shade(A, .06) : A); }   // masonry blocks
+    stroke([[16, 44], [54, 44]], 1.4, A2);
+    poly([[12, 44], [34, 47], [56, 45], [50, 51, 34, 51], [18, 51, 12, 44]], Be);
+    limb([[44, 46], [42, 52], [45, 60]], 5.4, 3.8, B, B, 4.6); claws(40, 60.6, 4); limb([[24, 46], [26, 52], [22, 60]], 5.4, 3.8, B, B, 4.6); claws(16.6, 60.6, 4);
+    poly([[0, 46], [4, 36, 12, 32], [20, 32, 20, 40], [16, 46, 8, 46], [2, 48, 0, 46]], B);
+    poly([[8, 32], [12, 24], [15, 31]], B); poly([[12, 33], [18, 26], [19, 34]], A);
+    poly([[4, 34], [9, 31], [16, 32], [12, 30, 6, 31]], A2);   // gold brow plate
+    eyes([[10, 37.4, 'fierce']], 3.4, 3.2); fx([[1, 46], [34, 14], [61, 54]]);
   },
 };
 // @@RD2END
