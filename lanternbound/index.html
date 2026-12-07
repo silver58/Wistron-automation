@@ -210,13 +210,13 @@ const FAMILIES = [
   { key: 'bear', t: 'Plain', cat: 'game', n: ['Cubbit', 'Bruin', 'Grizzlord'], look: { body: '#8a6a4a', belly: '#d8bc98', acc: '#5a4030', acc2: '#ffcf4a' }, ov: [0, { body: '#7a5a3e' }, { body: '#6a4a32' }],
     prof: [1.25, 1.2, 1.05, .6], evo: [16, 32], also: 'Stone', dex: ['A round bear cub that tumbles more than it walks.', 'Wrestles trees for fun. The trees usually win.', 'A grizzly that rears taller than a house. It is gentle, until it isn\'t.'] },
   // ===== Haze: bred by the gangs of Brindlewick for their smoke, spores and dust =====
-  { key: 'shroom', t: 'Haze', cat: 'bug', n: ['Sporelet', 'Fungrin', 'Mycelord'], look: { body: '#ece0cc', belly: '#fff8ea', acc: '#c2449a', acc2: '#ffe36a' }, ov: [0, { acc: '#b03a8e' }, { acc: '#8e2a7a', body: '#e0d2bc' }], sig: 'dizzyspores',
+  { key: 'shroom', t: 'Haze', cat: 'bug', fit: [1, .94, .86], n: ['Sporelet', 'Fungrin', 'Mycelord'], look: { body: '#ece0cc', belly: '#fff8ea', acc: '#c2449a', acc2: '#ffe36a' }, ov: [0, { acc: '#b03a8e' }, { acc: '#8e2a7a', body: '#e0d2bc' }], sig: 'dizzyspores',
     prof: [1.1, .95, 1.1, .75], evo: [15, 31], also: 'Bloom', dex: ['A toadstool sprout. Anyone who sniffs its cap walks into walls for an hour.', 'It waves its cap and the air fills with glittering spores. The Lilac Wake farms them in cellars.', 'A towering mushroom lord. Its spores make whole fields of Kith forget which way is up.'] },
   { key: 'sloth', t: 'Haze', cat: 'game', n: ['Puffloth', 'Hazesloth', 'Nimbuloth'], look: { body: '#a8927c', belly: '#e6d8c4', acc: '#5a4636', acc2: '#e4f4ea' }, ov: [0, { body: '#9a8470' }, { body: '#8c7662', acc2: '#d8eee4' }], sig: 'mellowsmoke',
     prof: [1.3, .85, 1.1, .6], evo: [16, 32], also: 'Hush', dex: ['A baby sloth curled up on its own puff of smoke. It has never once been in a hurry.', 'Breathes out sweet smoke rings. Anything that breathes them in forgets it was angry.', 'Lounges on a cloud it made itself. Gangs used to keep one in every back room to calm the fighters down.'] },
-  { key: 'hummer', t: 'Haze', cat: 'fowl', n: ['Buzzbill', 'Jitterwing', 'Rushcomet'], look: { body: '#2fb89a', belly: '#f8f0e8', acc: '#ff4a7a', acc2: '#fff27a' }, ov: [0, { body: '#27a88c' }, { body: '#1f9880', acc: '#ff3a6a' }], sig: 'rushdust',
+  { key: 'hummer', t: 'Haze', cat: 'fowl', fit: [1, .94, .9], n: ['Buzzbill', 'Jitterwing', 'Rushcomet'], look: { body: '#2fb89a', belly: '#f8f0e8', acc: '#ff4a7a', acc2: '#fff27a' }, ov: [0, { body: '#27a88c' }, { body: '#1f9880', acc: '#ff3a6a' }], sig: 'rushdust',
     prof: [.85, 1.05, .75, 1.4], evo: [14, 30], also: 'Gale', dex: ['A hummingbird chick that has never stopped moving. Its heart beats a thousand times a minute.', 'Sheds a glittering dust as it zips about. The Redline Crew sells it by the pinch.', 'A comet of a bird with a streaming tail. It burns so fast it is always one crash away from falling.'] },
-  { key: 'tarsier', t: 'Haze', cat: 'game', n: ['Peepit', 'Skittersier', 'Vigilurk'], look: { body: '#b08a62', belly: '#ecd6b4', acc: '#6a4a32', acc2: '#9affd0' }, ov: [0, { body: '#a07c56' }, { body: '#8a6a4a' }], sig: 'creepingdread',
+  { key: 'tarsier', t: 'Haze', cat: 'game', fit: [1, .94, .9], n: ['Peepit', 'Skittersier', 'Vigilurk'], look: { body: '#b08a62', belly: '#ecd6b4', acc: '#6a4a32', acc2: '#9affd0' }, ov: [0, { body: '#a07c56' }, { body: '#8a6a4a' }], sig: 'creepingdread',
     prof: [.9, 1.05, .95, 1.15], evo: [15, 31], also: 'Spark', dex: ['A tiny tarsier with enormous eyes. It never blinks, in case it misses something.', 'Clings to branches and stares. Kith that meet its eyes start checking over their shoulders.', 'The spots on its ears and tail look like eyes. It is never sure it isn\'t being watched.'] },
 ];
 // ---- legendaries: one of each exists. Quietus is part of the story; the rest sleep in shrines ----
@@ -2835,7 +2835,7 @@ function hdEyes(id, L, K, C, G, stg) {
   const raw = K.rawEyes ? K.rawEyes.map(([a, b, st]) => [a, b, st || 'cute']) : [];
   if (!raw.length) return [];
   const iris = L.iris || (L.eyeCol && L.eye !== 'glow' ? L.eyeCol : shade(TYPE_COL[sp.type], -.1));
-  const [ew0, eh0] = (K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg]).map(v => v * (sp.legend ? 1 : [1.1, 1.04, 1][stg]));
+  const [ew0, eh0] = (K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg]).map(v => v * (sp.legend ? 1.1 : [1.1, 1.2, 1.18][stg]));
   const ew = ew0 * HDS, eh = eh0 * HDS, EYE = '#1e1a2a', out = [];
   const px = (X, Y) => { const d = x.getImageData(Math.max(0, Math.min(HDN - 1, Math.round(X))), Math.max(0, Math.min(HDN - 1, Math.round(Y))), 1, 1).data; return d[3] ? '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') : L.body; };
   const ell = (c, X, Y, rx, ry, fill) => { c.beginPath(); c.ellipse(X, Y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fillStyle = fill; c.fill(); };
@@ -2855,12 +2855,12 @@ function hdEyes(id, L, K, C, G, stg) {
     const shape = () => { x.beginPath(); if (baby) x.ellipse(X, Y, rx, ry, 0, 0, 7); else { x.moveTo(X - rx, Y + ry * .12); x.quadraticCurveTo(X - rx * .25, Y - ry * 1.3, X + rx, Y - ry * .2); x.quadraticCurveTo(X + rx * .15, Y + ry * 1.25, X - rx, Y + ry * .12); x.closePath(); } };
     x.save(); shape(); x.lineWidth = 3.2; x.strokeStyle = hexA(shade(headCol, -.6), .8); x.stroke(); x.clip();
     const sg = x.createLinearGradient(0, Y - ry, 0, Y + ry); sg.addColorStop(0, '#c9c6da'); sg.addColorStop(.45, '#fbfaff'); sg.addColorStop(1, '#ffffff'); x.fillStyle = sg; x.fillRect(X - ew, Y - eh, ew * 2, eh * 2);
-    const ix = X - rx * (baby ? .08 : .2), iy = Y + ry * .06, irx = rx * (baby ? .74 : .52), iry = ry * (baby ? .8 : .66);
+    const ix = X - rx * (baby ? .08 : .16), iy = Y + ry * (baby ? .06 : .02), irx = rx * (baby ? .74 : .58), iry = ry * (baby ? .8 : .76);
     const ig = x.createRadialGradient(ix, iy + iry * .35, 1, ix, iy, iry * 1.05); ig.addColorStop(0, shade(iris, .5)); ig.addColorStop(.55, iris); ig.addColorStop(1, shade(iris, -.55)); ell(x, ix, iy, irx, iry, ig);
     x.strokeStyle = hexA(shade(iris, .55), .35); x.lineWidth = 1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; x.beginPath(); x.moveTo(ix + Math.cos(a) * irx * .3, iy + Math.sin(a) * iry * .3); x.lineTo(ix + Math.cos(a) * irx * .9, iy + Math.sin(a) * iry * .9); x.stroke(); }
     x.strokeStyle = hexA(shade(iris, -.7), .9); x.lineWidth = 1.8; x.beginPath(); x.ellipse(ix, iy, Math.max(.5, irx - .9), Math.max(.5, iry - .9), 0, 0, 7); x.stroke();
     if (slit) ell(x, ix, iy, irx * .2, iry * .82, EYE); else ell(x, ix, iy + .5, irx * .46, iry * .5, EYE);
-    const lid = x.createLinearGradient(0, Y - ry, 0, Y - ry * .1); lid.addColorStop(0, 'rgba(20,10,40,.5)'); lid.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = lid; x.fillRect(X - ew, Y - eh, ew * 2, eh);
+    const lid = x.createLinearGradient(0, Y - ry, 0, Y - ry * .1); lid.addColorStop(0, 'rgba(20,10,40,.32)'); lid.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = lid; x.fillRect(X - ew, Y - eh, ew * 2, eh);
     x.restore();
     ell(x, ix - irx * .34, iy - iry * .42, irx * .34, iry * .26, '#ffffff');
     ell(x, ix + irx * .38, iy + iry * .42, irx * .14, iry * .11, 'rgba(255,255,255,.85)');
@@ -2870,8 +2870,11 @@ function hdEyes(id, L, K, C, G, stg) {
     if (!baby) { x.fillStyle = EYE; x.beginPath(); x.moveTo(X + rx * .55, Y - ry * .62); x.lineTo(X + rx + eh * .32, Y - ry * .72); x.lineTo(X + rx * .9, Y - ry * .02); x.closePath(); x.fill(); }
     x.lineWidth = 1.4; x.strokeStyle = hexA(EYE, .55); x.beginPath(); if (baby) x.ellipse(X, Y, rx + .4, ry + .4, 0, Math.PI * .2, Math.PI * .8); else { x.moveTo(X - rx * .7, Y + ry * .55); x.quadraticCurveTo(X + rx * .1, Y + ry * 1.12, X + rx * .7, Y + ry * .55); } x.stroke();
     if (st === 'angry' || st === 'fierce') { // a slanted lid in the head's colour makes the stare intense
-      x.beginPath(); x.moveTo(X - ew / 2 - 4, Y - eh / 2 - 6); x.lineTo(X + ew / 2 + 4, Y - eh / 2 - 6); x.lineTo(X + ew / 2 + 4, Y - eh * .06); x.lineTo(X - ew / 2 - 4, Y - eh / 2 + 1); x.closePath(); x.fillStyle = headCol; x.fill();
-      x.strokeStyle = EYE; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - ew / 2 - 2, Y - eh / 2 + 1); x.lineTo(X + ew / 2 + 3, Y - eh * .08); x.stroke();
+      // the lid cuts across the top of the eye, dropping toward the nose: a determined stare, not a sleepy one
+      const lo = Y - eh * (st === 'fierce' ? .14 : .2), hi = Y - eh * .62;
+      x.save(); x.beginPath(); x.ellipse(X, Y, ew / 2 + 5, eh / 2 + 5, 0, 0, 7); x.clip();
+      x.beginPath(); x.moveTo(X - ew / 2 - 6, Y - eh); x.lineTo(X + ew / 2 + 6, Y - eh); x.lineTo(X + ew / 2 + 6, hi - 1); x.lineTo(X - ew / 2 - 6, lo - 1); x.closePath(); x.fillStyle = headCol; x.fill(); x.restore();
+      x.strokeStyle = EYE; x.lineWidth = st === 'fierce' ? 4 : 3.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - ew / 2 - 1, lo + .4); x.lineTo(X + ew / 2 + 5, hi - 1.6); x.stroke();
     }
   }
   if (K.rawMouth) {
