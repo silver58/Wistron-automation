@@ -149,7 +149,7 @@ const FAMILIES = [
   // ===== Tide =====
   { key: 'axolotl', t: 'Tide', cat: 'reptile', fit: [1, .94, .9], n: ['Gillsby', 'Frondolotl', 'Tidalotl'], look: { body: '#7fc8ea', belly: '#e6f6ff', acc: '#ff8aa8', acc2: '#ffc2d0' }, ov: [0, { body: '#5ab4e0' }, { body: '#3a8ac8', acc: '#ff6a8a' }],
     prof: [1.1, .95, 1, .95], evo: [16, 32], also: 'Bloom', dex: ['An axolotl that is always smiling. Its pink gills flutter when it is curious.', 'Stands on two feet at the river\'s edge. Its gills fan out like coral.', 'Its gills have grown into a coral crown. It can call the river to rise.'] },
-  { key: 'serpent', t: 'Tide', cat: 'sea', fit: [1, .92, .9], n: ['Ripplet', 'Wavewyrm', 'Leviathorn'], look: { body: '#4a8ad8', belly: '#cfe8ff', acc: '#2e5a9a', acc2: '#bff4ff' }, ov: [0, { body: '#3a78c8' }, { body: '#2e5aa8', acc: '#1f3a78' }],
+  { key: 'serpent', t: 'Tide', cat: 'sea', fit: [.9, .92, .9], n: ['Ripplet', 'Wavewyrm', 'Leviathorn'], look: { body: '#4a8ad8', belly: '#cfe8ff', acc: '#2e5a9a', acc2: '#bff4ff' }, ov: [0, { body: '#3a78c8' }, { body: '#2e5aa8', acc: '#1f3a78' }],
     prof: [1, 1.1, .9, 1], evo: [17, 33], also: 'Gale', dex: ['A shy eel with two little fin-ears. It hides in tide pools and blows bubbles.', 'A sea serpent that rears out of the surf to look at the shore.', 'A crowned sea serpent. Its whiskers glow in the deep like lanterns.'] },
   { key: 'hammer', t: 'Tide', cat: 'sea', fit: [1, .94, .9], n: ['Mallet', 'Hammerfin', 'Hammerjaw'], look: { body: '#7a92a8', belly: '#eef2f6', acc: '#4a627a', acc2: '#ffffff' }, ov: [0, { body: '#6a82a0' }, { body: '#566e8e', acc: '#3a4e6a' }],
     prof: [1, 1.2, 1, .8], evo: [15, 31], also: 'Stone', dex: ['A hammerhead pup that waddles on two feet. Its eyes are so far apart it sees behind itself.', 'Swims up rivers and walks the rest of the way. It headbutts boulders for practice.', 'A shark that walks the reef like a boxer. Its hammer can split a ship\'s hull.'] },
@@ -2529,6 +2529,35 @@ RD2.goat[1] = (k) => { // a young crag goat poised on a boulder, horns starting 
   const hp = []; for (let i = 0; i <= 10; i++) { const t = i / 10, a = 2.9 + t * 3.4, r = 6 - t * 2.6; hp.push([21 + Math.cos(a) * r, 11 + Math.sin(a) * r * .9]); } tube(hp, 2.2, .9, A);
   poly([[13, 11], [14, 5], [16, 10], [18, 6], [17.4, 12]], A2, true);
   eyes([[12.6, 15.6, 'fierce']], 3.2, 3); fx([[6, 23], [20, 4], [52, 28]]);
+};
+// ---- batch x: Ripplet and Skylet ----
+RD2.serpent[0] = (k) => { // a sea-serpent hatchling coiled on itself, head raised, a finned crest and stubby horn buds
+  const { poly, oval, tube, stroke, eyes, mouth, fx, B, Be, A, A2 } = k;
+  const coil = [[24, 40], [30, 50], [42, 54], [52, 50], [52, 42], [44, 38], [38, 44], [42, 48]];
+  tube([[48, 50], [56, 54], [60, 50]], 4, 1, B); poly([[56, 50], [62, 42, 64, 46], [62, 52, 64, 58], [60, 56, 56, 54]], A);
+  tube(coil.slice(0, 6), 6, 5, B);
+  for (const [x, y, a] of [[32, 46, .6], [44, 49, 0], [52, 44, -1.4]]) poly([[x - Math.cos(a) * 3, y - 4 - Math.sin(a) * 3], [x, y - 8.6], [x + Math.cos(a) * 3, y - 4 + Math.sin(a) * 3]], A);
+  for (const [x, y] of [[36, 50], [48, 47]]) oval(x, y, 1, 1, A2, 0, true);
+  tube([[26, 44], [22, 36], [22, 28]], 5.4, 4.8, B); tube([[24, 44], [20.6, 36], [20.6, 30]], 2.6, 2.4, Be);
+  poly([[26, 32], [32, 28], [28, 36]], A); poly([[26, 38], [31, 37], [27, 42]], A);
+  oval(20, 24, 9, 7.6, B); poly([[12, 24], [6, 26, 6, 29], [10, 31, 16, 30]], B); oval(10, 29.4, 5, 1.8, Be);
+  poly([[22, 17], [26, 10], [27, 18]], A); poly([[16, 18], [17, 11], [20, 17]], A);
+  poly([[26, 22], [34, 18, 34, 24], [30, 28, 26, 26]], shade(A2, .1)); stroke([[27, 22], [33, 20]], .4, shade(A, -.2)); stroke([[27, 24.4], [32.6, 23.6]], .4, shade(A, -.2));
+  oval(7.4, 27, .6, .4, SKIN.NOSE);
+  eyes([[15.6, 23.4, 'cute'], [22.6, 23, 'cute']], 4.6, 5); mouth(9, 29.4, 'smile'); fx([[8, 29], [22, 12], [60, 50]]);
+};
+RD2.swift[0] = (k) => { // a swift fledgling perched on a ledge: long pointed wings crossed over its back, forked tail, a pale throat
+  const { poly, oval, tube, tuft, stroke, eyes, fx, B, Be, A, A2 } = k, rock = '#8a8290';
+  poly([[4, 64], [6, 56, 20, 54], [40, 54, 46, 58], [48, 64]], rock); stroke([[12, 58], [30, 56.6]], .5, shade(rock, -.35));
+  poly([[38, 46], [56, 56], [50, 50], [60, 52], [42, 44]], shade(B, -.22));
+  oval(30, 44, 11, 8.6, B, .1); poly([[20, 46], [30, 52], [40, 50], [30, 54, 20, 50]], shade(Be, -.08));
+  tuft(22, 50, 36, 52, 4, 1.4, shade(Be, -.08), 1);
+  for (const x of [26, 32]) { stroke([[x, 52], [x, 55]], .8, '#3a2a2a'); stroke([[x - 1.6, 55], [x + 1.6, 55]], .7, '#3a2a2a'); }
+  poly([[26, 38], [44, 36, 62, 44], [46, 42, 30, 44]], shade(B, -.14)); for (let i = 0; i < 3; i++) stroke([[34 + i * 6, 40 + i * .6], [44 + i * 6, 41.6 + i * .8]], .4, shade(B, -.4));
+  poly([[24, 40], [42, 40, 60, 48], [44, 46, 28, 46]], B); for (let i = 0; i < 4; i++) stroke([[30 + i * 6, 42.4 + i * .8], [40 + i * 6, 44.4 + i * 1]], .4, shade(B, -.35));
+  oval(22, 32, 9.4, 8.4, B); tuft(14, 30, 28, 24, 5, 1.6, B, -1);
+  poly([[13, 34], [8, 35.4], [13, 36.6]], '#2a2a32');
+  eyes([[17.6, 31, 'cute'], [25.4, 30.6, 'cute']], 4.6, 5); fx([[9, 35], [22, 24], [56, 54]]);
 };
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
