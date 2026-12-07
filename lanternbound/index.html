@@ -2278,6 +2278,33 @@ RD2.hummer[1] = (k) => { // a hovering hummingbird: sleek body angled up, blurre
   for (const [a, l] of [[-2.2, 6], [-1.8, 8], [-1.4, 7], [-1, 5]]) spike(27, 23, l, a, 1.1, A);
   eyes([[21.6, 27.4, 'angry'], [28.4, 27.4, 'angry']], 4, 4.4); fx([[18, 29], [26, 18], [46, 56]]);
 };
+// ---- batch s: cocoon and hooded jelly teens ----
+RD2.moth[1] = (k) => { // a cocoon slung from a twig on silk, bound in copper coils; two eyes glow through the split
+  const { poly, oval, tube, stroke, ring, eyes, fx, B, Be, A, A2 } = k, wood = '#6a4a2a', silk = '#eef0f4';
+  tube([[2, 4], [30, 3], [62, 6]], 2.4, 2, wood); oval(52, 2, 3, 1.4, '#5a9a4a', -.3);
+  stroke([[30, 4], [31, 12]], .8, silk); stroke([[30, 4], [26, 12]], .5, silk); stroke([[30, 4], [35, 12]], .5, silk);
+  poly([[31, 10], [42, 14, 44, 32], [44, 50, 32, 62], [20, 50, 20, 32], [21, 14, 31, 10]], B);
+  for (let i = 0; i < 9; i++) stroke([[22 + (i % 2) * .6, 16 + i * 5], [40 - (i % 2) * .6, 14 + i * 5.2]], .45, shade(B, -.2));
+  oval(26, 24, 3, 9, shade(B, .2), .1);
+  poly([[23, 31], [27, 26, 32, 26.4], [37, 26, 41, 31], [37, 36, 32, 36], [27, 36, 23, 31]], shade(B, -.6)); stroke([[24, 31.4], [28, 25.4, 32, 25.6], [36, 25.4, 40, 31.4]], .6, shade(B, .3));
+  for (const [y, w] of [[18, 9], [44, 11], [52, 8]]) { stroke([[32 - w, y + 2], [32, y + 3.6], [32 + w, y + 1]], 1.4, A); stroke([[32 - w, y + 1.4], [32, y + 3], [32 + w, y + .4]], .45, shade(A, .45)); }
+  for (const [x, y, a] of [[18, 40, 2.6], [46, 30, -.5], [16, 22, -2.6]]) { stroke([[x, y], [x + Math.cos(a) * 3, y + Math.sin(a) * 3], [x + Math.cos(a) * 5 + 1, y + Math.sin(a) * 5]], .7, A2, true); }
+  oval(32, 56, 2, 1, A2, 0, true);
+  eyes([[28.4, 31.4, 'glow'], [35.6, 31.4, 'glow']], 3.4, 3); fx([[32, 34], [32, 8], [32, 58]]);
+};
+RD2.jelly[1] = (k) => { // a hooded jellyfish: its bell drapes like a cowl, two ghost-arms reach out, ribbons trail behind
+  const { poly, oval, tube, stroke, ring, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.22);
+  for (const [x, w, l] of [[24, -1.6, 62], [31, 1.4, 64], [38, -1.6, 62], [44, 1.4, 58]]) tube([[x, 38], [x + w, 46], [x - w * .6, 54], [x + w, l]], 1.2, .3, far);
+  tube([[40, 38], [48, 42], [54, 50], [56, 58]], 2, .6, A); tube([[22, 38], [14, 42], [9, 50], [8, 56]], 2.2, .6, A);
+  for (const [x, w] of [[27, 1.6], [34, -1.6]]) tube([[x, 40], [x + w, 47], [x - w * .6, 54], [x + w * .4, 61]], 2.2, .6, shade(A, .12));
+  poly([[12, 36], [52, 36], [51, 40], [47, 42], [44, 39.4], [40, 42.4], [36, 39.6], [32, 42.6], [28, 39.6], [24, 42.4], [20, 39.4], [17, 42], [13, 40]], shade(B, .1));
+  poly([[12, 37], [10, 14, 32, 8], [54, 14, 52, 37], [46, 33, 42, 30], [32, 28, 22, 30], [18, 33, 12, 37]], B);
+  poly([[20, 32], [24, 26, 32, 26], [40, 26, 44, 32], [40, 36, 32, 36], [24, 36, 20, 32]], shade(B, -.6));
+  oval(24, 15, 8, 2.6, shade(B, .4), -.35);
+  for (const [x, y] of [[16, 26], [48, 26], [32, 14], [22, 20], [42, 20]]) oval(x, y, 1, 1, A2, 0, true);
+  ring(32, 31, 10, .5, A2, 3.4, 6, true);
+  eyes([[28, 31, 'glow'], [36, 31, 'glow']], 3.6, 3); fx([[32, 34], [32, 10], [32, 60]]);
+};
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
