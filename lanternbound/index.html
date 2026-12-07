@@ -138,7 +138,7 @@ const MV = {
 // evo: levels for each evolution · also: bonus scroll type · dex: one journal line per stage
 const FAMILIES = [
   // ===== Ember =====
-  { key: 'lynx', t: 'Ember', cat: 'game', partner: true, n: ['Wickit', 'Flarelynx', 'Beaconyx'], look: { body: '#f0a24a', belly: '#fff0d6', acc: '#9a4a1e', acc2: '#ffd65a' }, ov: [0, { body: '#e8843a' }, { body: '#d9622e', acc: '#7a2a14' }],
+  { key: 'lynx', t: 'Ember', cat: 'game', partner: true, fit: [1, .84, .8], n: ['Wickit', 'Flarelynx', 'Beaconyx'], look: { body: '#f0a24a', belly: '#fff0d6', acc: '#9a4a1e', acc2: '#ffd65a' }, ov: [0, { body: '#e8843a' }, { body: '#d9622e', acc: '#7a2a14' }],
     prof: [.9, 1.1, .85, 1.15], evo: [16, 32], also: 'Spark', dex: ['A lynx kitten whose ear tufts burn like two little candles. They flare when it is happy.', 'A lean young lynx. Sailors once followed its burning ears through the fog.', 'A proud lynx with a mane of fire and lantern-gold bands. Where it stands watch, no one gets lost.'] },
   { key: 'kiln', t: 'Ember', cat: 'reptile', n: ['Kilnkin', 'Magmaw', 'Calderox'], look: { body: '#6e5a56', belly: '#c9a888', acc: '#4a3a3a', acc2: '#ff8a2a' }, ov: [0, { body: '#5e4a48' }, { body: '#4a3a3a', acc: '#2e2424', acc2: '#ffa63a' }],
     prof: [1.1, 1.1, 1.1, .7], evo: [15, 31], also: 'Stone', dex: ['A pebbly lizard toddler. Its cracks glow when it naps in the sun.', 'Chews coal like candy. Magma drips from its jaw when it yawns.', 'A walking volcano. The vents on its shoulders erupt when it roars.'] },
@@ -194,7 +194,7 @@ const FAMILIES = [
   // ===== Hush =====
   { key: 'jelly', t: 'Hush', cat: 'sea', n: ['Wispjelly', 'Shroudjelly', 'Umbrajelly'], look: { body: '#b8a8e8', belly: '#f0ecff', acc: '#7a6ac8', acc2: '#e0d0ff' }, ov: [0, { body: '#9a8ad8' }, { body: '#6a5aa8', acc: '#4a3a8a' }],
     prof: [1.1, .95, .95, 1], evo: [15, 31], also: 'Tide', dex: ['A jellyfish that drifts through fog instead of water. It glows softly at night.', 'Wears its bell like a hood. Where it floats, sound grows faint.', 'A vast jellyfish draped in fog like a cloak. Its crown glows over silent shores.'] },
-  { key: 'jackal', t: 'Hush', cat: 'game', n: ['Duskjack', 'Gravejackal', 'Anubhowl'], look: { body: '#3a3448', belly: '#6a6080', acc: '#8a7ad8', acc2: '#ffcf4a' }, ov: [0, { body: '#2e2a3e' }, { body: '#24203a', acc: '#a89aff' }],
+  { key: 'jackal', t: 'Hush', cat: 'game', fit: [1, .86, .8], n: ['Duskjack', 'Gravejackal', 'Anubhowl'], look: { body: '#3a3448', belly: '#6a6080', acc: '#8a7ad8', acc2: '#ffcf4a' }, ov: [0, { body: '#2e2a3e' }, { body: '#24203a', acc: '#a89aff' }],
     prof: [.95, 1.15, .9, 1.1], evo: [16, 32], also: 'Ember', dex: ['A jackal pup with a gold collar. It follows people home at dusk.', 'Guards graveyards from sundown to sunrise. Its tail is made of smoke.', 'Sits as still as a statue with a mane of shadow. It weighs the hearts of the lost.'] },
   { key: 'bat', t: 'Hush', cat: 'game', n: ['Mutebat', 'Hushwing', 'Nocturne'], look: { body: '#5a4a7a', belly: '#c8b8e8', acc: '#e89ab8', acc2: '#c9b8ff' }, ov: [{ body: '#6a5a8a' }, 0, { body: '#3a2e5a', acc: '#c86a9a' }],
     prof: [.9, 1.05, .85, 1.2], evo: [14, 30], also: 'Gale', dex: ['A round, fluffy bat. It squeaks so quietly only Kith can hear it.', 'Flies without a sound. Its wings smell faintly of rain.', 'A great night bat with ragged wings and glowing eyes. Owls hide from it.'] },
@@ -242,7 +242,7 @@ const STAGE_TOTAL = [185, 300, 430], STAGE_RATE = [190, 90, 35], STAGE_XP = [60,
 const SP = {}, ALSO = {};
 FAMILIES.forEach((f, fi) => f.n.forEach((name, s) => {
   const id = name.toLowerCase();
-  const look = Object.assign({}, f.look, { body: shade(f.look.body, STAGE_TINT[s]) }, (f.ov || [])[s] || {}, { plan: 'roster', rk: f.key, stage: s, etype: f.t, v: { scale: STAGE_UNSCALE[s] }, big: s === 2 });
+  const look = Object.assign({}, f.look, { body: shade(f.look.body, STAGE_TINT[s]) }, (f.ov || [])[s] || {}, { plan: 'roster', rk: f.key, stage: s, etype: f.t, v: { scale: STAGE_UNSCALE[s] * ((f.fit || [])[s] || 1) }, big: s === 2 });
   const sum = f.prof.reduce((x, y) => x + y);
   SP[id] = { name, type: f.t, base: f.prof.map(v => Math.round(STAGE_TOTAL[s] * v / sum * (f.partner ? 1.3 : 1))), xp: STAGE_XP[s], rate: f.partner ? 0 : STAGE_RATE[s],
     learn: f.partner ? PARTNER_LEARN[s].slice() : genLearn(f.t, f.also), look, dex: f.dex[s], fam: fi, stage: s };
@@ -466,7 +466,7 @@ function vkit(K, L) {
   k.shard = (x, y, h, lean, col) => { k.poly([[x - 2.2, y], [x + lean, y - h], [x + 2.2, y]], col, true); k.poly([[x - .6, y], [x + lean * .8, y - h * .8], [x + .4, y]], shade(col, .45), true); };
   return k;
 }
-const PLANS = { roster(K, L) { const k = rkit(vkit(K, L)); RD[L.rk](k, L.stage, L); } };
+const PLANS = { roster(K, L) { const k = rkit(vkit(K, L)), r2 = typeof RD2 !== 'undefined' && RD2[L.rk] && RD2[L.rk][L.stage]; r2 ? r2(k, L) : RD[L.rk](k, L.stage, L); } };
 // =====================================================================================
 // The Kith roster. Every family is drawn by its own function on a 64x64 grid (facing left,
 // feet on y=62), one branch per stage: a small round baby, a lanky teen, a powerful final form.
@@ -481,7 +481,13 @@ function rkit(k) {
     c.beginPath(); c.moveTo(...L[0]); for (let i = 1; i < n; i++) c.lineTo(...L[i]);
     const e = pts[n - 1], ea = Math.atan2(e[1] - pts[n - 2][1], e[0] - pts[n - 2][0]); c.arc(e[0], e[1], Math.max(.3, r1), ea - Math.PI / 2, ea + Math.PI / 2);
     for (let i = n - 1; i >= 0; i--) c.lineTo(...R[i]); const s = pts[0], sa = Math.atan2(pts[1][1] - s[1], pts[1][0] - s[0]); c.arc(s[0], s[1], r0, sa + Math.PI / 2, sa + Math.PI * 1.5); c.closePath(); c.fill(); }, col, glow);
-  k.leg = (x, top, len, w, col, paw) => { k.cap(x, top, x, top + len - w * .45, w * .55, w * .48, col); k.oval(x - .7, top + len - w * .38, w * .7, w * .4, paw || col); };
+  k.leg = (x, top, len, w, col, paw) => { // haunch/shoulder muscle tapering to a slim ankle, then a toed paw
+    const fy = top + len - w * .42, pc = paw || col;
+    k.tube([[x + .2, top], [x + .7, top + len * .42], [x - .1, fy]], w * .6, w * .33, col);
+    k.oval(x + .3, top + len * .2, w * .66, len * .27, col, .12);
+    k.oval(x - .9, top + len - w * .36, w * .68, w * .38, pc);
+    if (w > 3.2) for (const d of [-.25, .2]) k.stroke([[x - .9 + d * w, top + len - w * .6], [x - .9 + d * w - .15, top + len - w * .06]], .32, shade(pc, -.5));
+  };
   k.blob = (cx, cy, rx, ry, n, amp, col, seed = 1, glow) => S(c => {
     const r = seeded(seed * 97 + 5), pts = [];
     for (let i = 0; i < n; i++) { const a = i / n * 6.283, m = 1 + (i % 2 ? amp : -amp * .3) * (.6 + r() * .8); pts.push([cx + Math.cos(a) * rx * m, cy + Math.sin(a) * ry * m]); }
@@ -489,6 +495,14 @@ function rkit(k) {
     for (let i = 0; i < n; i++) { const p = pts[i], m = mid(p, pts[(i + 1) % n]); c.quadraticCurveTo(p[0], p[1], m[0], m[1]); } c.fill(); }, col, glow);
   k.spike = (x, y, len, ang, w, col, glow) => { const dx = Math.cos(ang), dy = Math.sin(ang); k.poly([[x - dy * w, y + dx * w], [x + dx * len, y + dy * len], [x + dy * w, y - dx * w]], col, glow); };
   k.horn = (x, y, len, ang, w, bend, col, glow) => { const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx; k.poly([[x - nx * w, y - ny * w], [x + dx * len * .55 + nx * bend, y + dy * len * .55 + ny * bend, x + dx * len, y + dy * len], [x + dx * len * .5 + nx * bend * .7, y + dy * len * .5 + ny * bend * .7, x + nx * w, y + ny * w]], col, glow); };
+  // ---- anatomy helpers: bent limbs ending in paws, fur tufts, fangs ----
+  k.limb = (pts, r0, r1, col, paw, pr) => { k.tube(pts, r0, r1, col); const e = pts[pts.length - 1]; pr = pr || r1 * 1.55; k.oval(e[0] - pr * .35, e[1] + pr * .1, pr * 1.2, pr * .62, paw || col); if (pr > 1.6) for (const d of [-.3, .25]) k.stroke([[e[0] - pr * .35 + d * pr * 1.6, e[1] - pr * .3], [e[0] - pr * .4 + d * pr * 1.6, e[1] + pr * .55]], .3, shade(paw || col, -.5)); };
+  k.tuft = (x0, y0, x1, y1, n, depth, col, side = 1) => { // a jagged fringe of fur from (x0,y0) to (x1,y1), points on one side
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * side, ny = dx / L * side, pts = [[x0, y0]];
+    for (let i = 0; i < n; i++) { const t0 = (i + .5) / n, t1 = (i + 1) / n, d = depth * (.75 + .25 * Math.sin(i * 2.3)); pts.push([x0 + dx * t0 + nx * d, y0 + dy * t0 + ny * d + d * .25]); pts.push([x0 + dx * t1, y0 + dy * t1]); }
+    pts.push([x1 - nx * depth * .6, y1 - ny * depth * .6], [x0 - nx * depth * .6, y0 - ny * depth * .6]); k.poly(pts, col);
+  };
+  k.fang = (x, y, len, col = SKIN.WHITE, lean = 0) => k.poly([[x - .8, y], [x + lean, y + len], [x + .8, y]], col);
   k.claws = (x, y, n, col = '#f4eee0', ang = 2.2) => { for (let i = 0; i < n; i++) k.spike(x + i * 1.7, y, 2.4, ang, .7, col); };
   k.wingF = (x, y, len, ang, spread, col, tip, n = 6) => {
     for (let i = n - 1; i >= 0; i--) { const a = ang + spread * i / (n - 1), L = len * (1 - i * .07), cx = x + Math.cos(a) * L / 2, cy = y + Math.sin(a) * L / 2; k.oval(cx, cy, L / 2, len * .1, i % 2 ? col : shade(col, -.08), a); if (tip) k.oval(x + Math.cos(a) * L * .8, y + Math.sin(a) * L * .8, L * .2, len * .085, tip, a); }
@@ -508,49 +522,147 @@ const SKIN = { CLAW: '#f4eee0', NOSE: '#2a1a22', MOUTH: '#7a2438', TONGUE: '#ff8
 
 const RD = {}; // draw functions by family key
 // ---------- EMBER ----------
+// @@RD2
+// ---- redrawn teen and final forms: real anatomy and action poses ----
+const RD2 = {};
+RD2.jackal = {
+  1: (k) => { // a lean, long-legged jackal standing alert, gold collar
+    const { poly, oval, limb, tube, tuft, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.25);
+    tube([[50, 34], [56, 40], [58, 48], [55, 53]], 3.4, 1.6, B); tuft(52, 38, 58, 50, 3, 2.6, B, -1);
+    limb([[46, 36], [51, 45], [47, 52], [48, 60]], 3.4, 1.8, far, far, 3);
+    limb([[22, 38], [22, 47], [21, 54], [20, 60]], 3, 1.8, far, far, 3);
+    poly([[19, 30], [27, 26, 36, 29], [44, 30, 51, 28], [56, 30, 54, 38], [51, 42, 45, 40], [38, 40, 32, 42], [24, 46, 19, 39], [16, 34, 19, 30]], B);
+    tuft(18, 38, 30, 43, 4, 2.2, Be, 1);
+    oval(47, 34, 6, 7, B, -.25); limb([[48, 37], [44, 46], [50, 53], [49, 60]], 3.6, 1.9, B, B, 3.2);
+    oval(24, 33, 4.6, 6.6, B, .2); limb([[24, 37], [26, 46], [25, 54], [24, 60]], 3.4, 1.9, B, B, 3.2);
+    tube([[24, 32], [21, 24], [18, 19]], 5, 4.2, B);
+    poly([[19, 26], [26, 24], [25, 30], [20, 31]], A2, true); stroke([[18.4, 27.5], [25.6, 25.5]], .6, shade(A2, -.4));
+    poly([[14, 15], [13, -1], [21, 12]], B); poly([[15, 13], [14.4, 3], [19.3, 12]], A);
+    poly([[19, 13], [24, -2], [25.5, 15]], B); poly([[20.4, 13], [23.6, 2], [24.4, 14]], A);
+    oval(17, 17.5, 7.4, 6.4, B);
+    poly([[2, 19], [9, 14, 15, 15], [17, 20, 13, 22], [6, 22.5, 2, 21]], B); oval(2.3, 19.6, 1.5, 1.2, SKIN.NOSE);
+    stroke([[3.5, 21.4], [11, 21.8]], .5, shade(B, -.6)); tuft(10, 22, 19, 23, 3, 1.6, Be, 1);
+    eyes([[11, 16.5, 'angry'], [17.5, 16, 'angry']], 4.2, 4.2); fx([[14, 0], [24, -1], [56, 50]]);
+  },
+  2: (k) => { // a towering spectral guardian: gold-banded ears, a broad pectoral collar, and a tail of shadow smoke
+    const { poly, oval, limb, tube, tuft, stroke, smoke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.25);
+    for (const [x, y, r, sd] of [[56, 40, 5.4, 1], [59, 32, 4.6, 2], [58, 24, 3.8, 3], [55, 17, 3, 4]]) smoke(x, y, r, A, sd);
+    tube([[50, 33], [55, 38], [57, 42]], 4, 3, B);
+    limb([[46, 35], [52, 44], [48, 52], [49, 60]], 4.4, 2.2, far, far, 3.6);
+    limb([[21, 37], [21, 46], [20, 54], [19, 60]], 4, 2.2, far, far, 3.6);
+    poly([[17, 28], [26, 22, 36, 26], [45, 28, 52, 26], [58, 29, 55, 37], [52, 42, 45, 40], [38, 40, 32, 42], [23, 47, 17, 40], [13, 34, 17, 28]], B);
+    tuft(16, 39, 30, 45, 5, 2.6, Be, 1);
+    oval(48, 32, 7, 8.4, B, -.25); limb([[49, 36], [45, 46], [51, 53], [50, 60]], 4.6, 2.3, B, B, 3.9);
+    oval(23, 31, 5.6, 8, B, .2); limb([[23, 35], [25, 45], [24, 54], [23, 60]], 4.2, 2.3, B, B, 3.9);
+    for (const [x, y] of [[49, 57], [23, 57], [20, 57.5]]) poly([[x - 3, y], [x + 3, y], [x + 2.6, y - 2.4], [x - 2.6, y - 2.4]], A2);
+    tube([[23, 31], [20, 22], [17, 16]], 6.4, 5.4, B);
+    poly([[16, 27], [20, 24.5, 26, 24.5], [28.5, 27, 27.5, 31], [22, 33.5, 17, 31.5], [15, 30, 16, 27]], A2);   // collar
+    for (let i = 0; i < 3; i++) oval(19 + i * 3.2, 29 + Math.sin(i) * .5, .9, .9, A, 0, true);
+    stroke([[16.5, 28.8], [19, 27, 27.5, 27.4]], .5, shade(A2, -.45));
+    poly([[12, 12], [10, -6], [19, 9]], B); poly([[18, 10], [24, -7], [25, 13]], B);
+    for (const [x0, y0, x1, y1] of [[10.6, 4, 16.4, 4.4], [10.2, 0, 15.2, .6], [19.6, 4, 24.6, 4.4], [20.8, 0, 24.4, .4]]) stroke([[x0, y0], [x1, y1]], 1.1, A2);
+    oval(15.5, 14.5, 8, 7, B);
+    poly([[0, 16.5], [7, 11, 14, 12.5], [16, 18, 12, 20], [5, 21, 0, 19]], B); oval(.6, 17.2, 1.5, 1.2, SKIN.NOSE);
+    stroke([[2, 19.4], [10, 19.8]], .55, shade(B, -.6));
+    stroke([[8, 13.5], [12, 14.5], [16, 13.2]], .8, A2);   // gold brow mark
+    eyes([[9.5, 14.8, 'glow'], [16, 14.4, 'glow']], 3.6, 3); fx([[10, -8], [24, -8], [57, 18]]);
+  },
+};
+RD2.bear = {
+  1: (k) => { // a heavy young bear on all fours, shoulder hump and lowered head
+    const { poly, oval, limb, tube, tuft, claws, eyes, mouth, fx, B, Be, A } = k, far = shade(B, -.22);
+    limb([[46, 40], [49, 49], [47, 55], [47, 60]], 5, 3.4, far, far, 4.4);
+    limb([[22, 40], [22, 49], [21, 55], [20, 60]], 5, 3.4, far, far, 4.4);
+    poly([[18, 32], [24, 20, 34, 22], [44, 24, 52, 28], [60, 34, 56, 44], [52, 48, 44, 46], [36, 47, 28, 48], [18, 48, 16, 40], [15, 36, 18, 32]], B);
+    tuft(26, 46, 44, 46.5, 6, 2, shade(B, -.08), 1); tuft(30, 22, 44, 25, 4, 2.4, shade(B, .06), -1);
+    oval(48, 40, 8, 9, B); limb([[49, 43], [48, 51], [50, 56], [49, 60]], 5.4, 3.6, B, B, 4.6); claws(44.6, 60.6, 3);
+    oval(25, 38, 7, 9, B); limb([[25, 42], [26, 50], [25, 56], [24, 60]], 5.4, 3.6, B, B, 4.6); claws(20, 60.6, 3);
+    oval(13, 33, 8.4, 7.4, B);
+    oval(9, 26.5, 3, 3, B); oval(9, 26.8, 1.6, 1.6, A); oval(19, 26, 3, 3, B); oval(19, 26.3, 1.6, 1.6, A);
+    poly([[1, 35], [4, 30, 10, 31], [13, 36, 9, 39], [4, 40, 1, 37.5]], Be); oval(1.8, 34.4, 2, 1.5, SKIN.NOSE);
+    eyes([[9, 31.5, 'angry'], [15.5, 31, 'angry']], 4, 4); mouth(3, 38.5, 'line'); fx([[9, 22], [19, 22], [50, 30]]);
+  },
+  2: (k) => { // a massive bear reared up on its hind legs, claws spread, roaring
+    const { poly, oval, limb, tube, tuft, fang, claws, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.22);
+    limb([[40, 44], [44, 52], [42, 58], [42, 60.5]], 7, 4.4, far, far, 5.6);
+    tube([[24, 26], [14, 20], [7, 12]], 5.4, 4, far); claws(3, 10, 4, SKIN.CLAW, -2.4);   // far arm raised
+    poly([[24, 12], [34, 8, 42, 18], [50, 30, 48, 44], [46, 56, 36, 58], [24, 58, 22, 46], [18, 32, 20, 22], [22, 14, 24, 12]], B); // upright torso
+    tuft(42, 18, 50, 40, 5, 2.4, B, -1);
+    poly([[24, 24], [30, 20, 34, 26], [38, 40, 33, 52], [27, 54, 25, 44], [22, 32, 24, 24]], Be);
+    poly([[25, 20], [29, 18, 33, 21], [29, 23, 25, 20]], A2);   // pale crescent on the chest
+    oval(40, 50, 9, 10, B); limb([[38, 52], [34, 57], [30, 59], [28, 60.5]], 6.4, 4.8, B, B, 6); claws(21, 61, 4);
+    tube([[26, 24], [18, 30], [10, 31]], 6, 4.6, B); claws(3.5, 30, 4, SKIN.CLAW, 3.3); oval(8.4, 31, 4.6, 4, B);   // near arm swiping
+    oval(28, 13, 9, 8, B);
+    oval(23, 5.5, 3.4, 3.4, B); oval(23, 5.8, 1.8, 1.8, A); oval(34, 6, 3.4, 3.4, B); oval(34, 6.3, 1.8, 1.8, A);
+    tuft(20, 17, 36, 19, 5, 2.2, B, 1);
+    poly([[15, 14], [18, 9, 24, 11], [26, 15, 22, 17], [17, 18, 15, 16]], Be); oval(15.8, 13.2, 2, 1.5, SKIN.NOSE);
+    poly([[16, 16.5], [23, 16.5], [24, 22], [19, 24.5], [15.5, 21]], SKIN.MOUTH); poly([[17, 21], [20, 20.5], [23, 22], [19.5, 24.5]], SKIN.TONGUE);
+    fang(17.4, 16.4, 2.4); fang(21.6, 16.4, 2.2); fang(17.6, 23, -1.8); fang(21.4, 23.2, -1.8);
+    stroke([[30, 9], [33.5, 14]], .7, shade(B, -.55)); stroke([[31.6, 9], [35, 13.5]], .7, shade(B, -.55));   // old scar
+    eyes([[22, 11.5, 'fierce'], [29.5, 11, 'fierce']], 4, 3.8); fx([[4, 6], [4, 30], [28, 2]]);
+  },
+};
+// @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
-  const { poly, oval, flame, leg, cap, tube, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2);
-  if (st === 0) {
-    tube([[42, 56], [52, 52], [54, 42], [50, 36]], 3.6, 2.6, B); flame(50.5, 35, 9, 3, -.5);
-    oval(37, 50, 11.5, 9.5, B); oval(43, 53, 7.4, 7.4, shade(B, -.05)); oval(34, 54, 7, 4.4, Be);
-    for (const [x, y] of [[40, 45], [45, 49], [36, 44]]) oval(x, y, 1.6, 1.1, A);
-    leg(32, 48, 14, 4.6, B, Be); leg(26, 47, 15, 4.6, B, Be);
-    poly([[14, 31], [15, 15], [24, 26]], B); poly([[16, 28], [16.5, 19], [21.5, 26]], Be); flame(15, 16, 8, 2.4, -.5);
-    poly([[29, 26], [36, 14], [38, 30]], B); poly([[31, 26], [35.5, 18], [36.5, 28]], Be); flame(36, 15, 8, 2.4, .5);
-    oval(26, 35, 13, 11, B);
-    poly([[15, 38], [12, 44], [18, 42], [18, 47], [23, 43], [27, 47.5], [30, 43], [35, 46], [36, 40]], Be);
-    oval(19.5, 40.5, 6, 4, Be); oval(15.6, 38.8, 1.8, 1.4, SKIN.NOSE);
-    eyes([[20, 34, 'cute'], [29.5, 34, 'cute']], 6.4, 7.6); mouth(15.5, 42, 'smile'); fx([[15, 8], [36, 7], [50.5, 26]]);
-  } else if (st === 1) {
-    tube([[47, 40], [53, 36], [55, 31]], 3, 2.4, B); flame(55, 30, 10, 3, .5);
-    leg(44, 42, 19, 4.4, far, shade(Be, -.15)); leg(27, 41, 20, 4.4, far, shade(Be, -.15));
-    oval(37, 39, 14, 7.6, B); oval(35, 43, 10, 3.4, Be);
-    for (const [x, y] of [[40, 35], [45, 38], [33, 35], [49, 41]]) oval(x, y, 1.7, 1.1, A);
-    leg(47, 41, 20, 5, B, Be); leg(23, 41, 20, 5, B, Be);
-    cap(24, 37, 19, 28, 5.6, 6, B);
-    poly([[11, 23], [9, 6], [18, 18]], B); poly([[12, 21], [10.5, 10], [16, 18]], Be); flame(9.5, 7, 11, 2.8, -1);
-    poly([[20, 18], [26, 3], [28, 21]], B); poly([[22, 18], [25.5, 7], [26.5, 19]], Be); flame(26, 4, 11, 2.8, .5);
-    oval(17.5, 25, 10.4, 9, B);
-    for (let i = 0; i < 4; i++) flame(14 + i * 3.5, 36 - (i % 2) * 1.5, 7 + (i % 2) * 2, 2, -1 + i * .4);
-    poly([[8, 27], [12, 34], [18, 31], [22, 35], [26, 29]], Be);
-    oval(10, 28.5, 5.2, 3.4, Be); oval(6.4, 27.2, 1.6, 1.2, SKIN.NOSE);
-    eyes([[12.5, 23.5, 'cute'], [20.5, 23.5, 'cute']], 5.4, 6); mouth(7, 30.5, 'smile'); fx([[9.5, -4], [26, -7], [55, 20]]);
-  } else {
-    flame(57, 30, 14, 4.2, 1);
-    leg(46, 38, 23, 4.8, far, shade(Be, -.15)); leg(28, 37, 24, 4.8, far, shade(Be, -.15));
-    oval(39, 35, 15.5, 8.4, B); oval(37, 39.5, 11, 3.6, Be);
-    for (const [x, y] of [[42, 31], [48, 34], [35, 31], [52, 37]]) oval(x, y, 1.8, 1.2, A);
-    leg(49, 37, 24, 5.4, B, Be); leg(24, 37, 24, 5.4, B, Be);
-    for (const x of [49, 24]) poly([[x - 2.8, 49], [x + 2.8, 49], [x + 2.8, 52], [x - 2.8, 52]], A2, true);
-    for (let i = 0; i < 7; i++) flame(12 + i * 3.4, 38 - Math.abs(i - 3) * 1.4, 12 - Math.abs(i - 3) * 1.4, 2.6, -1.5 + i * .5);
-    cap(25, 32, 19, 21, 6.6, 6.4, B);
-    poly([[10, 16], [7, -2], [17, 11]], B); poly([[11, 14], [9, 3], [15, 11]], Be); flame(7.5, -1, 12, 3, -1);
-    poly([[19, 11], [25, -4], [27.5, 14]], B); poly([[21, 11], [24.5, 0], [26, 12]], Be); flame(25, -3, 12, 3, .6);
-    oval(16, 18.5, 10, 8.4, B);
-    poly([[6, 20], [9, 28], [15, 25], [20, 29], [24, 22]], Be);
-    oval(8.4, 21.5, 5, 3.2, Be); oval(4.8, 20.4, 1.6, 1.2, SKIN.NOSE);
-    poly([[15.5, 9], [17.6, 12.5], [15.5, 15.5], [13.4, 12.5]], A2, true);
-    eyes([[11, 17, 'fierce'], [19, 17, 'fierce']], 5, 5.4); mouth(5.5, 24, 'line'); fx([[7.5, -12], [25, -14], [57, 17]]);
+  const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
+  if (st === 0) { // a fluffy kitten sitting up, tail wrapped round its paws
+    tube([[46, 58], [53, 55], [55, 47], [51, 41]], 3.4, 2.4, B); flame(51, 40, 9, 3, -.6);
+    oval(42, 51, 10.5, 10, B);                                  // haunch
+    poly([[26, 38], [36, 34, 40, 44], [42, 58, 34, 60], [26, 61, 24, 52], [22, 44, 26, 38]], B); // chest, sitting upright
+    tuft(25, 44, 33, 56, 4, 2.6, Be, -1); oval(29, 50, 5, 7, Be);
+    for (const [x, y] of [[42, 46], [47, 50], [38, 52]]) oval(x, y, 1.6, 1.1, A);
+    limb([[29, 50], [28.5, 56], [28, 60]], 3, 2.4, B, Be, 3.6); limb([[35, 51], [35, 56], [35, 60]], 3, 2.4, B, Be, 3.6);
+    tube([[48, 61], [40, 62], [31, 61.5], [25, 60]], 2.6, 1.6, shade(B, -.04));
+    poly([[15, 31], [14, 13], [24, 25]], B); poly([[16.5, 28], [15.5, 17], [21.5, 25]], '#f2b8a8'); flame(14.2, 14, 8, 2.4, -.6);
+    poly([[29, 24], [36, 11], [38, 29]], B); poly([[31, 24], [35.5, 15], [36.5, 27]], '#f2b8a8'); flame(36, 12, 8, 2.4, .5);
+    oval(26, 33, 13, 11.5, B);
+    tuft(15, 36, 22, 44, 3, 2.4, Be, 1); tuft(29, 44, 37, 36, 3, 2.4, B, 1);   // cheek fluff
+    oval(18.5, 38.5, 6.2, 4.4, Be); oval(14.6, 36.6, 1.9, 1.4, SKIN.NOSE);
+    for (const [x, y] of [[29, 26], [32, 28], [25, 25]]) oval(x, y, 1.3, .9, A);
+    eyes([[20.5, 31.5, 'cute'], [29.5, 31.5, 'cute']], 6.2, 7.2); mouth(14.5, 40, 'smile'); fx([[14, 6], [36, 4], [51, 31]]);
+  } else if (st === 1) { // a lean young lynx at a trot, ruff swept back
+    tube([[50, 33], [55, 29], [57, 25]], 2.8, 2.2, B); flame(57.5, 24, 11, 3.2, 1.5);
+    limb([[46, 36], [50, 45], [46, 52], [47.5, 60]], 3.6, 2, far, far, 3.2);       // far hind
+    limb([[23, 38], [20, 46], [17, 52], [15, 57]], 3, 2, far, far, 3);            // far fore, reaching
+    poly([[20, 27], [27, 23, 34, 27], [42, 29, 50, 27], [57, 28, 56, 36], [54, 41, 47, 40], [40, 40, 34, 42], [26, 46, 20, 40], [16, 33, 20, 27]], B); // torso
+    tuft(19, 38, 31, 43, 4, 2.4, Be, 1); oval(37, 40, 8, 2.6, Be);
+    for (const [x, y] of [[36, 30], [42, 32], [30, 30], [48, 31], [45, 35]]) oval(x, y, 1.7, 1.1, A);
+    oval(48, 33, 6.4, 7.6, B, -.2);                                                  // haunch
+    limb([[48, 37], [44, 46], [50, 53], [49, 60]], 3.8, 2.1, B, B, 3.4);            // near hind, pushing off
+    oval(25, 32, 5, 7, B, .2);                                                       // shoulder
+    limb([[25, 36], [27, 45], [26, 53], [25, 60]], 3.6, 2.1, B, B, 3.4);            // near fore, planted
+    cap(24, 31, 18, 22, 5.6, 5.4, B);                                                // neck
+    poly([[10, 21], [8, 4], [17, 16]], B); poly([[11, 19], [9.5, 8], [15, 16]], '#e8a898'); flame(8.5, 5, 11, 2.8, 1.4);
+    poly([[19, 16], [24, 1], [27, 18]], B); poly([[20.5, 16], [23.6, 5], [25.4, 17]], '#e8a898'); flame(24, 2, 11, 2.8, 1.8);
+    oval(16.5, 21.5, 9.2, 7.6, B);
+    tuft(19, 25, 27, 19, 4, 3, B, -1); tuft(13, 27, 22, 30, 4, 2.4, Be, 1);         // ruff swept back
+    poly([[3, 23], [7, 18.5, 13, 20], [14, 26, 9, 27.5], [4, 27, 3, 23]], Be);     // muzzle
+    oval(3.4, 22.6, 1.6, 1.2, SKIN.NOSE); stroke([[5, 26], [10, 26.4]], .5, shade(Be, -.5));
+    eyes([[11, 20, 'angry'], [18.5, 19.5, 'angry']], 4.6, 4.6); fx([[8.5, -6], [24, -9], [57, 13]]);
+  } else { // a great prowling cat with a mane of fire and lantern bands
+    tube([[53, 30], [59, 25], [61, 17], [58, 11]], 3.2, 2.2, B); flame(58, 10, 15, 4.4, 2);
+    limb([[47, 34], [53, 44], [49, 52], [50, 60]], 4.4, 2.4, far, far, 3.8);       // far hind
+    limb([[22, 37], [24, 46], [22, 54], [20, 60]], 4, 2.4, far, far, 3.8);        // far fore, planted
+    poly([[17, 26], [24, 19, 33, 23], [42, 26, 51, 24], [59, 26, 58, 35], [56, 41, 48, 40], [41, 40, 35, 42], [26, 47, 18, 42], [12, 35, 17, 26]], B); // torso
+    tuft(16, 38, 32, 44, 5, 3, Be, 1); oval(38, 40, 9, 2.6, Be);
+    for (const [x, y] of [[36, 27], [43, 29], [30, 28], [49, 28], [46, 33], [40, 33]]) { oval(x, y, 2.2, 1.5, A); oval(x, y, 1.2, .8, A2, 0, true); } // lantern rosettes
+    oval(49, 31, 7.4, 8.6, B, -.25);                                                 // haunch
+    limb([[49, 36], [45, 46], [52, 53], [50, 60]], 4.4, 2.4, B, B, 3.9);            // near hind
+    oval(25, 30, 6.2, 8.6, B, .25);                                                  // shoulder
+    limb([[25, 34], [27, 43], [22, 48], [17, 49]], 4.2, 2.6, B, B, 3.8);            // near fore, raised mid-step
+    for (let i = 0; i < 4; i++) flame(22 + i * 4, 20 + i * 2.2, 13 - i * 1.6, 3.6 - i * .3, 3.5); // fiery mane down the neck
+    cap(24, 30, 17, 21, 7, 6.6, B);                                                  // neck
+    poly([[8, 17], [5, -1], [15.5, 12]], B); poly([[9, 15], [6.5, 3], [13.5, 12]], '#d88a78'); flame(6, 0, 12, 3, 1.4);
+    poly([[17, 12], [22, -4], [26, 14]], B); poly([[18.5, 12], [21.7, 0], [24.4, 13]], '#d88a78'); flame(22, -3, 12, 3, 2);
+    oval(14.5, 18.5, 9.6, 8, B);
+    tuft(16, 23, 26, 17, 5, 3.4, B, -1); tuft(10, 25, 20, 30, 5, 2.8, Be, 1);        // ruff
+    poly([[1, 20], [5, 15, 11, 16.5], [13, 22, 8, 22.5], [3, 22.5, 1, 20]], Be);    // upper muzzle
+    poly([[2, 23], [8, 22.5], [11, 26], [6, 28], [2.5, 26]], SKIN.MOUTH);           // snarling jaw
+    poly([[3, 26], [7, 27.5], [10, 25.5], [10.5, 28], [6, 30], [3, 28]], Be);
+    fang(4, 22.4, 2.6); fang(7.5, 22.6, 2.2); fang(5.5, 27, -2);
+    oval(1.6, 19.6, 1.6, 1.2, SKIN.NOSE);
+    poly([[13.5, 8.5], [15.3, 11.2], [13.5, 14], [11.7, 11.2]], A2, true);
+    eyes([[9, 16, 'fierce'], [16, 15.5, 'fierce']], 4.6, 4.4); fx([[6, -12], [22, -15], [58, -5]]);
   }
 };
 RD.kiln = (k, st) => { // a stone-plated lizard with magma in its cracks
@@ -1664,13 +1776,26 @@ const FXPTS = {};
 function mixHex(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), Bc = p(b); return '#' + A.map((v, i) => Math.round(v + (Bc[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 const HDS = 4, HDN = 256, HDEYES = {};
 const hexA = (h, a) => `rgba(${[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')},${a})`;
-let _hdT, _hdS;
-const hdCanvases = () => (_hdT || (_hdT = mk(HDN, HDN), _hdS = mk(HDN, HDN)), [_hdT, _hdS]);
+let _hdT, _hdS, _hdO;
+const hdCanvases = () => (_hdT || (_hdT = mk(HDN, HDN), _hdS = mk(HDN, HDN), _hdO = mk(HDN, HDN)), [_hdT, _hdS, _hdO]);
+function hdForm(T, tx, S, sx, col) { // ambient occlusion: every part darkens softly toward its own edges, so it reads as round
+  sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over'; sx.clearRect(0, 0, HDN, HDN); sx.drawImage(T, 0, 0);
+  sx.globalCompositeOperation = 'source-in'; sx.fillStyle = shade(col, -.5); sx.fillRect(0, 0, HDN, HDN);
+  if (CAN_BLUR) { sx.globalCompositeOperation = 'destination-out'; sx.filter = 'blur(5px)'; sx.globalAlpha = .92; sx.drawImage(T, 0, 0); sx.filter = 'none'; sx.globalAlpha = 1; }
+  tx.globalCompositeOperation = 'source-atop'; tx.globalAlpha = .42; tx.drawImage(S, 0, 0); tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over'; sx.globalCompositeOperation = 'source-over';
+}
+function hdLine(T, O, cx, col) { // a thin ink line around each part, so overlapping parts read like drawn line art
+  const ox = O.getContext('2d'); ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, HDN, HDN);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; ox.drawImage(T, Math.cos(a) * 1.6, Math.sin(a) * 1.6); }
+  ox.globalCompositeOperation = 'source-in'; ox.fillStyle = hexA(mixHex(shade(col, -.62), '#1c1426', .35), .85); ox.fillRect(0, 0, HDN, HDN); ox.globalCompositeOperation = 'source-over';
+  cx.drawImage(O, 0, 0);
+}
+const MAT_ALPHA = { fur: .42, feather: .5, skin: .6, shell: .6, scale: .8, smooth: 1 };
 const CAN_BLUR = (() => { try { const x = mk(2, 2).getContext('2d'); x.filter = 'blur(1px)'; return x.filter === 'blur(1px)'; } catch (e) { return false; } })();
 function hdShade(T, tx, S, sx, col) {
   // core shadow: the part darkens toward its lower-right edge
   sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalAlpha = 1;
-  for (const [off, blur, tone, alpha] of [[[-7, -8], 2.2, shade(col, -.3), .95], [[5, 6], 1.6, shade(col, .3), .6]]) {
+  for (const [off, blur, tone, alpha] of [[[-5, -6], 2, shade(col, -.3), .95], [[5, 6], 1.6, shade(col, .3), .6]]) {
     sx.globalCompositeOperation = 'source-over'; sx.clearRect(0, 0, HDN, HDN); sx.drawImage(T, 0, 0);
     sx.globalCompositeOperation = 'source-in'; sx.fillStyle = tone; sx.fillRect(0, 0, HDN, HDN);
     sx.globalCompositeOperation = 'destination-out'; if (CAN_BLUR) sx.filter = `blur(${blur}px)`; sx.drawImage(T, off[0], off[1]); sx.filter = 'none';
@@ -1689,9 +1814,9 @@ function hdEyes(id, L, K, C, G, stg) {
   const ell = (c, X, Y, rx, ry, fill) => { c.beginPath(); c.ellipse(X, Y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fillStyle = fill; c.fill(); };
   const cxm = raw.reduce((a, e) => a + e[0], 0) / raw.length * HDS;
   for (const [ex, ey, st] of raw) {
-    const X = ex * HDS, Y = ey * HDS, headCol = px(X, Y - eh * .9);
+    const X = ex * HDS, Y = ey * HDS, cd = h => { const a = parseInt(h.slice(1), 16), b = parseInt(L.body.slice(1), 16); return Math.abs((a >> 16) - (b >> 16)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.abs((a & 255) - (b & 255)); }, headCol = [px(X, Y - eh * .9), px(X + ew * .6, Y - eh * .75), px(X - ew * .6, Y - eh * .75), px(X, Y - eh * 1.3)].sort((p, q) => cd(p) - cd(q))[0];
     out.push({ x: X, y: Y, w: ew, h: eh, col: headCol, st });
-    if (stg === 0 && L.blush !== false && st !== 'glow') { const bx = X + (raw.length > 1 && X > cxm ? 6 : -6), by = Y + eh * .78; const gr = x.createRadialGradient(bx, by, 0, bx, by, ew * .7); gr.addColorStop(0, 'rgba(255,120,150,.55)'); gr.addColorStop(1, 'rgba(255,120,150,0)'); x.fillStyle = gr; x.fillRect(bx - ew, by - ew, ew * 2, ew * 2); }
+    if (stg === 0 && L.blush !== false && st !== 'glow') { const bx = X + (raw.length > 1 && X > cxm ? 6 : -6), by = Y + eh * .78; const gr = x.createRadialGradient(bx, by, 0, bx, by, ew * .7); gr.addColorStop(0, 'rgba(255,120,150,.32)'); gr.addColorStop(1, 'rgba(255,120,150,0)'); x.fillStyle = gr; x.fillRect(bx - ew, by - ew, ew * 2, ew * 2); }
     if (st === 'sleepy') { x.strokeStyle = EYE; x.lineWidth = 3.4; x.lineCap = 'round'; x.beginPath(); x.arc(X, Y - eh * .1, ew * .48, .25, Math.PI - .25); x.stroke(); continue; }
     if (st === 'glow') {
       const gc = L.eyeCol || L.acc2 || '#ffd23f';
@@ -1699,16 +1824,24 @@ function hdEyes(id, L, K, C, G, stg) {
       const gr = x.createRadialGradient(X - 2, Y - 2, 0, X, Y, eh / 2); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, gc); gr.addColorStop(1, shade(gc, -.3)); ell(x, X, Y, ew / 2 - 1, eh / 2 - 1, gr);
       ell(gx, X, Y, ew / 2 + 1, eh / 2 + 1, gc); continue;
     }
-    ell(x, X, Y, ew / 2 + 1.6, eh / 2 + 1.6, EYE);
-    const ig = x.createLinearGradient(X, Y - eh / 2, X, Y + eh / 2); ig.addColorStop(0, shade(iris, -.35)); ig.addColorStop(.55, iris); ig.addColorStop(1, shade(iris, .45));
-    ell(x, X - 1, Y + 2.2, ew / 2 - 2.2, eh / 2 - 3, ig);
-    x.save(); x.beginPath(); x.ellipse(X - 1, Y + 2.2, Math.max(.5, ew / 2 - 2.2), Math.max(.5, eh / 2 - 3), 0, 0, 7); x.clip();
-    x.strokeStyle = hexA(shade(iris, .5), .4); x.lineWidth = 1.1; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, q = .8 + (i % 3) * .1; x.beginPath(); x.moveTo(X - 1 + Math.cos(a) * ew * .14, Y + 2.2 + Math.sin(a) * eh * .12); x.lineTo(X - 1 + Math.cos(a) * ew * .5 * q, Y + 2.2 + Math.sin(a) * eh * .5 * q); x.stroke(); }
-    x.strokeStyle = hexA(shade(iris, -.6), .75); x.lineWidth = 2.2; x.beginPath(); x.ellipse(X - 1, Y + 2.2, Math.max(.5, ew / 2 - 3.3), Math.max(.5, eh / 2 - 4.1), 0, 0, 7); x.stroke();
-    const lid = x.createLinearGradient(0, Y - eh / 2, 0, Y); lid.addColorStop(0, 'rgba(10,6,20,.55)'); lid.addColorStop(1, 'rgba(10,6,20,0)'); x.fillStyle = lid; x.fillRect(X - ew, Y - eh, ew * 2, eh); x.restore();
-    ell(x, X - 1, Y + 1.6, ew / 2 - 5.6, eh / 2 - 6.6, EYE);
-    ell(x, X - ew * .2, Y - eh * .22, ew * .2, eh * .19, '#ffffff');
-    ell(x, X + ew * .17, Y + eh * .22, ew * .09, eh * .08, 'rgba(255,255,255,.85)');
+    const baby = stg === 0, rx = ew / 2, ry = eh / 2, slit = st === 'fierce';
+    const shape = () => { x.beginPath(); if (baby) x.ellipse(X, Y, rx, ry, 0, 0, 7); else { x.moveTo(X - rx, Y + ry * .12); x.quadraticCurveTo(X - rx * .25, Y - ry * 1.3, X + rx, Y - ry * .2); x.quadraticCurveTo(X + rx * .15, Y + ry * 1.25, X - rx, Y + ry * .12); x.closePath(); } };
+    x.save(); shape(); x.lineWidth = 3.2; x.strokeStyle = hexA(shade(headCol, -.6), .8); x.stroke(); x.clip();
+    const sg = x.createLinearGradient(0, Y - ry, 0, Y + ry); sg.addColorStop(0, '#c9c6da'); sg.addColorStop(.45, '#fbfaff'); sg.addColorStop(1, '#ffffff'); x.fillStyle = sg; x.fillRect(X - ew, Y - eh, ew * 2, eh * 2);
+    const ix = X - rx * (baby ? .08 : .2), iy = Y + ry * .06, irx = rx * (baby ? .74 : .52), iry = ry * (baby ? .8 : .66);
+    const ig = x.createRadialGradient(ix, iy + iry * .35, 1, ix, iy, iry * 1.05); ig.addColorStop(0, shade(iris, .5)); ig.addColorStop(.55, iris); ig.addColorStop(1, shade(iris, -.55)); ell(x, ix, iy, irx, iry, ig);
+    x.strokeStyle = hexA(shade(iris, .55), .35); x.lineWidth = 1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; x.beginPath(); x.moveTo(ix + Math.cos(a) * irx * .3, iy + Math.sin(a) * iry * .3); x.lineTo(ix + Math.cos(a) * irx * .9, iy + Math.sin(a) * iry * .9); x.stroke(); }
+    x.strokeStyle = hexA(shade(iris, -.7), .9); x.lineWidth = 1.8; x.beginPath(); x.ellipse(ix, iy, Math.max(.5, irx - .9), Math.max(.5, iry - .9), 0, 0, 7); x.stroke();
+    if (slit) ell(x, ix, iy, irx * .2, iry * .82, EYE); else ell(x, ix, iy + .5, irx * .46, iry * .5, EYE);
+    const lid = x.createLinearGradient(0, Y - ry, 0, Y - ry * .1); lid.addColorStop(0, 'rgba(20,10,40,.5)'); lid.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = lid; x.fillRect(X - ew, Y - eh, ew * 2, eh);
+    x.restore();
+    ell(x, ix - irx * .34, iy - iry * .42, irx * .34, iry * .26, '#ffffff');
+    ell(x, ix + irx * .38, iy + iry * .42, irx * .14, iry * .11, 'rgba(255,255,255,.85)');
+    // heavy upper lash line with a flick at the outer corner, thin lower lid
+    x.strokeStyle = EYE; x.lineCap = 'round'; x.lineWidth = Math.max(2.6, eh * (baby ? .1 : .14));
+    x.beginPath(); if (baby) x.ellipse(X, Y, rx + .6, ry + .6, 0, Math.PI * 1.08, Math.PI * 1.92); else { x.moveTo(X - rx - .5, Y + ry * .1); x.quadraticCurveTo(X - rx * .25, Y - ry * 1.32, X + rx + .5, Y - ry * .22); } x.stroke();
+    if (!baby) { x.fillStyle = EYE; x.beginPath(); x.moveTo(X + rx * .55, Y - ry * .62); x.lineTo(X + rx + eh * .32, Y - ry * .72); x.lineTo(X + rx * .9, Y - ry * .02); x.closePath(); x.fill(); }
+    x.lineWidth = 1.4; x.strokeStyle = hexA(EYE, .55); x.beginPath(); if (baby) x.ellipse(X, Y, rx + .4, ry + .4, 0, Math.PI * .2, Math.PI * .8); else { x.moveTo(X - rx * .7, Y + ry * .55); x.quadraticCurveTo(X + rx * .1, Y + ry * 1.12, X + rx * .7, Y + ry * .55); } x.stroke();
     if (st === 'angry' || st === 'fierce') { // a slanted lid in the head's colour makes the stare intense
       x.beginPath(); x.moveTo(X - ew / 2 - 4, Y - eh / 2 - 6); x.lineTo(X + ew / 2 + 4, Y - eh / 2 - 6); x.lineTo(X + ew / 2 + 4, Y - eh * .06); x.lineTo(X - ew / 2 - 4, Y - eh / 2 + 1); x.closePath(); x.fillStyle = headCol; x.fill();
       x.strokeStyle = EYE; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - ew / 2 - 2, Y - eh / 2 + 1); x.lineTo(X + ew / 2 + 3, Y - eh * .08); x.stroke();
@@ -1734,10 +1867,11 @@ function matTex(mat) {
   const c = mk(HDN, HDN), x = c.getContext('2d'), r = seeded(mat.length * 977 + 13), D = 'rgba(20,10,30,', Lt = 'rgba(255,250,235,';
   x.lineCap = 'round';
   if (mat === 'fur') {
-    for (let i = 0; i < 3400; i++) { const px = r() * HDN, py = r() * HDN, a = .55 + (r() - .5) * .8 + Math.sin(py / 40) * .2, l = 4 + r() * 7, dark = r() < .55;
-      x.strokeStyle = (dark ? D : Lt) + (dark ? .2 : .16) + ')'; x.lineWidth = .7 + r() * .7; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5 + 1, py + Math.sin(a) * l * .5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+    for (let i = 0; i < 260; i++) { const px = r() * HDN, py = r() * HDN, rr = 6 + r() * 14, gr = x.createRadialGradient(px, py, 0, px, py, rr); gr.addColorStop(0, r() < .5 ? D + '.08)' : Lt + '.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
+    for (let i = 0; i < 7000; i++) { const px = r() * HDN, py = r() * HDN, a = 1.1 + (r() - .5) * .5, l = 2 + r() * 3.5, dark = r() < .5;
+      x.strokeStyle = (dark ? D : Lt) + (dark ? .16 : .14) + ')'; x.lineWidth = .45 + r() * .35; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5 + 1, py + Math.sin(a) * l * .5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
   } else if (mat === 'feather') { // soft overlapping vanes: long fine barbs, with only a hint of each feather's edge
-    for (let i = 0; i < 2600; i++) { const px = r() * HDN, py = r() * HDN, a = .35 + (r() - .5) * .5, l = 6 + r() * 9, dark = r() < .5;
+    for (let i = 0; i < 2600; i++) { const px = r() * HDN, py = r() * HDN, a = .35 + (r() - .5) * .5, l = 3 + r() * 5, dark = r() < .5;
       x.strokeStyle = (dark ? D + '.13)' : Lt + '.12)'); x.lineWidth = .6 + r() * .5; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5, py + Math.sin(a) * l * .5 + 1.5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
     for (let i = 0; i < 380; i++) { const px = r() * HDN, py = r() * HDN, rr = 5 + r() * 4; x.strokeStyle = D + '.1)'; x.lineWidth = 1; x.beginPath(); x.arc(px, py, rr, .3, Math.PI - .3); x.stroke(); }
   } else if (mat === 'scale') {
@@ -1756,19 +1890,26 @@ function matTex(mat) {
 }
 function kithSpriteHD(id) {
   const L = SP[id].look, stg = Math.min(2, L.stage ?? 2);
-  const C = mk(HDN, HDN), cx = C.getContext('2d', { willReadFrequently: true }), G = mk(HDN, HDN), gx = G.getContext('2d'), [T, S] = hdCanvases();
-  const tx = T.getContext('2d'), sx = S.getContext('2d'), TX = matTex(matOf(id));
+  const C = mk(HDN, HDN), cx = C.getContext('2d', { willReadFrequently: true }), G = mk(HDN, HDN), gx = G.getContext('2d'), [T, S, O] = hdCanvases();
+  const tx = T.getContext('2d'), sx = S.getContext('2d'), TX = matTex(matOf(id)), TXA = MAT_ALPHA[matOf(id)] ?? .5;
   const B = L.body, Be = L.belly || shade(B, .45), A = L.acc || shade(B, -.3), A2 = L.acc2 || '#ffd23f', Dk = shade(B, -.3);
   const K = { B, Be, A, A2, Dk, eyes: [], mouth: null, big: !!L.big, stage: stg, base: new DOMMatrix().scale(HDS, HDS),
+    // consecutive shapes of the same colour are merged into one piece, then shaded and inked together
+    pend: null,
+    flush: () => {
+      const col = K.pend; if (!col) return; K.pend = null; tx.setTransform(1, 0, 0, 1, 0, 0);
+      hdShade(T, tx, S, sx, col); hdForm(T, tx, S, sx, col); tx.globalCompositeOperation = 'source-atop'; tx.globalAlpha = TXA; tx.drawImage(TX, 0, 0); tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over'; hdLine(T, O, cx, col); cx.drawImage(T, 0, 0);
+    },
     vec: (draw, col, glowing) => {
-      tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.globalAlpha = 1; tx.clearRect(0, 0, HDN, HDN);
-      tx.setTransform(HDS, 0, 0, HDS, 0, 0); tx.fillStyle = col || '#000'; tx.strokeStyle = col || '#000'; tx.lineCap = 'round'; tx.lineJoin = 'round';
+      const merge = col && !glowing && K.pend === col;
+      if (!merge) { K.flush(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.globalAlpha = 1; tx.clearRect(0, 0, HDN, HDN); }
+      tx.setTransform(HDS, 0, 0, HDS, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.fillStyle = col || '#000'; tx.strokeStyle = col || '#000'; tx.lineCap = 'round'; tx.lineJoin = 'round';
       draw(tx); tx.setTransform(1, 0, 0, 1, 0, 0);
       if (!col) { cx.globalCompositeOperation = 'destination-out'; cx.drawImage(T, 0, 0); cx.globalCompositeOperation = 'source-over'; return; }
       if (glowing) { cx.drawImage(T, 0, 0); gx.drawImage(T, 0, 0); return; }
-      hdShade(T, tx, S, sx, col); tx.globalCompositeOperation = 'source-atop'; tx.drawImage(TX, 0, 0); tx.globalCompositeOperation = 'source-over'; cx.drawImage(T, 0, 0);
+      K.pend = col;
     } };
-  PLANS[L.plan](K, L);
+  PLANS[L.plan](K, L); K.flush();
   // whole-body light: a gentle top-to-bottom falloff over the finished silhouette
   const lg = cx.createLinearGradient(0, 40, 0, HDN); lg.addColorStop(0, 'rgba(255,248,230,.10)'); lg.addColorStop(.6, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(20,10,40,.22)');
   cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = lg; cx.fillRect(0, 0, HDN, HDN); cx.globalCompositeOperation = 'source-over';
