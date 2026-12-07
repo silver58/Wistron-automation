@@ -1658,7 +1658,6 @@ RD2.shroom = Object.assign(RD2.shroom || {}, {
     tube([[27, 48], [23, 55], [17, 62]], 4.6, 2, root); tube([[20, 59], [14, 61], [10, 63]], 1.2, .4, root); tube([[18, 61], [20, 64]], .9, .3, root);
     // stalk body, fibrous
     poly([[23, 26], [21, 38, 23, 50], [32, 55, 41, 50], [43, 38, 41, 26]], B);
-    for (let i = 0; i < 5; i++) stroke([[25 + i * 3.6, 36], [24.4 + i * 3.8, 51]], .45, shade(B, -.16));
     oval(30, 43, 5, 7, Be);
     // frilled veil hanging like a cloak
     poly([[19, 28], [45, 28], [47, 36], [44.5, 38.5], [42, 35], [39, 39], [35.5, 35.5], [32, 39.5], [28.5, 35.5], [25, 39], [22, 35], [19.5, 38.5], [17, 35]], shade(B, .1));
@@ -1798,6 +1797,180 @@ RD2.puffer = Object.assign(RD2.puffer || {}, {
     fx([[cx - r, cy + 4], [cx - 2, cy - r - 8], [cx + r * 1.4, cy]]);
   },
 });
+// ---- batch n: teen forms for puffer, shroom, sloth, tarsier ----
+RD2.puffer[1] = (k) => { // half-puffed: short spines, fan tail, a hard little beak
+  const { poly, oval, spike, stroke, eyes, fx, B, Be, A, A2 } = k, fin = shade(A2, .2), beak = '#f2e6c8';
+  const cx = 30, cy = 36, r = 15;
+  poly([[cx + r * .86, cy - 2], [cx + r * 1.6, cy - 10, cx + r * 1.66, cy - 3], [cx + r * 1.44, cy + 1, cx + r * 1.66, cy + 5], [cx + r * 1.6, cy + 12, cx + r * .86, cy + 4]], fin);
+  for (const a of [-.35, -.1, .15, .4]) stroke([[cx + r * .9, cy + 1], [cx + r * 1.56, cy + 1 + a * 20]], .4, shade(A2, -.15));
+  for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283 + .15; spike(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .86, i % 2 ? 3 : 4.6, a, 1.1, i % 2 ? shade(A, -.15) : A); }
+  oval(cx, cy, r, r * .9, B);
+  poly([[cx - r * .98, cy + 2], [cx - r * .5, cy + r * .95, cx + r * .3, cy + r * .86], [cx + r * .9, cy + r * .5, cx + r * .9, cy + 4], [cx, cy + 8, cx - r * .98, cy + 2]], Be);
+  for (const [dx, dy, s] of [[-1, -11, 1.8], [6, -9, 1.5], [10, -4, 1.6], [2, -5, 1.1], [11, 2, 1.1]]) oval(cx + dx, cy + dy, s, s * .8, shade(A, -.1));
+  oval(cx - 5, cy - 9, 4.6, 2, shade(B, .3), -.4);
+  poly([[cx + 3, cy + 3], [cx + 10, cy - 1, cx + 12, cy + 3], [cx + 10, cy + 8, cx + 3, cy + 6]], fin);
+  poly([[cx - r * .98, cy + 1], [cx - r * 1.2, cy + 3, cx - r * 1.18, cy + 6], [cx - r * .98, cy + 7], [cx - r * .9, cy + 4, cx - r * .98, cy + 1]], beak);
+  stroke([[cx - r * 1.18, cy + 4.2], [cx - r * .92, cy + 4.4]], .5, shade(beak, -.5));
+  eyes([[cx - 9, cy - 3, 'fierce'], [cx - 1, cy - 4, 'fierce']], 4.2, 4.6);
+  fx([[cx - r, cy + 4], [cx, cy - r - 4], [cx + r * 1.4, cy]]);
+};
+RD2.shroom[1] = (k) => { // a waddling toadstool: wide cap, a frilled collar, root feet and stubby arms
+  const { poly, oval, tube, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, root = shade(B, -.42), gill = shade(A, -.42), far = shade(B, -.2);
+  for (const [x, y, r] of [[4, 34, 1.1], [60, 30, 1], [58, 46, 1.2]]) oval(x, y, r, r, A2, 0, true);
+  tube([[38, 42], [44, 46], [47, 50]], 2.6, 1.6, far);
+  tube([[36, 50], [39, 56], [42, 61]], 3.6, 2.4, root); oval(43, 61.4, 3.6, 1.6, root);
+  tube([[27, 50], [24, 56], [21, 61]], 3.6, 2.4, root); oval(20, 61.4, 3.6, 1.6, root);
+  oval(32, 44, 10, 10, B); oval(30, 47, 6, 6.6, Be);
+  poly([[21, 33], [43, 33], [45, 38], [42.6, 40], [40, 37.4], [37, 40.4], [34, 37.6], [31, 40.6], [28, 37.6], [25, 40.4], [22, 37.4], [19.6, 40], [19, 37]], shade(B, .1));
+  tube([[23, 40], [17, 45], [15, 50]], 2.6, 1.8, B); oval(14.6, 50.6, 2.2, 1.8, B);
+  oval(32, 30, 8.4, 6, B); oval(32, 25.8, 9, 2.4, shade(B, -.34));
+  poly([[4, 22], [18, 27, 32, 27], [46, 27, 60, 22], [32, 30.4, 4, 22]], gill);
+  for (let i = 0; i < 9; i++) stroke([[8 + i * 5.6, 23.2], [11 + i * 5, 27.4]], .45, shade(gill, -.3));
+  poly([[4, 22], [3, 11, 16, 6], [32, 0, 48, 6], [61, 11, 60, 22], [52, 19, 44, 21], [38, 19.6, 32, 21.4], [26, 19.6, 20, 21], [12, 19, 4, 22]], A);
+  oval(18, 9, 7, 2, shade(A, .28), -.25);
+  for (const [x, y, r] of [[12, 14, 2.2], [23, 8, 1.8], [35, 6, 2.4], [47, 10, 2], [29, 15, 1.4], [53, 16, 1.2]]) { oval(x, y, r, r * .78, shade(A2, -.1), 0, true); oval(x - r * .25, y - r * .2, r * .45, r * .3, '#fffbe0', 0, true); }
+  eyes([[28, 30.4, 'glow'], [36, 30.4, 'glow']], 3.4, 3.6); mouth(31, 34.4, 'smile');
+  fx([[32, 34], [32, 2], [46, 50]]);
+};
+RD2.sloth[1] = (k) => { // hanging from a branch by its hooked claws, a haze drifting off its fur
+  const { oval, tube, tuft, smoke, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2), claw = '#efe4cc', moss = '#6e9c5c', wood = '#6a4a2a';
+  for (const [x, y, r] of [[48, 42, 5], [53, 38, 4], [57, 32, 3], [12, 46, 3.6], [8, 42, 2.6]]) oval(x, y, r, r * .8, shade(A2, -.06), 0, true);
+  tube([[-2, 8], [30, 6], [66, 9]], 3, 2.6, wood); for (const x of [8, 26, 46]) stroke([[x, 6], [x + 4, 6.4]], .5, shade(wood, -.35));
+  oval(50, 4, 3, 1.4, '#5a9a4a', -.4);
+  // arms raised to the branch
+  tube([[38, 28], [41, 18], [40, 9]], 3, 2.4, far); for (let i = 0; i < 3; i++) tube([[38.4 + i * 1.5, 10], [38.6 + i * 1.6, 5], [36.6 + i * 1.6, 3.4]], .8, .3, claw);
+  // hanging body
+  oval(32, 40, 11, 14, B); tuft(23, 46, 30, 56, 3, 2, B, 1); tuft(42, 46, 36, 56, 3, 2, B, -1);
+  oval(30, 43, 6, 8.6, Be); oval(39, 34, 3.4, 2, moss, .4); oval(36, 50, 2.6, 1.6, moss);
+  tube([[28, 52], [26, 58], [27, 62]], 3, 2.2, far); for (let i = 0; i < 3; i++) tube([[25 + i * 1.6, 62], [25 + i * 1.6, 64]], .7, .3, claw);
+  tube([[37, 52], [40, 58], [40, 62]], 3, 2.2, B); for (let i = 0; i < 3; i++) tube([[38.4 + i * 1.6, 62], [38.4 + i * 1.6, 64]], .7, .3, claw);
+  tube([[24, 30], [22, 18], [24, 9]], 3.2, 2.4, B); tuft(23, 18, 22, 28, 2, 1.4, B, 1); for (let i = 0; i < 3; i++) tube([[22.4 + i * 1.5, 10], [22.6 + i * 1.6, 5], [20.6 + i * 1.6, 3.4]], .8, .3, claw);
+  // head tilted, resting against an arm
+  oval(30, 25, 9, 8, B); tuft(22, 21, 38, 20, 5, 2, B, -1);
+  oval(29.4, 27, 6.6, 5, Be);
+  oval(26, 25.6, 3, 1.6, A, -.3); oval(33, 25.6, 3, 1.6, A, .3);
+  oval(29.4, 29.2, 1.2, .9, SKIN.NOSE);
+  eyes([[26, 25.4, 'sleepy'], [33, 25.4, 'sleepy']], 3.4, 3.4); mouth(28.4, 30.6, 'smile');
+  fx([[29, 29], [32, 4], [50, 40]]);
+};
+RD2.tarsier[1] = (k) => { // clinging to a trunk, ears flared, enormous eyes peeled for danger
+  const { oval, tube, tuft, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2), ear = '#d89890', wood = '#6a4a2a', pad = shade(B, .25);
+  const fingers = (x, y, a, n, len) => { for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * .4, ex = x + Math.cos(b) * len, ey = y + Math.sin(b) * len; tube([[x, y], [ex, ey]], .5, .4, B); oval(ex, ey, .75, .65, pad); } };
+  tube([[50, -2], [48, 30], [50, 66]], 3.8, 4.2, wood);
+  for (let i = 0; i < 5; i++) stroke([[47.4 + (i % 2), 4 + i * 12], [48.6 + (i % 2), 10 + i * 12]], .6, shade(wood, -.35));
+  tube([[40, 50], [37, 58], [30, 62], [22, 61]], 1.2, .8, far); oval(20, 60.6, 3, 1.8, A, .2);
+  tube([[41, 46], [45, 42], [45, 53]], 2.2, 1.4, far); fingers(45.4, 54, .3, 3, 2.2);
+  tube([[40, 30], [45, 28]], 1.6, 1.2, far); fingers(45.4, 28, -.3, 3, 2);
+  oval(38, 39, 7.6, 10.6, B, .2); oval(35.4, 42, 4, 7, Be, .2);
+  oval(37, 50, 5.4, 7, B, -.4); tube([[35, 54], [40, 58], [45, 58]], 2.2, 1.2, B); fingers(45.4, 58.4, 0, 3, 2.2);
+  tube([[34, 34], [39, 35], [44.6, 34]], 1.8, 1.2, B); fingers(45, 34, -.2, 3, 2.2);
+  oval(16, 13, 5.4, 7.4, far, -.45); oval(16, 13, 3.4, 5.2, ear, -.45);
+  oval(38, 12, 5.6, 7.6, B, .45); oval(38, 12, 3.6, 5.4, ear, .45);
+  oval(27, 25, 11.4, 10, B); tuft(16, 29, 23, 34, 3, 1.6, B, 1); tuft(31, 34, 38, 29, 3, 1.6, B, 1);
+  oval(27, 29, 8, 5.6, Be);
+  oval(27, 31.4, 1.1, .8, SKIN.NOSE);
+  eyes([[22, 24.4, 'cute'], [32, 24.4, 'cute']], 6.8, 7.2); mouth(26, 34, 'line');
+  fx([[27, 32], [27, 5], [20, 60]]);
+};
+// ---- batch o: starting-area babies with real (if compact) anatomy ----
+RD2.rabbit[0] = (k) => { // a kit sitting up on big hind feet, one ear flopped, a cotton tail
+  const { poly, oval, tube, tuft, limb, stroke, eyes, mouth, fx, B, Be, A } = k, far = shade(B, -.18);
+  tube([[33, 26], [40, 18], [48, 16]], 3, 2, far); oval(48.6, 16.4, 2.6, 2, far); tube([[34, 25.4], [40, 19], [46, 17.4]], 1.4, .9, shade(A, -.1));
+  oval(49, 49, 4.6, 4.2, Be); tuft(46, 46, 53, 52, 3, 1.4, Be, -1);
+  oval(41, 50, 10, 9, B); oval(36, 59.4, 8.4, 2.8, B); for (const d of [0, 2.4]) stroke([[29 + d, 58.4], [29.2 + d, 61]], .4, shade(B, -.4));
+  oval(32, 46, 8.6, 10.4, B, .15); oval(30, 48, 5.4, 7.6, Be, .15); tuft(25, 40, 34, 40, 4, 2, Be, 1);
+  limb([[28, 46], [27, 53], [26, 59]], 2.4, 1.8, B, B, 2.4);
+  limb([[33, 47], [33, 54], [33, 59.4]], 2.4, 1.8, shade(B, -.06), shade(B, -.06), 2.4);
+  poly([[21, 27], [19, 12, 22, 5], [27, 3, 29, 9], [30, 18, 28, 27]], B); poly([[22.6, 25], [21.6, 13, 23.4, 8], [26, 7, 27, 12], [27, 19, 26.4, 25]], A);
+  oval(25, 32, 10, 8.6, B); tuft(17, 34, 23, 39.6, 3, 1.6, B, 1); tuft(28, 39.6, 34, 35, 3, 1.6, B, 1);
+  oval(18.6, 36, 4.4, 3.4, Be); oval(15.6, 34.4, 1.3, 1, '#e88a9a');
+  stroke([[15.4, 35.4], [15.6, 37], [17, 38]], .45, shade(B, -.55));
+  eyes([[20, 31, 'cute'], [28, 31, 'cute']], 5, 5.6); fx([[16, 37], [24, 4], [49, 49]]);
+};
+RD2.raccoon[0] = (k) => { // a masked kit sat on its tail, clutching a stolen shiny button
+  const { poly, oval, tube, tuft, limb, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.18);
+  ringTail(k, [[40, 56], [50, 54], [56, 46], [54, 36]], 4.4, 3.2, B, A, 4); tuft(51, 34, 57, 37, 2, 1.6, A, -1);
+  limb([[42, 50], [46, 55], [44, 60]], 3, 2.2, far, A, 2.6);
+  oval(35, 48, 10, 10.4, B); oval(32, 50, 6, 7, Be);
+  limb([[29, 50], [28, 55], [26, 60]], 3, 2.2, B, A, 2.6);
+  oval(28, 44, 3.4, 3.4, A2); oval(27.4, 43.4, 1.2, 1, shade(A2, .5)); for (const [dx, dy] of [[-.8, -.6], [.8, -.6], [-.8, .6], [.8, .6]]) oval(28 + dx, 44 + dy, .35, .35, shade(A2, -.5));
+  tube([[34, 42], [30, 44], [27, 45]], 2.2, 1.6, A); tube([[22, 42], [25, 45], [28, 46]], 2, 1.6, shade(A, .1));
+  poly([[16, 24], [14, 14], [22, 19]], far); poly([[16.6, 22], [15.4, 16.4], [20, 19.6]], Be);
+  poly([[29, 20], [34, 12], [35, 23]], B); poly([[30.4, 20], [33.4, 15], [33.8, 21.4]], Be);
+  oval(25, 29, 11, 9.4, B); tuft(14, 30, 19, 37, 3, 2.2, Be, 1); tuft(30, 37, 36, 30, 3, 2.2, Be, 1);
+  poly([[13, 28], [18, 25, 24, 28], [30, 25, 35, 27], [33, 33, 28, 32], [24, 31, 20, 32], [15, 33, 13, 28]], A);
+  poly([[22, 23], [25, 19], [28, 23], [25, 26]], shade(B, -.14));
+  oval(16.4, 34, 5, 3.6, Be); oval(12.4, 33.4, 1.5, 1.2, SKIN.NOSE); stroke([[12.6, 34.6], [13.6, 36.4], [16, 36.6]], .45, shade(B, -.6));
+  eyes([[19.4, 29, 'cute'], [28.4, 29, 'cute']], 4.8, 5.2); fx([[14, 35], [26, 16], [54, 38]]);
+};
+RD2.bear[0] = (k) => { // a round cub sitting back on its rump, soles of its feet showing, a honey-gold chest mark
+  const { oval, tube, tuft, limb, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.18), pad = shade(A, -.1);
+  limb([[44, 44], [48, 50], [48, 56]], 3.4, 2.6, far, far, 3);
+  oval(36, 48, 12, 11.4, B);
+  oval(32, 50, 7, 7.4, Be);
+  for (const [x, y, s] of [[24, 57, 1], [38, 58, 1.1]]) { oval(x, y, 4.6 * s, 4.4 * s, B); oval(x, y + .6, 2.6 * s, 2.4 * s, pad); for (let i = 0; i < 3; i++) oval(x - 2.4 * s + i * 2.4 * s, y - 2.6 * s, .9 * s, .8 * s, pad); }
+  limb([[28, 42], [24, 48], [22, 50]], 3.4, 2.4, B, B, 2.8);
+  oval(14, 17, 4.4, 4.4, far); oval(14, 17.4, 2.4, 2.4, pad); oval(34, 16, 4.6, 4.6, B); oval(34, 16.4, 2.6, 2.6, pad);
+  oval(24, 27, 12, 10.6, B); tuft(13, 29, 18, 36, 3, 1.8, B, 1); tuft(30, 36, 36, 29, 3, 1.8, B, 1);
+  oval(21, 32, 6, 4.6, Be); oval(19.4, 30, 2, 1.4, SKIN.NOSE); stroke([[19.4, 31.4], [19.4, 32.6]], .5, shade(Be, -.6)); stroke([[16.8, 33], [19.4, 34.4], [22.4, 33]], .5, shade(Be, -.6));
+  eyes([[18.4, 25.6, 'cute'], [28, 25.6, 'cute']], 4.8, 5.2); fx([[19, 33], [24, 12], [48, 50]]);
+};
+RD2.boar[0] = (k) => { // a striped wild piglet with an acorn cap pulled over its ears
+  const { poly, oval, tube, leg, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2), hoof = '#4a3430', str = shade(B, .22);
+  tube([[48, 44], [53, 42], [54, 38]], 1, .6, B);
+  leg(44, 48, 12, 3.6, far, hoof); leg(28, 48, 12, 3.6, far, hoof);
+  oval(37, 46, 13, 9.4, B); oval(35, 51, 9, 3.6, Be);
+  for (let i = 0; i < 3; i++) poly([[28 + i * 3, 39.4 + i * .4], [36, 38.4 + i * 3, 48, 40 + i * 3.4], [36, 39.6 + i * 3, 28 + i * 3, 40.6 + i * .4]], str);
+  leg(46, 49, 12, 4, B, hoof); leg(31, 49, 12, 4, B, hoof);
+  oval(22, 40, 10.6, 9.4, B); poly([[24, 32], [30, 26], [31, 35]], B); poly([[25.4, 32], [29.4, 28.4], [29.8, 33.6]], shade(A2, -.1));
+  oval(13.6, 43.4, 4.6, 3.8, shade(B, .18)); oval(12, 43.4, .9, 1.2, SKIN.NOSE); oval(15, 43.4, .9, 1.2, SKIN.NOSE);
+  stroke([[12, 47], [16, 48.4], [19, 47.4]], .5, shade(B, -.55));
+  oval(22, 32.4, 9.6, 4.2, A); for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) oval(15 + i * 3.6 + j * 1.8, 31.6 + j * 1.6, .7, .5, shade(A, -.3));
+  oval(22, 29.4, 7.6, 4, shade(A, -.25)); tube([[22, 25.6], [23, 22.6], [25, 21.4]], 1, .6, shade(A, -.45)); oval(26.6, 21.4, 2.4, 1.2, '#5aa83a', -.3);
+  eyes([[17, 38.4, 'cute'], [25.6, 38.4, 'cute']], 4.6, 5); fx([[13, 44], [22, 24], [52, 42]]);
+};
+RD2.jackal[0] = (k) => { // a jackal pup sitting tall, ears far too big for it, a gold collar charm
+  const { poly, oval, tube, tuft, limb, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.18);
+  tube([[42, 56], [50, 56], [54, 50], [53, 44]], 2.4, 2.8, B); tuft(50, 46, 55, 52, 2, 1.6, B, -1); oval(53, 42.6, 2.4, 3, A);
+  oval(40, 52, 8.4, 8, B); oval(38, 59.6, 6, 2.4, far);
+  oval(31, 46, 7.6, 10.4, B, .2); tuft(26, 40, 36, 41, 4, 1.8, Be, 1); oval(29.4, 48, 4, 7, Be, .2);
+  limb([[28, 46], [27, 53], [26, 59.6]], 2.4, 1.8, B, B, 2.4); limb([[33, 47], [34, 54], [33, 59.6]], 2.4, 1.8, far, far, 2.4);
+  stroke([[24.4, 39.6], [29, 41.6], [34, 39.6]], 1.2, A2); oval(29, 43.4, 1.8, 2.2, A2, 0, true); oval(29, 43.4, .7, .9, '#fff6c0', 0, true);
+  poly([[14, 24], [8, 4, 13, 2], [19, 10, 22, 22]], far); poly([[15, 22], [11, 8, 13.6, 6], [17.4, 12, 19.6, 21]], A);
+  poly([[25, 21], [30, 2, 35, 4], [36, 14, 32, 25]], B); poly([[26.6, 21], [30.6, 6.6, 33.4, 8], [33.6, 15, 31, 22.4]], A);
+  oval(24, 28, 10, 8.6, B); tuft(15, 31, 20, 36.6, 3, 1.6, B, 1);
+  poly([[16, 29], [9, 31, 7, 34], [10, 36.6, 16, 36], [21, 35, 21, 31]], B); oval(14, 34.4, 4.4, 2.6, Be);
+  oval(7.6, 33.4, 1.5, 1.2, SKIN.NOSE); stroke([[8.6, 35.4], [14, 36.4]], .45, shade(B, -.6));
+  eyes([[18.4, 27.4, 'cute'], [27, 27, 'cute']], 4.6, 5.2); fx([[10, 35], [24, 4], [53, 44]]);
+};
+RD2.owl[0] = (k) => { // a downy owlet perched on a twig, wings like little capes, fluff everywhere
+  const { poly, oval, tube, tuft, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.16), wood = '#6a4a2a', talon = '#e8c06a';
+  tube([[2, 58], [32, 57], [62, 58]], 2.4, 2, wood); stroke([[46, 57], [52, 52]], 1.2, wood); oval(53, 50.6, 2.6, 1.4, '#5a9a4a', -.6);
+  poly([[38, 52], [46, 56], [48, 52], [44, 50]], far);
+  oval(32, 44, 12, 12.4, B); tuft(21, 48, 43, 48, 7, 2.4, B, 1);
+  oval(31, 46, 8, 8.6, Be); for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - (i % 2); j++) poly([[27 + j * 3.4 + (i % 2) * 1.7, 42 + i * 3.4], [28.6 + j * 3.4 + (i % 2) * 1.7, 43.6 + i * 3.4], [30.2 + j * 3.4 + (i % 2) * 1.7, 42 + i * 3.4]], shade(Be, -.14));
+  poly([[20, 38], [14, 46, 18, 54], [24, 52, 24, 42]], far); poly([[43, 38], [48, 46, 45, 54], [40, 50, 40, 42]], shade(B, -.06));
+  for (const x of [27, 35]) for (let i = 0; i < 3; i++) tube([[x + i * 1.6 - 1.6, 55], [x + i * 1.6 - 1.6, 58.4]], .7, .4, talon);
+  oval(32, 27, 13, 11, B); tuft(19, 25, 45, 25, 8, 1.6, B, -1);
+  poly([[20, 19], [18, 12], [25, 17]], B); poly([[44, 19], [46, 12], [39, 17]], B);
+  oval(26, 28, 6.4, 6.4, Be); oval(38, 28, 6.4, 6.4, Be);
+  poly([[30, 31], [34, 31], [32, 35]], A2);
+  eyes([[26, 28, 'cute'], [38, 28, 'cute']], 5.4, 5.6); fx([[32, 34], [32, 14], [46, 54]]);
+};
+RD2.frog[0] = (k) => { // a froglet crouched on a lily pad, wearing a curled leaf like a hat
+  const { poly, oval, tube, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.2), pad = shade(A, .1);
+  poly([[6, 58], [8, 52, 30, 51], [54, 51, 58, 57], [54, 63, 32, 63], [10, 63, 6, 58]], pad); poly([[32, 57], [44, 51.6], [50, 52]], shade(A, -.3)); stroke([[32, 57], [16, 53]], .5, shade(pad, -.3)); stroke([[32, 57], [40, 62]], .5, shade(pad, -.3));
+  oval(44, 53, 7, 4.6, far); oval(48, 56.6, 4, 1.6, far);
+  oval(33, 48, 12, 9, B, -.1); oval(30, 51.6, 8, 4.4, Be);
+  for (const [x, y, r] of [[40, 44, 1.6], [44, 48, 1.2], [36, 42, 1]]) oval(x, y, r, r * .8, A);
+  oval(41, 53.6, 6, 4, B, -.3); tube([[38, 56], [34, 57], [31, 57.4]], 1.4, 1.2, B); for (let i = 0; i < 3; i++) oval(30 + i * 1.6, 57.8, .9, .7, shade(B, .2));
+  tube([[24, 50], [22, 55], [21, 57]], 1.8, 1.4, B); for (let i = 0; i < 3; i++) oval(19.6 + i * 1.6, 57.4, .9, .7, shade(B, .2));
+  oval(24, 40, 11, 8, B);
+  oval(18, 33, 4.8, 4.6, B); oval(30, 33, 4.8, 4.6, B);
+  stroke([[14, 43.4], [22, 45.4], [32, 43]], .7, shade(B, -.5)); oval(15, 39.6, .6, .4, SKIN.NOSE); oval(18, 39.6, .6, .4, SKIN.NOSE);
+  poly([[16, 28], [22, 22, 30, 22], [36, 22, 38, 28], [30, 26, 24, 27], [20, 28, 16, 28]], A); stroke([[17, 27.4], [36, 24]], .5, shade(A, -.4)); tube([[36, 24], [40, 20], [42, 21]], .6, .4, shade(A, -.3));
+  eyes([[18, 33.4, 'cute'], [30, 33.4, 'cute']], 5, 5.4); fx([[22, 44], [26, 22], [46, 54]]);
+};
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
@@ -3004,7 +3177,7 @@ function hdEyes(id, L, K, C, G, stg) {
   const raw = K.rawEyes ? K.rawEyes.map(([a, b, st]) => [a, b, st || 'cute']) : [];
   if (!raw.length) return [];
   const iris = L.iris || (L.eyeCol && L.eye !== 'glow' ? L.eyeCol : shade(TYPE_COL[sp.type], -.1));
-  const [ew0, eh0] = (K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg]).map(v => v * (sp.legend ? 1.1 : [1.1, 1.2, 1.18][stg]));
+  const [ew0, eh0] = (K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg]).map(v => v * (sp.legend ? 1.1 : [.96, 1.2, 1.18][stg]));
   const ew = ew0 * HDS, eh = eh0 * HDS, EYE = '#1e1a2a', out = [];
   const px = (X, Y) => { const d = x.getImageData(Math.max(0, Math.min(HDN - 1, Math.round(X))), Math.max(0, Math.min(HDN - 1, Math.round(Y))), 1, 1).data; return d[3] ? '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') : L.body; };
   const ell = (c, X, Y, rx, ry, fill) => { c.beginPath(); c.ellipse(X, Y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fillStyle = fill; c.fill(); };
@@ -3012,7 +3185,7 @@ function hdEyes(id, L, K, C, G, stg) {
   for (const [ex, ey, st] of raw) {
     const X = ex * HDS, Y = ey * HDS, cd = h => { const a = parseInt(h.slice(1), 16), b = parseInt(L.body.slice(1), 16); return Math.abs((a >> 16) - (b >> 16)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.abs((a & 255) - (b & 255)); }, headCol = [px(X, Y - eh * .9), px(X + ew * .6, Y - eh * .75), px(X - ew * .6, Y - eh * .75), px(X, Y - eh * 1.3)].sort((p, q) => cd(p) - cd(q))[0];
     out.push({ x: X, y: Y, w: ew, h: eh, col: headCol, st });
-    if (stg === 0 && L.blush !== false && st !== 'glow') { const bx = X + (raw.length > 1 && X > cxm ? 6 : -6), by = Y + eh * .78; const gr = x.createRadialGradient(bx, by, 0, bx, by, ew * .7); gr.addColorStop(0, 'rgba(255,120,150,.32)'); gr.addColorStop(1, 'rgba(255,120,150,0)'); x.fillStyle = gr; x.fillRect(bx - ew, by - ew, ew * 2, ew * 2); }
+    if (stg === 0 && L.blush !== false && st !== 'glow') { const bx = X + (raw.length > 1 && X > cxm ? 6 : -6), by = Y + eh * .78; const gr = x.createRadialGradient(bx, by, 0, bx, by, ew * .7); gr.addColorStop(0, 'rgba(255,120,150,.17)'); gr.addColorStop(1, 'rgba(255,120,150,0)'); x.fillStyle = gr; x.fillRect(bx - ew, by - ew, ew * 2, ew * 2); }
     if (st === 'sleepy') { x.strokeStyle = EYE; x.lineWidth = 3.4; x.lineCap = 'round'; x.beginPath(); x.arc(X, Y - eh * .1, ew * .48, .25, Math.PI - .25); x.stroke(); continue; }
     if (st === 'glow') {
       const gc = L.eyeCol || L.acc2 || '#ffd23f';
@@ -3024,7 +3197,7 @@ function hdEyes(id, L, K, C, G, stg) {
     const shape = () => { x.beginPath(); if (baby) x.ellipse(X, Y, rx, ry, 0, 0, 7); else { x.moveTo(X - rx, Y + ry * .12); x.quadraticCurveTo(X - rx * .25, Y - ry * 1.3, X + rx, Y - ry * .2); x.quadraticCurveTo(X + rx * .15, Y + ry * 1.25, X - rx, Y + ry * .12); x.closePath(); } };
     x.save(); shape(); x.lineWidth = 3.2; x.strokeStyle = hexA(shade(headCol, -.6), .8); x.stroke(); x.clip();
     const sg = x.createLinearGradient(0, Y - ry, 0, Y + ry); sg.addColorStop(0, '#c9c6da'); sg.addColorStop(.45, '#fbfaff'); sg.addColorStop(1, '#ffffff'); x.fillStyle = sg; x.fillRect(X - ew, Y - eh, ew * 2, eh * 2);
-    const ix = X - rx * (baby ? .08 : .16), iy = Y + ry * (baby ? .06 : .02), irx = rx * (baby ? .74 : .58), iry = ry * (baby ? .8 : .76);
+    const ix = X - rx * (baby ? .08 : .16), iy = Y + ry * (baby ? .06 : .02), irx = rx * (baby ? .64 : .58), iry = ry * (baby ? .78 : .76);
     const ig = x.createRadialGradient(ix, iy + iry * .35, 1, ix, iy, iry * 1.05); ig.addColorStop(0, shade(iris, .5)); ig.addColorStop(.55, iris); ig.addColorStop(1, shade(iris, -.55)); ell(x, ix, iy, irx, iry, ig);
     x.strokeStyle = hexA(shade(iris, .55), .35); x.lineWidth = 1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; x.beginPath(); x.moveTo(ix + Math.cos(a) * irx * .3, iy + Math.sin(a) * iry * .3); x.lineTo(ix + Math.cos(a) * irx * .9, iy + Math.sin(a) * iry * .9); x.stroke(); }
     x.strokeStyle = hexA(shade(iris, -.7), .9); x.lineWidth = 1.8; x.beginPath(); x.ellipse(ix, iy, Math.max(.5, irx - .9), Math.max(.5, iry - .9), 0, 0, 7); x.stroke();
