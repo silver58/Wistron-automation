@@ -2364,7 +2364,7 @@ RD2.rockdog[2] = (k) => { // a granite mastiff: slab-plated shoulders, crystal s
   poly([[20, 42], [34, 46], [48, 44], [36, 50, 22, 48]], Be);
   slab([[28, 25], [40, 22], [48, 26], [46, 34], [32, 34]], A); slab([[46, 25], [56, 26], [58, 34], [48, 34]], shade(A, -.08));
   slab([[16, 28], [28, 24], [30, 36], [22, 40], [14, 36]], shade(A, .06));
-  for (const [x, y, h] of [[32, 24, 9], [38, 22, 11], [44, 23, 9], [50, 25, 7]]) { poly([[x - 2.4, y + 2], [x, y - h], [x + 2.4, y + 2]], A2, true); poly([[x - .8, y + 1], [x, y - h * .6], [x + .8, y + 1]], '#fff0f8', true); }
+  for (const [x, y, h] of [[32, 24, 9], [38, 22, 11], [44, 23, 9], [50, 25, 7]]) { const q = mixHex(A2, '#7ea6d4', .5); poly([[x - 2.6, y + 2], [x - 1.4, y - h * .7], [x, y - h], [x + 2.6, y + 2]], q); poly([[x - .2, y + 1], [x, y - h * .9], [x + 2, y + 1.4]], mixHex(q, '#1a2a4a', .3)); stroke([[x - 1.6, y], [x - .6, y - h * .6]], .4, '#ffffff', true); }
   limb([[46, 42], [44, 52], [46, 60]], 5.4, 3.6, B, B, 4.4); limb([[24, 40], [26, 50], [22, 60]], 5.4, 3.6, B, B, 4.4);
   poly([[16, 38], [22, 44], [16, 48]], shade(A, -.1));
   // head
@@ -2729,6 +2729,25 @@ RD2.owl[1] = (k) => { // a round owl perched upright, ear tufts raised, wings fo
   poly([[28.6, 21], [31.4, 21], [30, 26]], A2);
   eyes([[24.6, 20, 'angry'], [35, 20, 'angry']], 5, 5); fx([[30, 24], [30, 6], [44, 48]]);
 };
+// boars: high shoulder hump, sloping back, sagging belly, jointed hind legs (wrapped so the originals still draw the details)
+(() => {
+  const wrapBody = (st, from, to) => { const f = RD2.boar[st]; RD2.boar[st] = (k) => { const P = k.poly, L = k.limb; let n = 0;
+    k.poly = (pts, col, g) => P(n++ === 0 && pts.length === from.length ? to : pts, col, g);
+    k.limb = (pts, r0, r1, c, paw, pr) => L(pts.length === 4 && pts[0][0] > 40 ? [pts[0], [pts[0][0] + 4, pts[1][1]], [pts[0][0] - 1, pts[2][1] + 1], pts[3]] : pts, r0, r1, c, paw, pr);
+    try { f(k); } finally { k.poly = P; k.limb = L; } }; };
+  wrapBody(1, [0, 0, 0, 0, 0, 0, 0], [[14, 38], [14, 22, 26, 21], [38, 24, 50, 29], [58, 34, 56, 43], [48, 51, 36, 49], [26, 51, 18, 47], [13, 44, 14, 38]]);
+  wrapBody(2, [0, 0, 0, 0, 0, 0, 0], [[12, 38], [12, 18, 28, 15], [42, 18, 54, 27], [62, 35, 57, 44], [50, 53, 38, 50], [28, 53, 20, 50], [11, 47, 12, 38]]);
+})();
+// Fortadillo: a real dome that tapers to the ground instead of a box
+(() => { const f = RD2.armadillo[2]; RD2.armadillo[2] = (k) => { const P = k.poly; let n = 0;
+  const O = k.oval; k.oval = (x, y, rx, ry, col, a, g) => rx === 1 && ry === 1 && col === k.A2 ? 0 : O(x, y, rx, ry, col, a, g);
+  k.poly = (pts, col, g) => { n++;
+    if (n === 1 && pts.length === 5) return P([[10, 46], [6, 20, 33, 9], [60, 18, 58, 46], [56, 48, 48, 49], [20, 49, 10, 46]], col, g);
+    if (n >= 2 && n <= 7 && pts.length === 5) { const x0 = pts[0][0], x1 = pts[1][2], m = (x0 + x1) / 2, c = 33, bulge = (x) => (x - c) * .18;
+      const t = (x) => 24 - Math.sin((x - 8) / 52 * Math.PI) * 14;
+      return P([[x0, t(x0) + 1], [m, t(m) - 1.4, x1, t(x1) + 1], [x1 + bulge(x1) + 1, 34, x1 + bulge(x1) * 1.6, 46], [m, 48.6, x0 + bulge(x0) * 1.6, 46], [x0 + bulge(x0) - 1, 34, x0, t(x0) + 1]], col, g); }
+    return P(pts, col, g); };
+  try { f(k); } finally { k.poly = P; k.oval = O; } }; })();
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
@@ -4054,6 +4073,8 @@ function kithSpriteHD(id) {
     cx.globalCompositeOperation = 'source-atop'; cx.globalAlpha = alpha; if (CAN_BLUR) cx.filter = `blur(${blur}px)`; cx.drawImage(S, 0, 0); cx.filter = 'none'; cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; };
   edge([-9, -9], '#140a24', .38, 4); // light wraps less around the far, lower side
   edge([4, 5], '#fff4dc', .55, 1.2); // a thin rim of sunlight along the top
+  { const h = B.replace('#', ''), lum = (parseInt(h.slice(0, 2), 16) * .3 + parseInt(h.slice(2, 4), 16) * .59 + parseInt(h.slice(4, 6), 16) * .11) / 255;
+    if (lum < .2) { edge([6, 7], mixHex(B, '#c8c0ff', .55), .55, 3.2); edge([-6, 3], mixHex(B, '#9a90d8', .5), .35, 2.4); } } // dark coats catch a cool moonlit rim so their form still reads
   if (['smooth', 'scale', 'shell'].includes(matOf(id))) { cx.globalCompositeOperation = 'source-atop'; const sg = cx.createRadialGradient(HDN * .34, HDN * .3, 2, HDN * .34, HDN * .3, HDN * .42); sg.addColorStop(0, 'rgba(255,255,255,.22)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = sg; cx.fillRect(0, 0, HDN, HDN); cx.globalCompositeOperation = 'source-over'; }
   HDEYES[id] = hdEyes(id, L, K, C, G, stg);
   if (K.fxPoints) FXPTS[id] = K.fxPoints;
