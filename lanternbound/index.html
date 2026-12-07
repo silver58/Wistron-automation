@@ -6510,7 +6510,7 @@ function miscTile(t, tx, ty) {
     x.fillStyle = '#5a3a20'; x.beginPath(); x.roundRect(8, 10, 48, 28, 5); x.fill(); x.fillStyle = '#c99a5b'; x.beginPath(); x.roundRect(10, 12, 44, 23, 4); x.fill();
     x.fillStyle = '#9a7040'; x.fillRect(16, 19, 30, 2.4); x.fillRect(16, 26, 22, 2.4);
   });
-  if (t === 'H') return tcan('mist', x => { x.fillStyle = '#d6d2e6'; x.fillRect(0, 0, 64, 64); });
+  if (t === 'H') { const z = zoneOf(ty), v = thash(tx, ty) % 6; return tcan(`g|${z}|${v}`, x => paintGrass(x, z, v)); } // the fog itself drifts over the path as its own layer
   if (t === 'V') return tcan(`bramble|${zoneOf(ty)}|${thash(tx, ty) % 3}`, x => { // thorny brambles
     paintGrass(x, zoneOf(ty), thash(tx, ty) % 3);
     x.fillStyle = 'rgba(20,10,30,.25)'; x.beginPath(); x.ellipse(32, 56, 28, 7, 0, 0, 7); x.fill();
@@ -6699,6 +6699,7 @@ function drawWorld(now) {
   CAM = { x: camX * 64, y: camY * 64 };
   g.imageSmoothingEnabled = true;
   const x0 = Math.floor(camX), y0 = Math.floor(camY), trees = [], tl = [];
+  const fogq = [];
   for (let ty = y0; ty <= y0 + 10; ty++) for (let tx = x0; tx <= x0 + 11; tx++) {
     const t = tileAt(tx, ty), sx = Math.round((tx - camX) * 64), sy = Math.round((ty - camY) * 64);
     g.drawImage(groundImg(t === 'T' ? '.' : t, tx, ty, now), sx, sy, 64, 64);
@@ -6709,7 +6710,7 @@ function drawWorld(now) {
     }
     // soft shadow cast on the ground just below a building
     if (!'#D^vgnLW'.includes(t) && '#D'.includes(tileAt(tx, ty - 1))) { const sg = g.createLinearGradient(0, sy, 0, sy + 18); sg.addColorStop(0, 'rgba(30,20,40,.28)'); sg.addColorStop(1, 'rgba(30,20,40,0)'); g.fillStyle = sg; g.fillRect(sx, sy, 64, 18); }
-    if (t === 'H') for (let i = 0; i < 3; i++) { const ox = (now / 30 + i * 22) % 64, gr = g.createRadialGradient(sx + ox, sy + 20 + i * 14, 0, sx + ox, sy + 20 + i * 14, 26); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(sx, sy, 64, 64); }
+    if (t === 'H') fogq.push([sx, sy, tx, ty]);
     if (t === 'o') { // a live fire in the hearth
       for (let i = 0; i < 3; i++) { const f = Math.sin(now / (90 + i * 30) + i * 2) * 3, hh = 18 - i * 4 + f; g.fillStyle = ['#ff7a24', '#ffc23a', '#fff4c4'][i]; g.beginPath(); g.moveTo(sx + 32 + f * .4, sy + 60 - hh - 14); g.quadraticCurveTo(sx + 32 + (12 - i * 3), sy + 50, sx + 32, sy + 60); g.quadraticCurveTo(sx + 32 - (12 - i * 3), sy + 50, sx + 32 + f * .4, sy + 60 - hh - 14); g.fill(); }
       tl.push({ x: sx + 32, y: sy + 46, r: 190 + Math.sin(now / 80) * 8, i: 1, warm: true });
@@ -6788,6 +6789,22 @@ function drawWorld(now) {
   }
   drawFishing(now, camX, camY);
   drawParts('world', CAM.x, CAM.y);
+  // the Hush fog wall: a bank of soft, slowly churning cloud that spills past its tiles
+  for (const [sx, sy, tx, ty] of fogq) {
+    const base = g.createRadialGradient(sx + 32, sy + 34, 6, sx + 32, sy + 34, 72); base.addColorStop(0, 'rgba(226,224,240,.97)'); base.addColorStop(.55, 'rgba(220,218,236,.75)'); base.addColorStop(1, 'rgba(214,212,230,0)');
+    g.fillStyle = base; g.fillRect(sx - 44, sy - 42, 152, 152);
+    for (let i = 0; i < 9; i++) {
+      const h = thash(tx * 7 + i, ty * 13 + i * 3), sp = 1800 + h % 1400, ph = now / sp + (h % 628) / 100;
+      const px = sx + 32 + Math.sin(ph) * (14 + h % 14) + ((h >> 4) % 40 - 20), py2 = sy + 30 + Math.cos(ph * .7) * 8 + ((h >> 8) % 36 - 18), r = 22 + (h >> 12) % 20;
+      const lit = i % 3 === 0, gr = g.createRadialGradient(px - r * .2, py2 - r * .25, 0, px, py2, r);
+      gr.addColorStop(0, lit ? 'rgba(252,251,255,.95)' : 'rgba(232,230,244,.85)'); gr.addColorStop(.55, lit ? 'rgba(240,238,250,.6)' : 'rgba(210,206,230,.5)'); gr.addColorStop(1, 'rgba(200,196,222,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py2, r, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 2; i++) { // thin wisps peeling off and fading
+      const ph = ((now / 5200) + i * .5 + (thash(tx, ty) % 100) / 100) % 1, wx = sx + 32 + (i ? 1 : -1) * ph * 70, wy = sy + 20 + i * 22 - ph * 10;
+      const gr = g.createRadialGradient(wx, wy, 0, wx, wy, 26); gr.addColorStop(0, `rgba(232,230,244,${.4 * (1 - ph)})`); gr.addColorStop(1, 'rgba(232,230,244,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(wx, wy, 30, 12, 0, 0, 7); g.fill();
+    }
+  }
   // drifting cloud shadows over bright areas
   if (py >= 42 && py < 180) for (let i = 0; i < 3; i++) {
     const wx = ((now * .018 + i * 760) % 2200) - 500, wy = (i * 911 + Math.floor((now * .018 + i * 760) / 2200) * 333) % 1400 + 2700 + i * 500;
