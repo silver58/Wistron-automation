@@ -3904,9 +3904,13 @@ function matTex(mat) {
       x.strokeStyle = (dark ? D + '.13)' : Lt + '.12)'); x.lineWidth = .6 + r() * .5; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5, py + Math.sin(a) * l * .5 + 1.5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
     for (let i = 0; i < 380; i++) { const px = r() * HDN, py = r() * HDN, rr = 5 + r() * 4; x.strokeStyle = D + '.1)'; x.lineWidth = 1; x.beginPath(); x.arc(px, py, rr, .3, Math.PI - .3); x.stroke(); }
   } else if (mat === 'scale') {
-    for (let row = 0, y = 3; y < HDN + 8; y += 6, row++) for (let xx = (row % 2) * 4.5 - 5; xx < HDN + 10; xx += 9) {
-      x.strokeStyle = D + '.15)'; x.lineWidth = 1; x.beginPath(); x.arc(xx + (r() - .5) * 1.5, y, 4.4, .2, Math.PI - .2); x.stroke();
-      x.fillStyle = Lt + '.1)'; x.beginPath(); x.ellipse(xx - 1.4, y - 1.4, 1.8, 1.1, -.4, 0, 7); x.fill(); }
+    // irregular overlapping scales: sizes drift in patches, rows wander, some scales barely show
+    for (let i = 0; i < 160; i++) { const px = r() * HDN, py = r() * HDN, rr = 8 + r() * 18, gr = x.createRadialGradient(px, py, 0, px, py, rr); gr.addColorStop(0, r() < .5 ? D + '.07)' : Lt + '.06)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
+    for (let row = 0, y = 2; y < HDN + 8; row++) { const sz = 3.2 + Math.sin(row * .7) * .8 + r() * .8; y += sz * 1.25;
+      for (let xx = (row % 2) * sz - 6; xx < HDN + 10; xx += sz * 2 * (.9 + r() * .25)) {
+        const a = .06 + r() * .12, cx0 = xx + (r() - .5) * 1.6, cy0 = y + (r() - .5) * 1.4 + Math.sin(xx * .05 + row) * 1.2, rr = sz * (.85 + r() * .3);
+        x.strokeStyle = D + a.toFixed(3) + ')'; x.lineWidth = .7 + r() * .5; x.beginPath(); x.arc(cx0, cy0, rr, .25, Math.PI - .25); x.stroke();
+        if (r() < .7) { x.fillStyle = Lt + (a * .7).toFixed(3) + ')'; x.beginPath(); x.ellipse(cx0 - rr * .3, cy0 - rr * .2, rr * .42, rr * .26, -.4, 0, 7); x.fill(); } } }
   } else if (mat === 'shell') {
     for (let i = 0; i < 2600; i++) { x.fillStyle = (r() < .6 ? D + '.12)' : Lt + '.1)'); x.fillRect(r() * HDN, r() * HDN, 1 + r(), 1 + r()); }
     for (let i = 0; i < 40; i++) { const px = r() * HDN, py = r() * HDN; x.strokeStyle = Lt + '.16)'; x.lineWidth = 1.4; x.beginPath(); x.arc(px, py, 10 + r() * 16, 3.6, 4.6); x.stroke(); }
@@ -3927,7 +3931,10 @@ function kithSpriteHD(id) {
     pend: null,
     flush: () => {
       const col = K.pend; if (!col) return; K.pend = null; tx.setTransform(1, 0, 0, 1, 0, 0);
-      hdShade(T, tx, S, sx, col); hdForm(T, tx, S, sx, col); tx.globalCompositeOperation = 'source-atop'; tx.globalAlpha = TXA; tx.drawImage(TX, 0, 0); tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over'; hdLine(T, O, cx, col); cx.drawImage(T, 0, 0);
+      hdShade(T, tx, S, sx, col); hdForm(T, tx, S, sx, col); tx.globalCompositeOperation = 'source-atop'; tx.globalAlpha = TXA; tx.drawImage(TX, 0, 0); tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over';
+      // the new part casts a soft shadow onto whatever is already drawn behind it
+      if (CAN_BLUR) { cx.save(); cx.globalCompositeOperation = 'source-atop'; cx.globalAlpha = .3; cx.filter = 'blur(3px) brightness(0)'; cx.drawImage(T, 3, 5); cx.restore(); }
+      hdLine(T, O, cx, col); cx.drawImage(T, 0, 0);
     },
     vec: (draw, col, glowing) => {
       const merge = col && !glowing && K.pend === col;
