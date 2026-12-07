@@ -5824,8 +5824,12 @@ function drawMon(m, side, now) {
   g.globalAlpha = alpha;
   const filt = []; if (m.hushed || B.faint[side]) filt.push('grayscale(.8)'); if (bright !== 1) filt.push(`brightness(${bright})`); g.filter = filt.length ? filt.join(' ') : 'none';
   g.translate(x + sz / 2 + ax, y + sz + ay - (sz * (1 - scale)) / 2 + hovY); g.rotate(rot); g.transform(1, 0, skew, 1, 0, 0); g.scale(sx, sy);
-  g.drawImage(monImg(m, !foe), -sz / 2, -sz, sz, sz);
-  if (!m.zombie && !fa && !B.absorb && ((now + (foe ? 0 : 1700)) % 3900) < 140) drawBlink(m.id, -sz / 2, -sz, sz, sz, !foe);
+  // living idle: the body bends in horizontal slices, so the head and shoulders sway while the feet stay planted
+  const img = monImg(m, !foe), still = fa || B.absorb || (B.hit[side] && now - B.hit[side] < 460) || (lu && lu.side === side && now - lu.t0 < lu.dur);
+  const bend = still ? 0 : Math.sin(now / 900 + ph) * (hov ? 2 : 4.5) + Math.sin(now / 420 + ph) * 1.2, N = 16, sh = img.height / N;
+  if (!bend) g.drawImage(img, -sz / 2, -sz, sz, sz);
+  else for (let i = 0; i < N; i++) { const t = (N - i - .5) / N, off = bend * t * t; g.drawImage(img, 0, i * sh, img.width, sh + 1, -sz / 2 + off, -sz + i * sz / N, sz, sz / N + .6); }
+  if (!m.zombie && !fa && !B.absorb && ((now + (foe ? 0 : 1700)) % 3900) < 140) drawBlink(m.id, -sz / 2 + bend * .55, -sz, sz, sz, !foe);
   g.restore(); g.filter = 'none';
   if (m.radiant && !fa && rnd() < .2) spawnP({ x: cx + rnd() * 160 - 80, y: baseY - rnd() * 180, vy: -20 - rnd() * 20, shape: 'star', size: 3 + rnd() * 3, col: pickc(['#fff6c0', '#ffd65a']), glow: true, life: 800, spin: 4 });
   if (m.zombie && !fa && rnd() < .18) spawnP({ x: cx + rnd() * 120 - 60, y: baseY - rnd() * 80, vy: -25 - rnd() * 25, wob: 14, shape: 'soft', size: 12 + rnd() * 10, col: 'rgba(110,200,90,.45)', life: 1400, fadeIn: 300 });
