@@ -497,9 +497,15 @@ function rkit(k) {
   const S = k.shape;
   k.cap = (x1, y1, x2, y2, r1, r2, col, glow) => S(c => { const a = Math.atan2(y2 - y1, x2 - x1), h = Math.PI / 2; c.beginPath(); c.arc(x1, y1, r1, a + h, a - h); c.arc(x2, y2, r2, a - h, a + h); c.closePath(); c.fill(); }, col, glow);
   k.chain = (pts, r0, r1, col, glow) => { for (let i = 0; i < pts.length - 1; i++) { const t0 = i / (pts.length - 1), t1 = (i + 1) / (pts.length - 1); k.cap(...pts[i], ...pts[i + 1], r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1, col, glow); } };
-  k.tube = (pts, r0, r1, col, glow) => S(c => { // a smooth tapered tube through a list of points
+  k.tube = (pts0, r0, r1, col, glow) => S(c => { // a smooth tapered tube through a list of points
+    // the centre line is resampled along a Catmull-Rom curve so bends flow instead of kinking; longer tubes swell a little mid-way like muscle
+    let pts = pts0; const bulge = pts0.length >= 3 && Math.max(r0, r1) > 1.2;
+    if (pts0.length >= 3) { pts = []; const m = pts0.length, P = i => pts0[Math.max(0, Math.min(m - 1, i))];
+      for (let i = 0; i < m - 1; i++) for (let j = 0; j < 6; j++) { const t = j / 6, a = P(i - 1), b = P(i), c2 = P(i + 1), d = P(i + 2), t2 = t * t, t3 = t2 * t;
+        pts.push([0, 1].map(e => .5 * (2 * b[e] + (-a[e] + c2[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c2[e] - d[e]) * t2 + (-a[e] + 3 * b[e] - 3 * c2[e] + d[e]) * t3))); }
+      pts.push(pts0[m - 1]); }
     const n = pts.length, L = [], R = [];
-    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[Math.min(n - 1, i + 1)], o = pts[Math.max(0, i - 1)], a = Math.atan2(q[1] - o[1], q[0] - o[0]), r = r0 + (r1 - r0) * i / (n - 1); L.push([p[0] + Math.sin(a) * r, p[1] - Math.cos(a) * r]); R.push([p[0] - Math.sin(a) * r, p[1] + Math.cos(a) * r]); }
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[Math.min(n - 1, i + 1)], o = pts[Math.max(0, i - 1)], a = Math.atan2(q[1] - o[1], q[0] - o[0]), r = (r0 + (r1 - r0) * i / (n - 1)) * (bulge ? 1 + .1 * Math.sin(Math.PI * i / (n - 1)) : 1); L.push([p[0] + Math.sin(a) * r, p[1] - Math.cos(a) * r]); R.push([p[0] - Math.sin(a) * r, p[1] + Math.cos(a) * r]); }
     c.beginPath(); c.moveTo(...L[0]); for (let i = 1; i < n; i++) c.lineTo(...L[i]);
     const e = pts[n - 1], ea = Math.atan2(e[1] - pts[n - 2][1], e[0] - pts[n - 2][0]); c.arc(e[0], e[1], Math.max(.3, r1), ea - Math.PI / 2, ea + Math.PI / 2);
     for (let i = n - 1; i >= 0; i--) c.lineTo(...R[i]); const s = pts[0], sa = Math.atan2(pts[1][1] - s[1], pts[1][0] - s[0]); c.arc(s[0], s[1], r0, sa + Math.PI / 2, sa + Math.PI * 1.5); c.closePath(); c.fill(); }, col, glow);
@@ -3808,7 +3814,7 @@ function hdForm(T, tx, S, sx, col) { // ambient occlusion: every part darkens so
 function hdLine(T, O, cx, col) { // a thin ink line around each part, so overlapping parts read like drawn line art
   const ox = O.getContext('2d'); ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, HDN, HDN);
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; ox.drawImage(T, Math.cos(a) * 1.15, Math.sin(a) * 1.15); }
-  ox.globalCompositeOperation = 'source-in'; ox.fillStyle = hexA(mixHex(shade(col, -.55), '#1c1426', .2), .55); ox.fillRect(0, 0, HDN, HDN); ox.globalCompositeOperation = 'source-over';
+  ox.globalCompositeOperation = 'source-in'; ox.fillStyle = hexA(mixHex(shade(col, -.5), '#1c1426', .15), .42); ox.fillRect(0, 0, HDN, HDN); ox.globalCompositeOperation = 'source-over';
   cx.drawImage(O, 0, 0);
 }
 const MAT_ALPHA = { fur: .42, feather: .5, skin: .6, shell: .6, scale: .8, smooth: 1 };
@@ -3828,7 +3834,7 @@ function hdEyes(id, L, K, C, G, stg) {
   const x = C.getContext('2d'), gx = G.getContext('2d'), sp = SP[id];
   const raw = K.rawEyes ? K.rawEyes.map(([a, b, st]) => [a, b, st || 'cute']) : [];
   if (!raw.length) return [];
-  const iris = L.iris || (L.eyeCol && L.eye !== 'glow' ? L.eyeCol : shade(TYPE_COL[sp.type], -.1));
+  const iris = L.iris || (L.eyeCol && L.eye !== 'glow' ? L.eyeCol : stg === 0 ? shade(TYPE_COL[sp.type], -.1) : mixHex(shade(TYPE_COL[sp.type], -.1), '#c07a22', .55));
   const [ew0, eh0] = (K.eyeSize || [[5.2, 6.4], [4.8, 5.8], [4.2, 5]][stg]).map(v => v * (sp.legend ? 1.1 : [.96, 1.2, 1.18][stg]));
   const ew = ew0 * HDS, eh = eh0 * HDS, EYE = '#1e1a2a', out = [];
   const px = (X, Y) => { const d = x.getImageData(Math.max(0, Math.min(HDN - 1, Math.round(X))), Math.max(0, Math.min(HDN - 1, Math.round(Y))), 1, 1).data; return d[3] ? '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') : L.body; };
@@ -3849,26 +3855,25 @@ function hdEyes(id, L, K, C, G, stg) {
     const shape = () => { x.beginPath(); if (baby) x.ellipse(X, Y, rx, ry, 0, 0, 7); else { x.moveTo(X - rx, Y + ry * .12); x.quadraticCurveTo(X - rx * .25, Y - ry * 1.3, X + rx, Y - ry * .2); x.quadraticCurveTo(X + rx * .15, Y + ry * 1.25, X - rx, Y + ry * .12); x.closePath(); } };
     x.save(); shape(); x.lineWidth = 3.2; x.strokeStyle = hexA(shade(headCol, -.6), .8); x.stroke(); x.clip();
     const sg = x.createLinearGradient(0, Y - ry, 0, Y + ry); sg.addColorStop(0, '#c9c6da'); sg.addColorStop(.45, '#fbfaff'); sg.addColorStop(1, '#ffffff'); x.fillStyle = sg; x.fillRect(X - ew, Y - eh, ew * 2, eh * 2);
-    const ix = X - rx * (baby ? .08 : .16), iy = Y + ry * (baby ? .06 : .02), irx = rx * (baby ? .64 : .58), iry = ry * (baby ? .78 : .76);
+    const ix = X - rx * (baby ? .08 : .1), iy = Y + ry * (baby ? .06 : .04), irx = rx * (baby ? .64 : .8), iry = ry * (baby ? .78 : .92);
     const ig = x.createRadialGradient(ix, iy + iry * .35, 1, ix, iy, iry * 1.05); ig.addColorStop(0, shade(iris, .5)); ig.addColorStop(.55, iris); ig.addColorStop(1, shade(iris, -.55)); ell(x, ix, iy, irx, iry, ig);
     x.strokeStyle = hexA(shade(iris, .55), .35); x.lineWidth = 1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; x.beginPath(); x.moveTo(ix + Math.cos(a) * irx * .3, iy + Math.sin(a) * iry * .3); x.lineTo(ix + Math.cos(a) * irx * .9, iy + Math.sin(a) * iry * .9); x.stroke(); }
     x.strokeStyle = hexA(shade(iris, -.7), .9); x.lineWidth = 1.8; x.beginPath(); x.ellipse(ix, iy, Math.max(.5, irx - .9), Math.max(.5, iry - .9), 0, 0, 7); x.stroke();
-    if (slit) ell(x, ix, iy, irx * .2, iry * .82, EYE); else ell(x, ix, iy + .5, irx * .46, iry * .5, EYE);
+    if (slit) ell(x, ix, iy, irx * .16, iry * .78, EYE); else ell(x, ix, iy + .5, irx * (baby ? .46 : .4), iry * (baby ? .5 : .44), EYE);
     const lid = x.createLinearGradient(0, Y - ry, 0, Y - ry * .1); lid.addColorStop(0, 'rgba(20,10,40,.32)'); lid.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = lid; x.fillRect(X - ew, Y - eh, ew * 2, eh);
     x.restore();
     ell(x, ix - irx * .34, iy - iry * .42, irx * .34, iry * .26, '#ffffff');
     ell(x, ix + irx * .38, iy + iry * .42, irx * .14, iry * .11, 'rgba(255,255,255,.85)');
     // heavy upper lash line with a flick at the outer corner, thin lower lid
-    x.strokeStyle = EYE; x.lineCap = 'round'; x.lineWidth = Math.max(2.6, eh * (baby ? .1 : .14));
+    x.strokeStyle = EYE; x.lineCap = 'round'; x.lineWidth = Math.max(2.2, eh * (baby ? .1 : .09));
     x.beginPath(); if (baby) x.ellipse(X, Y, rx + .6, ry + .6, 0, Math.PI * 1.08, Math.PI * 1.92); else { x.moveTo(X - rx - .5, Y + ry * .1); x.quadraticCurveTo(X - rx * .25, Y - ry * 1.32, X + rx + .5, Y - ry * .22); } x.stroke();
-    if (!baby) { x.fillStyle = EYE; x.beginPath(); x.moveTo(X + rx * .55, Y - ry * .62); x.lineTo(X + rx + eh * .32, Y - ry * .72); x.lineTo(X + rx * .9, Y - ry * .02); x.closePath(); x.fill(); }
     x.lineWidth = 1.4; x.strokeStyle = hexA(EYE, .55); x.beginPath(); if (baby) x.ellipse(X, Y, rx + .4, ry + .4, 0, Math.PI * .2, Math.PI * .8); else { x.moveTo(X - rx * .7, Y + ry * .55); x.quadraticCurveTo(X + rx * .1, Y + ry * 1.12, X + rx * .7, Y + ry * .55); } x.stroke();
     if (st === 'angry' || st === 'fierce') { // a slanted lid in the head's colour makes the stare intense
       // the lid cuts across the top of the eye, dropping toward the nose: a determined stare, not a sleepy one
       const lo = Y - eh * (st === 'fierce' ? .14 : .2), hi = Y - eh * .62;
       x.save(); x.beginPath(); x.ellipse(X, Y, ew / 2 + 5, eh / 2 + 5, 0, 0, 7); x.clip();
       x.beginPath(); x.moveTo(X - ew / 2 - 6, Y - eh); x.lineTo(X + ew / 2 + 6, Y - eh); x.lineTo(X + ew / 2 + 6, hi - 1); x.lineTo(X - ew / 2 - 6, lo - 1); x.closePath(); x.fillStyle = headCol; x.fill(); x.restore();
-      x.strokeStyle = EYE; x.lineWidth = st === 'fierce' ? 4 : 3.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - ew / 2 - 1, lo + .4); x.lineTo(X + ew / 2 + 5, hi - 1.6); x.stroke();
+      x.strokeStyle = hexA(mixHex(shade(headCol, -.6), EYE, .3), .9); x.lineWidth = st === 'fierce' ? 2.8 : 2.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - ew / 2 - 1, lo + .4); x.lineTo(X + ew / 2 + 3, hi - 1.2); x.stroke();
     }
   }
   if (K.rawMouth) {
@@ -3945,6 +3950,8 @@ function kithSpriteHD(id) {
   if (['smooth', 'scale', 'shell'].includes(matOf(id))) { cx.globalCompositeOperation = 'source-atop'; const sg = cx.createRadialGradient(HDN * .34, HDN * .3, 2, HDN * .34, HDN * .3, HDN * .42); sg.addColorStop(0, 'rgba(255,255,255,.22)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = sg; cx.fillRect(0, 0, HDN, HDN); cx.globalCompositeOperation = 'source-over'; }
   HDEYES[id] = hdEyes(id, L, K, C, G, stg);
   if (K.fxPoints) FXPTS[id] = K.fxPoints;
+  // fur tufts are added before the outline is traced, so the ink line follows each tuft
+  if (window.NOFUR !== 1 && (matOf(id) === 'fur' || matOf(id) === 'feather')) furFringe(C, G, cx, hash(id) + 7, matOf(id) === 'fur' ? 1 : .6, [B, Be]);
   // tinted outline around the whole silhouette
   const furry = matOf(id) === 'fur', out = mk(HDN, HDN), ox = out.getContext('2d'), oc = mixHex(shade(B, furry ? -.45 : -.58), '#1c1426', furry ? .15 : .3), ow = furry ? 1.6 : 2;
   for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; ox.drawImage(C, Math.cos(a) * ow, Math.sin(a) * ow); }
@@ -3954,22 +3961,22 @@ function kithSpriteHD(id) {
   if (SP[id].legend) { fx.shadowColor = 'rgba(255,240,190,.9)'; fx.shadowBlur = 30; }
   fx.drawImage(out, 0, 0); fx.shadowBlur = 0; fx.shadowColor = 'transparent';
   fx.drawImage(C, 0, 0);
-  if (matOf(id) === 'fur' || matOf(id) === 'feather') furFringe(C, G, fx, hash(id) + 7, matOf(id) === 'fur' ? 1 : .6);
   // bloom on glowing parts (flames, lights, glowing eyes)
   fx.globalCompositeOperation = 'lighter'; fx.globalAlpha = .7; if (CAN_BLUR) fx.filter = 'blur(6px)'; fx.drawImage(G, 0, 0); fx.filter = 'none'; fx.globalAlpha = .35; fx.drawImage(G, 0, 0);
   fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over';
   return F;
 }
 // soft fur along the silhouette: fine tapered strands break up the hard cut-out edge
-function furFringe(C, G, fx, seed, amt) {
+function furFringe(C, G, fx, seed, amt, cols) {
+  const pal = (cols || []).map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), near = (r0, g0, b0) => !pal.length || pal.some(([a, b, c]) => Math.abs(a - r0) + Math.abs(b - g0) + Math.abs(c - b0) < 150);
   const N = HDN, d = C.getContext('2d').getImageData(0, 0, N, N).data, gd = G.getContext('2d').getImageData(0, 0, N, N).data, r = seeded(seed);
   const A = (x, y) => (x < 0 || y < 0 || x >= N || y >= N) ? 0 : d[(y * N + x) * 4 + 3];
   for (let y = 3; y < N - 3; y += 2) for (let x = 3; x < N - 3; x += 2) {
     if (A(x, y) < 170) continue;
     const gx = A(x + 3, y) - A(x - 3, y), gy = A(x, y + 3) - A(x, y - 3), gl = Math.hypot(gx, gy); if (gl < 160) continue;
-    const nx = -gx / gl, ny = -gy / gl; if (ny > .6 || r() > .9 * amt) continue;
-    const ix = Math.round(x - nx * 3), iy = Math.round(y - ny * 3), k = (iy * N + ix) * 4, thick = A(Math.round(x - nx * 12), Math.round(y - ny * 12)) > 200; if (d[k + 3] < 200 || gd[k + 3] > 10 || gd[(y * N + x) * 4 + 3] > 10) continue;
-    const col = `rgb(${d[k] * .94 | 0},${d[k + 1] * .94 | 0},${d[k + 2] * .94 | 0})`, len = (3.6 + r() * 5) * amt * (thick ? 1 : .45), w = (1.7 + r() * 1.3) * (thick ? 1 : .7), px = -ny, py = nx, curl = (r() - .5) * len * .9;
+    const nx = -gx / gl, ny = -gy / gl; if (ny > .6 || r() > .55 * amt) continue;
+    const ix = Math.round(x - nx * 1.5), iy = Math.round(y - ny * 1.5), k = (iy * N + ix) * 4, thick = A(Math.round(x - nx * 12), Math.round(y - ny * 12)) > 200; if (!thick || d[k + 3] < 200 || !near(d[k], d[k + 1], d[k + 2]) || gd[k + 3] > 10 || gd[(y * N + x) * 4 + 3] > 10) continue;
+    const col = `rgb(${d[k] * .96 | 0},${d[k + 1] * .95 | 0},${d[k + 2] * .96 | 0})`, len = (3 + r() * 4.4) * amt, w = 1.5 + r() * 1.2, px = -ny, py = nx, curl = (r() - .5) * len * .35;
     const bx = x - nx * 3, by = y - ny * 3, tx = x + nx * len + px * curl * .6, ty = y + ny * len + py * curl * .6 + len * .18, mx = x + nx * len * .5 + px * curl, my = y + ny * len * .5 + py * curl;
     fx.fillStyle = col; fx.beginPath(); fx.moveTo(bx - px * w, by - py * w); fx.quadraticCurveTo(mx, my, tx, ty); fx.quadraticCurveTo(mx, my, bx + px * w, by + py * w); fx.closePath(); fx.fill();
   }
