@@ -147,7 +147,7 @@ const FAMILIES = [
   { key: 'firebird', t: 'Ember', cat: 'fowl', fit: [1, .92, .86], n: ['Cindling', 'Pyrrhawk', 'Solphoenix'], look: { body: '#f2763a', belly: '#ffe0a8', acc: '#c23a22', acc2: '#ffd23f' }, ov: [{ body: '#ffa04a' }, 0, { body: '#e8502a', acc: '#ff9a3c' }],
     prof: [.85, 1.1, .8, 1.25], evo: [14, 30], also: 'Gale', dex: ['A fluffy chick with a flame for a cowlick. It sits on chimneys to keep warm.', 'A hawk with a burning crest. It dives on its prey like a falling ember.', 'A phoenix that trails fire from its tail. Every sunrise, it sings.'] },
   // ===== Tide =====
-  { key: 'axolotl', t: 'Tide', cat: 'reptile', n: ['Gillsby', 'Frondolotl', 'Tidalotl'], look: { body: '#7fc8ea', belly: '#e6f6ff', acc: '#ff8aa8', acc2: '#ffc2d0' }, ov: [0, { body: '#5ab4e0' }, { body: '#3a8ac8', acc: '#ff6a8a' }],
+  { key: 'axolotl', t: 'Tide', cat: 'reptile', fit: [1, .94, .9], n: ['Gillsby', 'Frondolotl', 'Tidalotl'], look: { body: '#7fc8ea', belly: '#e6f6ff', acc: '#ff8aa8', acc2: '#ffc2d0' }, ov: [0, { body: '#5ab4e0' }, { body: '#3a8ac8', acc: '#ff6a8a' }],
     prof: [1.1, .95, 1, .95], evo: [16, 32], also: 'Bloom', dex: ['An axolotl that is always smiling. Its pink gills flutter when it is curious.', 'Stands on two feet at the river\'s edge. Its gills fan out like coral.', 'Its gills have grown into a coral crown. It can call the river to rise.'] },
   { key: 'serpent', t: 'Tide', cat: 'sea', fit: [1, .92, .9], n: ['Ripplet', 'Wavewyrm', 'Leviathorn'], look: { body: '#4a8ad8', belly: '#cfe8ff', acc: '#2e5a9a', acc2: '#bff4ff' }, ov: [0, { body: '#3a78c8' }, { body: '#2e5aa8', acc: '#1f3a78' }],
     prof: [1, 1.1, .9, 1], evo: [17, 33], also: 'Gale', dex: ['A shy eel with two little fin-ears. It hides in tide pools and blows bubbles.', 'A sea serpent that rears out of the surf to look at the shore.', 'A crowned sea serpent. Its whiskers glow in the deep like lanterns.'] },
@@ -169,12 +169,12 @@ const FAMILIES = [
     prof: [1, 1.2, .85, 1.05], evo: [15, 31], also: 'Plain', dex: ['A joey with lightning-tipped ears. Its fur crackles when it is excited.', 'A boxer born. Its gloves crackle with static before every punch.', 'A kangaroo with fists like thunderheads. One jab lights up a whole street.'] },
   { key: 'moth', t: 'Spark', cat: 'bug', n: ['Glowgrub', 'Coilcoon', 'Teslamoth'], look: { body: '#b8c4d8', belly: '#f4f6ff', acc: '#c89a4a', acc2: '#8ff0ff' }, ov: [{ body: '#c8d4e0' }, { body: '#8a7a6a', acc: '#c8862a' }, { body: '#6a6aa0', acc: '#a8b8ff', belly: '#f4f0ff' }],
     prof: [.9, 1.05, .9, 1.15], evo: [10, 26], also: 'Gale', dex: ['A caterpillar whose spots glow like little bulbs. It eats copper wire.', 'Wraps its cocoon in copper coils. It hums when you put your ear to it.', 'A moth whose wing spots glow like lamps. Sparks fall when it flutters.'] },
-  { key: 'ray', t: 'Spark', cat: 'sea', n: ['Sparkskate', 'Voltskate', 'Tempestray'], look: { body: '#4a5a9a', belly: '#e8eeff', acc: '#2a3a7a', acc2: '#fff27a' }, ov: [0, { body: '#3a4a8a' }, { body: '#2a3474', acc: '#1a2458' }],
+  { key: 'ray', t: 'Spark', cat: 'sea', fit: [1, .96, .92], n: ['Sparkskate', 'Voltskate', 'Tempestray'], look: { body: '#4a5a9a', belly: '#e8eeff', acc: '#2a3a7a', acc2: '#fff27a' }, ov: [0, { body: '#3a4a8a' }, { body: '#2a3474', acc: '#1a2458' }],
     prof: [.95, 1.1, .9, 1.1], evo: [16, 32], also: 'Tide', dex: ['A little skate that floats above the ground. Touching it gives you a happy buzz.', 'It glides over the waves on storm nights. Fishermen see it in the lightning.', 'A great manta that drags thunderstorms behind it. Its wingtips crackle.'] },
   { key: 'gecko', t: 'Spark', cat: 'reptile', fit: [1, .94, .9], n: ['Zipgecko', 'Arcgecko', 'Fulminisk'], look: { body: '#9ad84a', belly: '#f0ffd0', acc: '#5a9a2a', acc2: '#ffe23a' }, ov: [0, { body: '#7ac83a' }, { body: '#5aa83a', acc2: '#fff27a' }],
     prof: [.85, 1.05, .8, 1.3], evo: [15, 31], also: 'Gale', dex: ['A gecko with sticky toes. It climbs walls by static cling.', 'It runs up cliffs so fast its spine sparks. Watch your hair.', 'Sprints on two legs with a lightning sail raised. It can cross a lake without sinking.'] },
   // ===== Stone =====
-  { key: 'centipede', t: 'Stone', cat: 'bug', n: ['Grittipede', 'Rockipede', 'Quarrypede'], look: { body: '#9a8a7a', belly: '#c8b8a4', acc: '#6a5a4c', acc2: '#a8e0ff' }, ov: [0, { body: '#8a7a6a' }, { body: '#6a5c52', acc: '#4a3e36' }],
+  { key: 'centipede', t: 'Stone', cat: 'bug', fit: [1, .94, .9], n: ['Grittipede', 'Rockipede', 'Quarrypede'], look: { body: '#9a8a7a', belly: '#c8b8a4', acc: '#6a5a4c', acc2: '#a8e0ff' }, ov: [0, { body: '#8a7a6a' }, { body: '#6a5c52', acc: '#4a3e36' }],
     prof: [1, 1.1, 1.2, .7], evo: [14, 30], also: 'Hush', dex: ['A curled-up centipede you could mistake for a pile of pebbles.', 'Rears up to twice your height. Its plates clack like falling scree.', 'A colossal centipede that tunnels through mountains. Crystals grow on its back.'] },
   { key: 'rockdog', t: 'Stone', cat: 'game', fit: [1, .92, .88], n: ['Cragpup', 'Boulderhound', 'Granitaur'], look: { body: '#b89a7a', belly: '#f0e0cc', acc: '#8a8280', acc2: '#ffb0d8' }, ov: [0, { body: '#a8886a' }, { body: '#8a6e56', acc: '#6a6466' }],
     prof: [1.1, 1.15, 1.15, .75], evo: [15, 31], also: 'Plain', dex: ['A puppy that wears a stone like a helmet. It head-butts everything.', 'A hound with boulders on its back. It digs dens in solid rock.', 'A massive hound armored in granite and rose quartz. It guards mountain passes.'] },
@@ -1239,6 +1239,94 @@ RD2.armadillo = {
     poly([[8, 32], [12, 24], [15, 31]], B); poly([[12, 33], [18, 26], [19, 34]], A);
     poly([[4, 34], [9, 31], [16, 32], [12, 30, 6, 31]], A2);   // gold brow plate
     eyes([[10, 37.4, 'fierce']], 3.4, 3.2); fx([[1, 46], [34, 14], [61, 54]]);
+  },
+};
+const gillFronds = (k, x, y, side, n, len, col, tip) => { for (let i = 0; i < n; i++) { const a = -2.2 + side * (i - (n - 1) / 2) * .42 + (side > 0 ? .9 : 0), ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len; k.tube([[x, y], [(x + ex) / 2 + 1, (y + ey) / 2 - 1], [ex, ey]], 1, .6, col); for (let j = 1; j < 4; j++) { const t = j / 4; k.oval(x + (ex - x) * t, y + (ey - y) * t, 1.1, .7, tip, a + 1.2); } } };
+RD2.axolotl = {
+  1: (k) => { // a sleek axolotl walking low, feathery gills fanned, finned tail curling
+    const { poly, oval, limb, tube, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.15);
+    tube([[46, 46], [54, 48], [60, 44], [62, 38]], 4, 1.4, B); poly([[44, 42], [52, 40, 60, 36], [62, 32, 63, 38], [58, 46, 48, 48]], hexToFin(A2)); 
+    limb([[42, 48], [46, 54], [44, 60]], 2.6, 1.8, far, far, 3); limb([[24, 48], [20, 54], [21, 60]], 2.6, 1.8, far, far, 3);
+    poly([[16, 44], [22, 34, 34, 36], [46, 37, 50, 44], [48, 51, 36, 51], [22, 52, 16, 44]], B);
+    poly([[20, 49], [32, 51.4], [46, 49], [40, 52.4, 32, 52.6], [22, 52, 20, 49]], Be);
+    poly([[26, 36], [34, 30, 46, 34], [40, 36, 30, 37]], A2);   // dorsal fin
+    for (const [x, y] of [[30, 41], [38, 40], [43, 44]]) oval(x, y, 1.2, .9, shade(B, .25));
+    limb([[42, 46], [40, 54], [42, 60]], 2.8, 2, B, B, 3.2); limb([[24, 46], [27, 54], [24, 60]], 2.8, 2, B, B, 3.2);
+    gillFronds(k, 20, 34, 1, 3, 8, A, A2);
+    poly([[2, 40], [4, 32, 14, 31], [22, 32, 22, 40], [18, 47, 10, 47], [3, 46, 2, 40]], B);
+    gillFronds(k, 16, 34, -1, 3, 8, A, A2);
+    stroke([[3, 42], [10, 44.2], [17, 43]], .6, shade(B, -.5));
+    eyes([[9, 37.4, 'cute'], [15.6, 37.4, 'cute']], 3.6, 3.6); fx([[3, 41], [16, 26], [62, 36]]);
+  },
+  2: (k) => { // a river-guardian axolotl standing tall, blade fins on its forearms, a crown of gills and a sweeping tail fin
+    const { poly, oval, limb, tube, stroke, claws, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.15);
+    tube([[42, 48], [52, 52], [60, 50], [64, 42]], 6, 1.6, B); poly([[42, 46], [54, 40, 62, 32], [66, 38, 64, 46], [56, 56, 44, 54]], hexToFin(A2));
+    limb([[36, 46], [41, 53], [38, 60]], 5, 3.4, far, far, 4.4);
+    tube([[30, 26], [24, 34], [22, 40]], 3, 2.4, far); poly([[26, 30], [34, 36], [28, 36]], A);
+    poly([[20, 18], [30, 14, 38, 24], [46, 38, 42, 50], [34, 56, 27, 50], [18, 38, 20, 18]], B);
+    poly([[23, 24], [29, 22, 32, 30], [36, 44, 32, 50], [26, 48, 24, 40], [21, 30, 23, 24]], Be);
+    poly([[32, 16], [42, 8, 48, 22], [46, 30, 40, 32], [42, 24, 32, 16]], hexToFin(A2));
+    oval(38, 48, 7.4, 8.4, B); limb([[38, 50], [32, 55], [30, 60]], 5.2, 3.6, B, B, 4.6);
+    tube([[25, 24], [16, 28], [8, 26]], 3.4, 2.6, B); oval(6, 26, 3.4, 3, B); claws(2.6, 26.4, 3, SKIN.WHITE, 3);
+    poly([[16, 24], [12, 14], [22, 20], [18, 26]], A);   // forearm blade fin
+    gillFronds(k, 26, 8, 1, 4, 10, A, A2);
+    oval(22, 10, 9.6, 8, B);
+    poly([[10, 13], [14, 7, 22, 8], [26, 14, 20, 18], [12, 18, 10, 13]], B); stroke([[11, 14.4], [18, 15.6], [24, 14.4]], .6, shade(B, -.55));
+    gillFronds(k, 18, 6, -1, 4, 10, A, A2);
+    eyes([[16.5, 9.6, 'angry'], [24, 9.4, 'angry']], 4, 4); fx([[6, 26], [22, -2], [62, 40]]);
+  },
+};
+function hexToFin(h) { return mixHex(h, '#ffffff', .25); }
+RD2.ray = {
+  1: (k) => { // a manta gliding, wings banked so you see their glowing spots, whip tail sparking
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k;
+    tube([[48, 40], [56, 44], [62, 52]], 1.4, .4, A); k.bolt(60, 50, 8, A2);
+    poly([[18, 36], [30, 24, 40, 14], [44, 22, 48, 36]], shade(B, -.22));   // far wing
+    poly([[6, 38], [14, 32, 28, 32], [44, 32, 52, 40], [44, 46, 30, 46], [14, 46, 6, 38]], B);
+    poly([[14, 40], [30, 42], [46, 41], [38, 45, 28, 45], [18, 45, 14, 40]], Be);
+    poly([[20, 40], [34, 44, 40, 54], [46, 60, 52, 56], [48, 48, 44, 40]], B);   // near wing curling down
+    poly([[34, 50], [40, 56], [48, 58], [44, 52]], Be);
+    for (const [x, y] of [[26, 35], [33, 34], [40, 36], [38, 46], [43, 52]]) oval(x, y, 1.1, 1.1, A2, 0, true);
+    poly([[6, 38], [2, 32], [8, 35]], A); poly([[8, 40], [1, 43], [7, 42.6]], A);   // cephalic fins
+    eyes([[11, 36, 'angry']], 3.4, 3.2); fx([[3, 38], [34, 20], [62, 50]]);
+  },
+  2: (k) => { // a vast storm manta, horned head lowered, wings edged with lightning and a cloud wake
+    const { poly, oval, tube, stroke, smoke, horn, eyes, fx, B, Be, A, A2 } = k;
+    for (const [x, y, r, sd] of [[56, 22, 4, 1], [60, 30, 3.4, 2], [52, 16, 3, 3]]) smoke(x, y, r, '#5a6070', sd);
+    tube([[50, 40], [58, 46], [64, 56]], 1.8, .5, A); k.bolt(61, 52, 10, A2);
+    poly([[16, 34], [28, 18, 42, 4], [48, 18, 52, 34]], shade(B, -.22)); stroke([[20, 32], [32, 18], [42, 6]], 1.1, A2, true);
+    poly([[2, 36], [12, 28, 28, 28], [46, 28, 56, 38], [46, 46, 30, 46], [12, 46, 2, 36]], B);
+    poly([[10, 39], [30, 42], [50, 40], [40, 46, 28, 46], [14, 45, 10, 39]], Be);
+    poly([[18, 40], [34, 46, 40, 56], [46, 64, 56, 58], [52, 48, 46, 40]], B); stroke([[24, 42], [36, 48], [42, 56], [52, 60]], 1.1, A2, true);
+    for (const [x, y] of [[22, 32], [30, 31], [38, 32], [46, 35], [36, 50], [44, 56]]) oval(x, y, 1.3, 1.3, A2, 0, true);
+    horn(4, 34, 9, -2.5, 1.6, 1.4, A); horn(6, 40, 8, 2.7, 1.4, -1.4, A);
+    eyes([[9.6, 34, 'fierce']], 3.6, 3.2); fx([[2, 36], [40, 8], [62, 54]]);
+  },
+};
+RD2.centipede = {
+  1: (k) => { // a stone centipede rearing up, plated segments and paired legs, pincers open
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.25);
+    const segs = [[58, 58], [52, 58], [46, 57], [40, 55], [35, 51], [31, 46], [28, 40], [26, 34], [24, 28]];
+    segs.forEach(([x, y], i) => { if (i < segs.length - 1) k.tube([[x + 1, y], [x + 4, y + 3], [x + 6, Math.min(61, y + 6)]], .55, .3, far); });
+    segs.forEach(([x, y], i) => { const r = 4.2 + i * .12; oval(x, y, r, r * .86, B); });
+    segs.forEach(([x, y], i) => { const r = 4.2 + i * .12; oval(x - .4, y - r * .2, r * .9, r * .6, shade(B, .18)); k.stroke([[x - r * .8, y + r * .3], [x + r * .8, y + r * .3]], .4, shade(B, -.5)); });
+    segs.forEach(([x, y], i) => { if (i < segs.length - 1) k.tube([[x - 1, y + 1], [x - 4, y + 4], [x - 5, Math.min(61, y + 7)]], .6, .3, shade(B, -.1)); });
+    oval(20, 22, 6.6, 5.4, B); oval(20, 19.6, 5, 2.6, A);
+    tube([[18, 18], [14, 11], [9, 8]], .4, .25, far); tube([[22, 17], [22, 10], [19, 5]], .4, .25, far);
+    tube([[15, 25], [10, 27], [9, 23]], 1.1, .5, Be); tube([[18, 26], [14, 30], [12, 27]], 1.1, .5, Be);
+    eyes([[15.4, 21, 'angry'], [21, 20.6, 'angry']], 3, 3); fx([[10, 26], [20, 14], [56, 56]]);
+  },
+  2: (k) => { // a quarry-sized centipede towering in an S, crystal shards through its plates, mandibles like picks
+    const { poly, oval, tube, stroke, eyes, fx, B, Be, A, A2 } = k, far = shade(B, -.25);
+    const segs = [[60, 58], [53, 58], [46, 56], [40, 52], [36, 46], [35, 40], [37, 34], [38, 28], [35, 22], [30, 18]];
+    segs.forEach(([x, y], i) => { if (i < segs.length - 1) k.tube([[x + 1, y], [x + 5, y + 3], [x + 7, Math.min(61, y + 7)]], .7, .35, far); });
+    segs.forEach(([x, y], i) => { const r = 4.8 + i * .14; oval(x, y, r, r * .86, B); });
+    segs.forEach(([x, y], i) => { const r = 4.8 + i * .14; oval(x - .4, y - r * .2, r * .9, r * .6, shade(B, .18)); k.stroke([[x - r * .8, y + r * .3], [x + r * .8, y + r * .3]], .4, shade(B, -.5)); if (i % 2 && i > 1) k.shard(x + 1, y - r * .5, 5 + i * .3, .8, A2); });
+    segs.forEach(([x, y], i) => { if (i < segs.length - 1) k.tube([[x - 1, y + 1], [x - 5, y + 4], [x - 6, Math.min(61, y + 8)]], .75, .35, shade(B, -.1)); });
+    oval(24, 16, 7.6, 6.2, B); oval(24, 13.4, 6, 3, A);
+    tube([[22, 12], [18, 5], [13, 2]], .45, .25, far); tube([[26, 11], [28, 4], [25, 0]], .45, .25, far);
+    tube([[18, 20], [11, 22], [8, 17]], 1.5, .6, '#e8e0d4'); tube([[21, 21], [16, 26], [12, 23]], 1.5, .6, '#d8d0c4');
+    eyes([[19, 15, 'fierce'], [25, 14.6, 'fierce']], 3.2, 3); fx([[10, 20], [24, 6], [58, 56]]);
   },
 };
 // @@RD2END
