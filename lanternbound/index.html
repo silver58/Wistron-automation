@@ -6639,7 +6639,11 @@ function drawMon(m, side, now) {
   const ph = (foe ? 0 : 2.1) + (hash(m.id) % 100) / 16;
   const en = B.enter[side]; if (en) { const t = now - en, k = Math.min(1, t / 520), e = 1 - Math.pow(1 - k, 3); x += (foe ? 1 : -1) * (1 - e) * 380;
     if (t > 520 && t < 1100) { const q = (t - 520) / 580; if (q < .25) { psy *= 1 - .12 * Math.sin(q / .25 * Math.PI); psx *= 1 + .08 * Math.sin(q / .25 * Math.PI); } else { const h = Math.sin((q - .25) / .75 * Math.PI); y -= h * 30; psy *= 1 + h * .07; psx *= 1 - h * .04; } } }   // land, then a hop like a cry
-  const lu = B.lunge; if (lu && lu.side === side) { const k = (now - lu.t0) / lu.dur; if (k < 1) {
+  const lu = B.lunge; if (lu && lu.side === side && lu.cast) { const k = (now - lu.t0) / lu.dur; if (k < 1) {
+    if (k < .45) { const a = Math.sin(k / .45 * Math.PI / 2); psy *= 1 + a * .09; psx *= 1 - a * .05; rot -= fwd * a * .07; x -= fwd * a * 8; bright = 1 + a * .28; }   // rear up, gathering power
+    else if (k < .62) { const a = (k - .45) / .17; psy *= 1.09 - a * .17; psx *= .95 + a * .12; rot -= fwd * (.07 - a * .13); x += fwd * (-8 + a * 22); bright = 1.28 - a * .1; }   // thrust
+    else { const a = 1 - (k - .62) / .38, e2 = a * a * (3 - 2 * a); psy *= 1 - .08 * e2; psx *= 1 + .07 * e2; rot += fwd * .06 * e2; x += fwd * 14 * e2; bright = 1 + .18 * e2; } } }
+  else if (lu && lu.side === side) { const k = (now - lu.t0) / lu.dur; if (k < 1) {
     if (k < .3) { const a = Math.sin(k / .3 * Math.PI / 2); x -= fwd * a * 16; psy *= 1 - a * .1; psx *= 1 + a * .07; rot -= fwd * a * .06; }   // wind up
     else if (k < .6) { const a = Math.sin((k - .3) / .3 * Math.PI / 2); x += fwd * (-16 + a * 76); y -= Math.sin(a * Math.PI) * 16; psx *= 1 + a * .1 * (1 - a) * 4 * .5; psy *= 1 - a * .05; rot += fwd * a * .1; }   // strike
     else { const a = 1 - (k - .6) / .4, e2 = a * a * (3 - 2 * a); x += fwd * 60 * e2; rot += fwd * .1 * e2; } } }
@@ -6889,8 +6893,10 @@ for (const k in MV) MV[k].id = k;
 
 async function playMove(a, d, mv) {
   const sa = sideOf(a), sd = sideOf(d), from = ctr(sa), to = ctr(sd), C = FXCOL[mv.type], big = mv.pow >= 85, T = mv.type;
-  B.lunge = { side: sa, t0: NOW(), dur: T === 'Plain' ? 540 : 440 };
-  await sleep(T === 'Plain' ? 290 : 200);
+  // physical moves charge in; ranged ones are cast: rear up, gather power, thrust it forward
+  const touch = T === 'Plain' || /bite|claw|tackle|slam|strike|pounce|rush|kick|punch|charge|ram|butt|dash|fang|slash|horn|maul|gore|scratch|swipe|crush|stomp|tail|wing|peck|lunge|jab|chomp|smash|body|hug|grip|sting|rake|hook|blade|scythe|talon/i.test(mv.name || mv.id);
+  B.lunge = touch ? { side: sa, t0: NOW(), dur: T === 'Plain' ? 540 : 440 } : { side: sa, t0: NOW(), dur: 620, cast: true };
+  await sleep(touch ? (T === 'Plain' ? 290 : 200) : 330);
   if (MOVE_FX[mv.id]) return MOVE_FX[mv.id](from, to);
   if (T === 'Ember') {
     const ps = []; for (let i = 0; i < (big ? 7 : 4); i++) ps.push(shot(from, to, { delay: i * 60, dur: 340, arc: (i % 2 ? 1 : -1) * (30 + i * 10), shape: 'soft', size: big ? 30 : 22, col: 'rgba(255,170,60,1)', glow: true, trail: C, onEnd: () => burst(to[0], to[1], C, 8, 240, { glow: true, shape: 'circ', ay: -320 }) }));
