@@ -3564,10 +3564,10 @@ function kithBadge(id, variant) {
 const OBST = {
   V: { type: 'Ember', need: 'Thick, thorny brambles block the way. An Ember Kith could burn through them.', ask: 'burn away the brambles', done: k => `${k} breathes a ribbon of flame. The brambles crackle and burn away!` },
   R: { type: 'Stone', need: 'A huge cracked boulder. A Stone Kith could smash it.', ask: 'smash the boulder', done: k => `${k} slams into the boulder. It splits apart with a crack!` },
-  F: { type: 'Gale', need: 'A wall of sea mist hangs here, too thick to walk through. A Gale Kith could blow it away.', ask: 'blow away the mist', done: k => `${k} whips up a gust. The mist swirls into the sky and is gone!` },
+  F: { type: ['Gale', 'Ember'], need: 'A wall of sea mist hangs here, too thick to walk through. A Gale Kith could blow it away, or an Ember Kith could burn it off.', ask: 'clear the mist', done: k => `${k} whips up a gust. The mist swirls into the sky and is gone!`, doneAlt: k => `${k} glows hot. The mist steams, thins and burns away!` },
 };
 const OBST_SPOTS = [[2, 64, 'V'], [29, 64, 'R'], [7, 26, 'R'], [26, 21, 'F']];
-const helperFor = type => P.party.find(m => alive(m) && SP[m.id].type === type);
+const helperFor = type => { const ts = [].concat(type), ok = m => alive(m); for (const t of ts) { const k = P.party.find(m => ok(m) && SP[m.id].type === t); if (k) return k; } for (const t of ts) { const k = P.party.find(m => ok(m) && (ALSO[m.id] || []).includes(t)); if (k) return k; } return null; };
 async function clearObstacle(x, y, t) {
   const O = OBST[t], k = helperFor(O.type);
   if (!k) return msg(O.need);
@@ -3578,7 +3578,7 @@ async function clearObstacle(x, y, t) {
   if (t === 'F') for (let i = 0; i < 16; i++) spawnP({ sp: 'world', x: wx + rnd() * 50 - 25, y: wy + rnd() * 50 - 25, vx: 80 + rnd() * 140, vy: -40 - rnd() * 60, shape: 'soft', size: 30 + rnd() * 30, col: 'rgba(235,235,245,.6)', life: 1300, wob: 18 });
   await sleep(500);
   P.flags[`ob_${x}_${y}`] = true; MAP[y][x] = '.';
-  await msg(O.done(k.name));
+  await msg(O.doneAlt && SP[k.id].type !== [].concat(O.type)[0] && !(ALSO[k.id] || []).includes([].concat(O.type)[0]) ? O.doneAlt(k.name) : O.done(k.name));
   if (k.partner) bondAdd(1);
 }
 const STASHES = [
