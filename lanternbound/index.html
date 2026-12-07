@@ -1570,6 +1570,65 @@ RD2.oarfish = { 2: (k) => { // Quietus: a pale giant oarfish rising in waves, a 
   stroke([[11, 14.6], [17, 15.4]], .5, shade(B, -.5));
   eyes([[17, 12, 'glow']], 3.2, 2.8); fx([[10, 14], [30, -2], [60, 56]]);
 } };
+// ---- redrawn baby forms: chibi proportions, big heads, soft round bodies ----
+RD2.serpent[0] = (k) => { // a little sea serpent curled in a ring, fin ears up
+  const { poly, oval, tube, eyes, mouth, fx, B, Be, A, A2 } = k;
+  tube([[40, 52], [48, 56], [52, 50], [48, 44], [42, 46]], 5, 2.4, B); feather(k, 44, 46, 7, -1.2, 2, A);
+  oval(34, 52, 10, 8, B); oval(32, 55, 7, 4, Be);
+  feather(k, 22, 30, 9, -2.2, 2.4, A); feather(k, 34, 28, 9, -.9, 2.4, A);
+  oval(28, 36, 11, 10, B); oval(24, 41, 7, 4.4, Be);
+  eyes([[23.5, 35, 'cute'], [32, 35, 'cute']], 5.4, 6); mouth(22, 41, 'smile'); fx([[20, 40], [28, 24], [50, 50]]);
+};
+RD2.swift[0] = (k) => { // a round fluffy chick with stubby wings and a forked tail nub
+  const { poly, oval, tube, tuft, claws, eyes, fx, B, Be, A, A2 } = k;
+  feather(k, 44, 46, 9, .1, 1.6, A); feather(k, 44, 47, 8, .6, 1.6, A);
+  tube([[30, 54], [29, 60]], .8, .7, '#3a3240'); tube([[35, 54], [35, 60]], .8, .7, '#3a3240');
+  oval(32, 42, 15, 14, B); oval(28, 48, 9, 7, Be); tuft(20, 32, 30, 28, 4, 2.6, B, -1);
+  feather(k, 40, 40, 10, .9, 2.8, A); feather(k, 40, 38, 9, .4, 2.6, shade(A, .15));
+  poly([[17, 41], [10, 43], [17, 45]], '#3a3240'); 
+  eyes([[22, 38, 'cute'], [31, 38, 'cute']], 5.6, 6.4); fx([[10, 43], [30, 28], [50, 48]]);
+};
+RD2.raven[0] = (k) => { // a scruffy crow chick, oversized beak and downy head tuft
+  const { poly, oval, tube, tuft, claws, eyes, fx, B, Be, A } = k;
+  feather(k, 44, 46, 10, .3, 2, shade(B, -.15));
+  tube([[30, 54], [29, 60]], .9, .7, '#1e1a28'); tube([[35, 54], [35, 60]], .9, .7, '#1e1a28'); claws(25.6, 60.4, 3, '#1e1a28'); claws(31.6, 60.4, 3, '#1e1a28');
+  oval(32, 42, 14, 13, B); oval(29, 47, 8, 6, Be);
+  feather(k, 40, 40, 11, 1, 3, shade(B, .1)); feather(k, 40, 38, 10, .5, 2.8, A);
+  for (let i = 0; i < 3; i++) poly([[28 + i * 3, 30], [27 + i * 3.6, 23 - i], [32 + i * 3, 30]], B);
+  poly([[18, 38], [7, 41], [18, 44]], '#2a2836'); poly([[18, 38], [8, 40.6], [16, 40.8]], '#4a4a5e');
+  eyes([[22, 37, 'cute'], [31, 37, 'cute']], 5.4, 6); fx([[8, 41], [30, 24], [50, 46]]);
+};
+RD2.bat[0] = (k) => { // a fuzzy round bat, huge ears and little wings out wide
+  const { poly, oval, tube, fang, eyes, mouth, fx, B, Be, A } = k, far = shade(B, -.2);
+  batWing(k, [38, 40], [44, 34], [50, 30], [[58, 30], [58, 40], [52, 46]], [40, 48], shade(A, -.2), far);
+  batWing(k, [26, 40], [20, 34], [14, 30], [[6, 30], [6, 40], [12, 46]], [24, 48], A, B);
+  oval(32, 42, 12, 12, B); oval(32, 47, 7, 5.6, Be);
+  poly([[23, 34], [19, 18], [30, 31]], B); poly([[24, 32], [21.4, 22], [28.4, 30.6]], A);
+  poly([[34, 31], [45, 18], [41, 34]], B); poly([[35.6, 30.6], [43, 22], [39.8, 32.6]], A);
+  eyes([[27.5, 40, 'cute'], [36.5, 40, 'cute']], 5.2, 5.8); mouth(30, 46, 'smile'); fang(30.4, 46.6, 1.4); fx([[32, 46], [32, 22], [56, 36]]);
+};
+RD2.stoat[0] = (k) => { // a little ermine kit curled up sitting, black tail tip held high
+  const { poly, oval, tube, tuft, eyes, mouth, fx, B, Be, A } = k;
+  tube([[44, 54], [52, 50], [54, 42], [50, 36]], 3, 2.6, B); oval(50, 34.4, 3, 3.4, '#2a2a36');
+  oval(40, 52, 9, 8, B); oval(30, 50, 9, 10, B); oval(29, 53, 6, 6, Be);
+  tube([[27, 54], [26, 60]], 2.2, 2, B); tube([[33, 55], [33, 60]], 2.2, 2, B);
+  oval(26, 34, 11, 9.6, B); oval(18, 27, 3.6, 3.6, B); oval(18, 27.4, 2, 2, '#f2c0c8'); oval(32, 26, 3.6, 3.6, B); oval(32, 26.4, 2, 2, '#f2c0c8');
+  tuft(19, 40, 31, 41, 4, 2, Be, 1); oval(22, 39, 5, 3.4, Be); oval(17.6, 37.6, 1.6, 1.2, SKIN.NOSE);
+  for (let i = 0; i < 2; i++) k.stroke([[34, 33 + i * 3], [42, 30 + i * 4]], .8, A);
+  eyes([[21.5, 33.5, 'cute'], [30, 33, 'cute']], 5.4, 6); mouth(18, 40, 'smile'); fx([[18, 38], [26, 24], [50, 34]]);
+};
+RD2.centipede[0] = (k) => { // a chubby pill of a centipede baby: big head, short stubby legs, tiny pincers
+  const { poly, oval, tube, eyes, mouth, fx, B, Be, A } = k;
+  const segs = [[52, 56], [46, 55], [40, 54], [34, 53]];
+  segs.forEach(([x, y]) => tube([[x, y + 2], [x - 1, y + 5.4]], .8, .6, shade(B, -.2)));
+  segs.forEach(([x, y], i) => oval(x, y, 5 + i * .2, 4.6 + i * .2, B));
+  segs.forEach(([x, y], i) => { oval(x - .4, y - 1.6, 4 + i * .2, 2.4, shade(B, .18)); k.stroke([[x - 4, y + 1.6], [x + 4, y + 1.6]], .4, shade(B, -.45)); });
+  segs.forEach(([x, y]) => tube([[x - 1, y + 3], [x - 3, y + 6.4]], .9, .7, B));
+  tube([[24, 36], [20, 30], [16, 28]], .5, .3, shade(B, -.3)); tube([[30, 36], [32, 30], [30, 26]], .5, .3, shade(B, -.3));
+  oval(25, 46, 11, 10, B); oval(25, 40, 8.4, 4.4, shade(B, .18));
+  tube([[17, 52], [14, 54], [15, 51]], .9, .5, Be); tube([[21, 54], [18, 57], [19, 54]], .9, .5, Be);
+  eyes([[20.5, 45, 'cute'], [29, 45, 'cute']], 5, 5.6); mouth(19, 51, 'smile'); fx([[16, 52], [24, 34], [54, 54]]);
+};
 // @@RD2END
 RD.lynx = (k, st) => { // partner: a lynx whose ear tufts burn like candle wicks
   const { poly, oval, flame, cap, tube, limb, tuft, fang, stroke, eyes, mouth, fx, B, Be, A, A2 } = k, far = shade(B, -.22), farBe = shade(Be, -.18);
